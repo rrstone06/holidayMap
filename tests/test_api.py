@@ -92,7 +92,10 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
     gets = {r.path for r in app.routes if "GET" in getattr(r, "methods", ()) and not r.path.startswith("/admin")}
     if gets:  # a new public GET must be added to `bodies` above
         assert gets <= {"/regions", "/pins", "/shows", "/health", "/", "/privacy", "/terms", "/opt-out", "/opt-out/confirm",
-                        "/auth/callback", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
+                        "/auth/callback", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc",
+                        # admin agent sign-in and MCP: metadata, a sign-in redirect and a 405; no listing data (tests/test_agent.py)
+                        "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp",
+                        "/.well-known/oauth-authorization-server", "/oauth/authorize", "/mcp"}
 
 
 @pytest.mark.parametrize("table", ["places", "listings", "opt_outs", "visible_listings", "nominations", "regions"])
