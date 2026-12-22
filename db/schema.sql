@@ -150,7 +150,12 @@ CREATE TABLE settings (
 );
 INSERT INTO settings VALUES
     ('auto_publish_confidence', '0.8'),
-    ('auto_hide_report_count',  '3');
+    ('auto_hide_report_count',  '3'),
+    -- Early-test spend caps; jobs check these before calling out and stop for the month when hit.
+    ('brave_monthly_query_cap', '1000'),   -- about the monthly free credit at $5 per 1,000 queries
+    ('claude_monthly_usd_cap',  '10'),
+    ('claude_run_token_cap',    '200000'), -- per job run
+    ('discovery_queries_per_region_season', '25');
 
 -- Guard: block opted-out addresses; apply auto-publish on insert.
 CREATE OR REPLACE FUNCTION listings_guard() RETURNS TRIGGER AS $$
@@ -277,7 +282,9 @@ CREATE TABLE job_runs (
     items_found     INT DEFAULT 0,
     items_new       INT DEFAULT 0,
     items_blocked   INT DEFAULT 0,                        -- hit the opt-out guard
-    llm_tokens      INT DEFAULT 0,                        -- Claude usage, for the per-season budget
+    llm_tokens      INT DEFAULT 0,                        -- Claude usage
+    llm_cost_usd    NUMERIC(10,4) DEFAULT 0,              -- Claude spend, checked against claude_monthly_usd_cap
+    search_queries  INT DEFAULT 0,                        -- Brave queries, checked against brave_monthly_query_cap
     error           TEXT
 );
 

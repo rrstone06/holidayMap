@@ -8,7 +8,7 @@ Work Order 001 delivers the backend for Holiday Map: a Postgres + PostGIS databa
 
 - Repo: [rrstone06/holidayMap](https://github.com/rrstone06/holidayMap)
 - Hosting: Railway (Postgres, API service, cron jobs)
-- Coverage: any US metro; launch with the Triangle plus 2 to 3 metros
+- Coverage: any US metro; launch regions are the Triangle, the Triad and Charlotte (NC counties, seeded in db/seed.sql)
 - Seasons: Christmas, Halloween, July 4th (public shows only), every year without manual setup
 
 ## Decisions locked
@@ -25,7 +25,7 @@ Work Order 001 delivers the backend for Holiday Map: a Postgres + PostGIS databa
 | Moderation | Listings at 0.8 confidence or higher publish automatically as unverified. Lower ones wait for review. Any privacy report, or 3 open reports of any kind, hides a listing until reviewed. |
 | July 4th | Permitted public shows only. No private or backyard fireworks. |
 | Sources | Local news RSS and pages, town and parks-and-rec pages, event calendars, official town social accounts, and nominations. Only feeds and pages that robots.txt allows; short excerpts plus a link, never full articles. No Facebook, Instagram, Nextdoor or Reddit. |
-| Stack | Python 3.12 + FastAPI. AI: Claude API. Auth: Google OAuth for submitters, opt-outs, claims and the admin page. |
+| Stack | Python 3.12 + FastAPI. AI: Claude API. Search: Brave Search API. Email: Resend (same account as home-inventory, sending from no-reply@odaycontracting.com). Auth: Google OAuth for submitters, opt-outs, claims and the admin page. |
 | Client | PWA first. Native store apps only after a season shows demand. |
 
 ## Data model
@@ -110,7 +110,13 @@ Fourteen tasks in build order; each closes when its acceptance check passes.
 
 Out of scope: the PWA map frontend (Work Order 002), native store apps, user accounts beyond Google sign-in, and anything outside the US.
 
-- [ ] Which 2 to 3 metros launch with the Triangle?
-- [ ] Web search API for discovery (Brave Search or Bing) and its monthly cap?
-- [ ] Claude API budget per season?
-- [ ] Email provider for the opt-out fallback link (Resend or Postmark)?
+Early-test caps, stored in the `settings` table; each job stops for the month when one is hit:
+
+| Cap | Value |
+| --- | --- |
+| Brave Search queries | 1,000 a month |
+| Claude spend | $10 a month |
+| Claude tokens per job run | 200,000 |
+| Discovery queries per region per season | 25 |
+
+- [ ] Confirm odaycontracting.com is still verified in Resend, or add a subdomain such as mail.odaycontracting.com for Holiday Map.
