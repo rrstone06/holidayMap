@@ -21,7 +21,8 @@ then `docs/WORK_ORDER_002.md`. Work tasks in order and check off each one only w
 - Hosting: Railway. The map (Work Order 002, group B) is plain HTML, CSS and JS served by the API at `/`: `api/templates/home.html`, `api/static/`.
 
 ## Hard rules
-1. **Privacy:** the public API reads ONLY the `public_block_pins` and `public_shows` views. No endpoint may return
+1. **Privacy:** the public API reads ONLY the `public_block_pins`, `public_shows` and `public_attractions` views (venues only,
+   never houses), plus `public_regions` and `public_sponsors`, which hold no addresses. No endpoint may return
    a house's `address_raw`, `address_norm` or `geom_exact`. Keep an automated test that fails if one does.
 2. **Opt-outs are permanent** and enforced by the `listings_guard` trigger. Never disable or bypass it; a scraper that
    hits it logs `items_blocked` and moves on.
@@ -36,6 +37,8 @@ then `docs/WORK_ORDER_002.md`. Work tasks in order and check off each one only w
 ## Commands
 - `make dev` — PostGIS container, migrations, API on port 8000. `make test`, `make lint`, `make job NAME=scrape`.
 - Schema changes: add `db/migrations/NNN_name.sql`; `python -m shared.migrate` applies it on every API deploy.
+- Counties: `db/counties.csv` lists every US county by area. Discovery and scraping run county by county (`shared/areas.py`).
+- Paid placement (`api/sponsors.py`, `api/town.py`, `api/stats.py`): always labelled, never on a house, no visitor data.
 - Smoke test: `createdb hm_test && psql -d hm_test -f db/schema.sql -f db/smoke_test.sql`
 
 ## Live setup

@@ -76,7 +76,7 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
     web.html(PAGE + "2", "Christmas show 240 Oak Ridge Dr")
     claude.reply = reply(show(conn, street_address="240 Oak Ridge Dr", city="Cary"))
     scrape.run(conn, fetcher)
-    bodies = [client.get(u) for u in ("/regions", "/pins?season=christmas&bbox=-80,35,-78,36", "/shows?season=christmas", "/health",
+    bodies = [client.get(u) for u in ("/regions", "/pins?season=christmas&bbox=-80,35,-78,36", "/shows?season=christmas", "/health", "/attractions?season=christmas", "/town",
                                        "/", "/privacy", "/terms", "/opt-out")]
     assert all(b.status_code == 200 for b in bodies)
     pin = bodies[1].json()["pins"][0]
@@ -90,7 +90,7 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
             assert not re.search(pattern, b.text, re.I), f"{secret} in {b.url}"
     gets = {r.path for r in app.routes if "GET" in getattr(r, "methods", ()) and not r.path.startswith("/admin")}
     if gets:  # a new public GET must be added to `bodies` above
-        assert gets <= {"/regions", "/pins", "/shows", "/health", "/", "/privacy", "/terms", "/opt-out", "/opt-out/confirm",
+        assert gets <= {"/regions", "/pins", "/shows", "/attractions", "/town", "/town/login", "/sponsors/{sponsor_id}/logo.png", "/health", "/", "/privacy", "/terms", "/opt-out", "/opt-out/confirm",
                         "/auth/callback", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc",
                         # admin agent sign-in and MCP: metadata, a sign-in redirect and a 405; no listing data (tests/test_agent.py)
                         "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp",

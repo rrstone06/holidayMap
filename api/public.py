@@ -10,6 +10,7 @@ from shared import db
 router = APIRouter(dependencies=[read_limit])
 Season = Literal["christmas", "halloween", "july4"]
 MAX_PINS = 5000
+SPONSORED = "Sponsored"
 
 
 def _cache(response: Response) -> None:
@@ -31,8 +32,15 @@ def regions(response: Response):
     _cache(response)
     with db.public_connection() as conn:
         rows = conn.execute("SELECT * FROM public_regions ORDER BY name").fetchall()
+        sponsors: dict[int, list] = {}
+        for s in conn.execute("SELECT region_id, id, season, name, link, left(md5(logo), 12) AS v "
+                              "FROM public_sponsors ORDER BY id"):
+            sponsors.setdefault(s["region_id"], []).append(
+                {"id": s["id"], "season": s["season"], "name": s["name"], "link": s["link"], "label": SPONSORED,
+                 "logo": s["v"] and f"/sponsors/{s['id']}/logo.png?v={s['v']}"})
     return {"regions": [{"id": r["id"], "name": r["name"], "state": r["state"], "seasons": r["seasons"],
                          "display_count": r["display_count"], "show_count": r["show_count"],
+                         "sponsors": sponsors.get(r["id"], []),
                          "bbox": [r["min_lng"], r["min_lat"], r["max_lng"], r["max_lat"]]} for r in rows]}
 
 
@@ -49,14 +57,36 @@ def pins(response: Response, season: Season, bbox: str = Query(description="west
     return {"pins": rows[:MAX_PINS], "truncated": len(rows) > MAX_PINS}
 
 
-@router.get("/shows")
-def shows(response: Response, season: Season):
+COLUMNS = """id, region_id, season, year, title, venue_name, address, city, lat, lng, starts_at, runs_until, nightly_hours,
+             rain_date, show_status, viewing_notes, parking_notes, last_checked_at, tz, official, featured"""
+
+
+def _venues(response: Response, season: str, view: str, extra: str = "") -> list[dict]:
+    """Featured ones first, and never without their label."""
     _cache(response)
     with db.public_connection() as conn:
-        rows = conn.execute(
-            """SELECT id, region_id, season, year, title, venue_name, address, city, lat, lng, starts_at, runs_until,
-                      nightly_hours, rain_date, show_status, viewing_notes, parking_notes, last_checked_at, tz
-               FROM public_shows WHERE season = %s ORDER BY starts_at, id""", (season,)).fetchall()
+        rows = conn.execute(f"SELECT {COLUMNS}{extra} FROM {view} WHERE season = %s ORDER BY featured DESC, starts_at, id",
+                            (season,)).fetchall()
     for r in rows:  # the offset people see is the venue's own
         r["starts_at"] = r["starts_at"].astimezone(ZoneInfo(r["tz"]))
-    return {"shows": rows}
+        r["label"] = SPONSORED if r["featured"] else None
+    return rows
+
+
+@router.get("/shows")
+def shows(response: Response, season: Season):
+    return {"shows": _venues(response, season, "public_shows")}
+
+
+@router.get("/attractions")
+def attractions(response: Response, season: Season):
+    return {"attractions": _venues(response, season, "public_attractions", ", ticket_url, website_url, price_range")}
+
+
+@router.get("/sponsors/{sponsor_id}/logo.png")
+def logo(sponsor_id: int):
+    with db.public_connection() as conn:
+        row = conn.execute("SELECT logo FROM public_sponsors WHERE id = %s AND logo IS NOT NULL", (sponsor_id,)).fetchone()
+    if not row:
+        raise HTTPException(404)
+    return Response(bytes(row["logo"]), media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})

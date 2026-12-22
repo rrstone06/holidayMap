@@ -43,6 +43,10 @@ and `jobs/scrape.py` work county by county.
 | `POST /claims` | Google | Form: `address`, `photo` |
 | `POST /reports` | Optional | JSON: `reason`, and `show_id`, `block_id` or `address`. A signed-in privacy report hides the listing at once; other reports need three |
 | `GET /`, `/privacy`, `/terms`, `/opt-out` | | Web pages; `/opt-out` works with Google or an emailed link |
+| `GET /attractions?season=` | | Ticketed venues; featured ones first and labelled |
+| `POST /stats` | | Adds one to a daily total; keeps nothing about the visitor |
+| `GET /town` | Google, a town's own email domain | A town claims and edits its public shows |
+| `GET /admin/sponsors` | Google, `admin_users` | Attractions, sponsorships, towns, sponsor reports |
 | `GET /admin` | Google, `admin_users` | Every review queue, regions and spend |
 
 "Google" means a Google ID token in `Authorization: Bearer <token>`. Pages served here sign in through `/auth/callback`,
@@ -50,7 +54,7 @@ which must be registered with Google for every `PUBLIC_URL`.
 
 ## How the privacy rules are enforced
 
-- `/regions`, `/pins` and `/shows` run as the Postgres role `hm_public`, which can read only the public views.
+- `/regions`, `/pins`, `/shows` and `/attractions` run as the Postgres role `hm_public`, which can read only the public views.
   Postgres refuses the query if one ever touches a table. `tests/test_api.py` checks this and the responses.
 - A database trigger rejects a `public_show` listing on a house, which would otherwise publish its address.
 - An opt-out blocks the address as typed and as the geocoder spells it. If the geocoder is down, the typed

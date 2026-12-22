@@ -225,7 +225,7 @@ def report(body: ReportIn, request: Request, user: Annotated[GoogleUser | None, 
 
 def _report_targets(conn, body: ReportIn) -> list[int]:
     if body.show_id is not None:
-        rows = conn.execute("SELECT id FROM visible_listings WHERE id = %s AND kind = 'public_show'", (body.show_id,))
+        rows = conn.execute("SELECT id FROM visible_listings WHERE id = %s AND kind <> 'house_display'", (body.show_id,))
         return [r["id"] for r in rows]
     query = """SELECT id FROM visible_listings WHERE kind = 'house_display'
                AND (%(season)s::text IS NULL OR season::text = %(season)s)"""

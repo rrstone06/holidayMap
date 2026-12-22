@@ -41,6 +41,8 @@ def due_shows(conn) -> list[dict]:
            JOIN regions r ON r.id = p.region_id AND r.is_active JOIN live_events e ON e.id = l.event_id AND e.region_id = r.id
            WHERE l.kind = 'public_show' AND l.status IN ('unverified', 'verified', 'claimed')
              AND l.show_status IS DISTINCT FROM 'completed'
+             -- an approved town keeps its own status
+             AND NOT EXISTS (SELECT 1 FROM towns t WHERE t.id = l.town_id AND t.status = 'approved')
              AND NOT EXISTS (SELECT 1 FROM opt_outs o WHERE o.address_norm = p.address_norm AND o.confirmed_at IS NOT NULL)
              AND (local_today(r.tz) = l.rain_date OR local_today(r.tz) BETWEEN (l.starts_at AT TIME ZONE r.tz)::date
                       AND COALESCE(l.runs_until, (l.starts_at AT TIME ZONE r.tz)::date))

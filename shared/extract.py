@@ -167,6 +167,8 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
                 else:
                     raw = f"{f.street_address}, {r.best.city.title()}, {r.best.state}"
                 place = _place(conn, f, raw, r, region)
+                if show and listings.settled(conn, place, event["id"], starts.date(), until):
+                    continue
                 if show:
                     starts = _same_show(conn, place, event, starts, until, not _start(f.starts_at, region["tz"]), region["tz"])
                 listing, created = listings.upsert_listing(

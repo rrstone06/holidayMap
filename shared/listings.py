@@ -103,6 +103,32 @@ def hide_duplicates(conn, listing_id: int) -> bool:
     return mapped
 
 
+def settled(conn, place_id: int, event_id: int, day, until) -> int | None:
+    """The attraction or town-managed show that already covers these dates here. Pages can't change or repeat it."""
+    row = conn.execute("""SELECT l.id FROM listings l JOIN places p ON p.id = l.place_id JOIN regions r ON r.id = p.region_id
+                          LEFT JOIN towns t ON t.id = l.town_id AND t.status = 'approved'
+                          WHERE l.place_id = %(place)s AND l.event_id = %(event)s
+                            AND ((l.kind = 'attraction' AND (l.starts_at AT TIME ZONE r.tz)::date <= %(last)s
+                                  AND COALESCE(l.runs_until, (l.starts_at AT TIME ZONE r.tz)::date) >= %(day)s)
+                              OR (t.id IS NOT NULL AND %(day)s IN ((l.starts_at AT TIME ZONE r.tz)::date,
+                                                                  (l.source_starts_at AT TIME ZONE r.tz)::date)))
+                          ORDER BY l.id LIMIT 1""",
+                       {"place": place_id, "event": event_id, "day": day, "last": until or day}).fetchone()
+    return row and row["id"]
+
+
+def hide_shows_under(conn, attraction_id: int) -> None:
+    """The scraped copies of an attraction."""
+    conn.execute("""UPDATE listings o SET status = 'hidden' FROM listings l JOIN places p ON p.id = l.place_id
+                    JOIN regions r ON r.id = p.region_id
+                    WHERE l.id = %s AND o.place_id = l.place_id AND o.event_id = l.event_id AND o.kind = 'public_show'
+                      AND o.town_id IS NULL AND o.status IN ('review', 'unverified', 'verified')
+                      AND (o.starts_at AT TIME ZONE r.tz)::date <= COALESCE(l.runs_until, (l.starts_at AT TIME ZONE r.tz)::date)
+                      AND COALESCE(o.runs_until, (o.starts_at AT TIME ZONE r.tz)::date)
+                          >= (l.starts_at AT TIME ZONE r.tz)::date""",
+                 (attraction_id,))
+
+
 # A house has one listing per season; a venue has one per start time.
 CONFLICT = {"house_display": "(place_id, event_id) WHERE kind = 'house_display'",
             "public_show": "(place_id, event_id, starts_at) WHERE kind = 'public_show'"}

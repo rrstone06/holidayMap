@@ -22,7 +22,7 @@ select{font:inherit;padding:.4rem}.area{border-top:1px solid var(--line);padding
 {% macro actions(url, buttons) %}<form class="row" method="post" action="{{ url }}">{{ token() }}{% for value, label in buttons %}<button name="action" value="{{ value }}">{{ label }}</button>{% endfor %}</form>{% endmacro %}
 {% macro heading(id, title) %}<h2 id="{{ id }}">{{ title }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</h2>{% if counts[id] > queues[id]|length %}<p class="meta">Showing the first {{ queues[id]|length }}.</p>{% endif %}{% if not queues[id] %}<p class="meta">Nothing waiting.</p>{% endif %}{% endmacro %}
 <header><h1>Holiday Map admin</h1><form class="row" method="post" action="/admin/logout">{{ token() }}<span class="meta">{{ email }}</span><button>Sign out</button></form></header>
-<nav>{% for id in ["reports", "claims", "listings", "nominations", "sources"] %}<a href="#{{ id }}">{{ id|capitalize }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</a>{% endfor %}<a href="#regions">States and counties</a><a href="#budget">Budget</a><a href="#runs">Job runs</a><a href="/admin/agent">Admin agent</a></nav>
+<nav>{% for id in ["reports", "claims", "listings", "nominations", "sources"] %}<a href="#{{ id }}">{{ id|capitalize }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</a>{% endfor %}<a href="#regions">States and counties</a><a href="#budget">Budget</a><a href="#runs">Job runs</a><a href="/admin/agent">Admin agent</a><a href="/admin/sponsors">Sponsors and towns</a></nav>
 <p class="msg"><span id="saved" role="status">{{ msg or "Decisions save as you click." }}</span></p>
 
 <section data-queue="reports">{{ heading("reports", "Reports") }}

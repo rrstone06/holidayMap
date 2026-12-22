@@ -42,6 +42,16 @@ function trouble(s) {
   if (s.show_status === "rain_date") return s.rain_date ? `Moved to ${dateOnly(s.rain_date)}` : "Postponed";
   return "";
 }
+// Paid placement is always labelled, whatever else the item says.
+const tags = i => [i.featured && el("span", {className: "tag paid", textContent: "Sponsored"}), i.official && el("span", {className: "tag", textContent: "Official"})].filter(Boolean);
+// Daily totals only: no cookie, no ID. A tap that isn't counted never gets in the visitor's way.
+const counted = new Set();
+function count(subject, id, event) {
+  const key = `${subject} ${id} ${event}`;
+  if (counted.has(key)) return;  // once per visit to the page
+  counted.add(key);
+  fetch("/stats", {method: "POST", keepalive: true, credentials: "omit", headers: {"Content-Type": "application/json"}, body: JSON.stringify({subject, id, event})}).catch(() => {});
+}
 const extras = p => [p.any_music_show && "Music show", p.any_candy && "Candy"].filter(Boolean).join(", ");
 
 // ---------- Details ----------
@@ -49,20 +59,29 @@ function select(item, fly = true) {
   const isShow = "starts_at" in item;
   const lines = isShow
     ? [when(item), item.rain_date && item.show_status !== "rain_date" && `Rain date: ${dateOnly(item.rain_date)}`,
-       item.title && item.title !== item.venue_name && item.venue_name, item.address, item.viewing_notes, item.parking_notes]
+       item.title && item.title !== item.venue_name && item.venue_name, item.address, item.price_range, item.viewing_notes, item.parking_notes]
     : [`${plural(item.display_count, "decorated home", "decorated homes")} on this block`, item.city, extras(item),
        "The pin marks the block, not a house."];
   const close = el("button", {type: "button", textContent: "Close"});
   close.onclick = () => { $("detail").hidden = true; mark(null); };
   const title = isShow ? item.title || item.venue_name : item.street;
+  const what = isShow ? ["listing", item.id] : ["block", item.block_id];
+  const out = (event, text, href, className) => {
+    const a = el("a", {className, textContent: text, target: "_blank", rel: item.featured ? "sponsored noopener" : "noopener", href});
+    a.onclick = () => count(...what, event);
+    return a;
+  };
+  count(...what, "view");
   $("detail").replaceChildren(
     el("h2", {textContent: title}),
+    tags(item).length ? el("p", {}, ...tags(item)) : "",
     isShow && trouble(item) ? el("p", {className: "bad", textContent: trouble(item)}) : "",
     ...lines.filter(Boolean).map(t => el("p", {textContent: t})),
     item.last_checked_at ? el("p", {className: "sub", textContent: `Last checked ${day(item.last_checked_at)}`}) : "",
     el("div", {className: "row"},
-      el("a", {className: "go", textContent: "Directions", target: "_blank", rel: "noopener",
-               href: `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`}), close));
+      item.ticket_url && out("ticket", "Tickets", item.ticket_url, "go"),
+      out("directions", "Directions", `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`, item.ticket_url ? "go plain" : "go"),
+      item.website_url && out("website", "Website", item.website_url, "go plain"), close));
   $("detail").hidden = false;
   open(true);
   $("body").scrollTop = 0;
@@ -76,7 +95,7 @@ function mark(item) {
 
 // ---------- List: the same places as the map, for keyboards and screen readers ----------
 function row(item, title, sub, side, bad) {
-  const b = el("button", {type: "button"}, el("span", {textContent: title}), el("span", {className: "starts_at" in item ? "sub" : "count", textContent: side}),
+  const b = el("button", {type: "button"}, el("span", {}, title, ...tags(item)), el("span", {className: "starts_at" in item ? "sub" : "count", textContent: side}),
     el("span", {className: bad ? "bad" : "sub", textContent: sub}));
   b.onclick = () => select(item);
   return el("li", {}, b);
@@ -88,12 +107,30 @@ function render() {
   const section = (title, items, make) => items.length ? [el("h2", {textContent: title}), el("ul", {}, ...items.slice(0, LIST_MAX).map(make)),
     items.length > LIST_MAX ? el("p", {className: "sub", textContent: `Showing ${LIST_MAX} of ${items.length}. Zoom in to see the rest.`}) : ""] : [];
   $("lists").replaceChildren(
-    ...section("Public shows", s, i => row(i, i.title || i.venue_name, trouble(i) || when(i), i.city || "", trouble(i))),
+    ...section("Shows and attractions", s, i => row(i, i.title || i.venue_name, trouble(i) || when(i), i.city || "", trouble(i))),
     ...section("Decorated blocks", p, i => row(i, i.street, [i.city, extras(i)].filter(Boolean).join(" · "), plural(i.display_count, "home", "homes"))));
+  presented([...s, ...p]);
   const name = SEASONS[season][0];
   if (s.length || p.length) say(`${[s.length && plural(s.length, "show", "shows"), p.length && plural(p.length, "decorated block", "decorated blocks")].filter(Boolean).join(" and ")} in view`);
   else if (regions.some(r => r.seasons.includes(season))) say(`Nothing listed here yet for ${name}. Zoom out or pick another area.`);
   else say(live(season) ? `No ${name} places are listed yet. New ones are added every day.` : `${name} places appear ${starts(season)}.`);
+}
+
+// ---------- Season sponsor: the one for the area most places in view belong to ----------
+function presented(places) {
+  const box = $("sponsor"), tally = new Map();
+  for (const i of places) tally.set(i.region_id, (tally.get(i.region_id) || 0) + 1);
+  const [area] = [...tally].sort((a, b) => b[1] - a[1])[0] || [];
+  const s = regions.find(r => r.id === area)?.sponsors.find(x => x.season === season);
+  box.hidden = !s;
+  if (!s) return box.replaceChildren();
+  if (box.dataset.id === String(s.id) && box.firstChild) return;
+  box.dataset.id = s.id;
+  const inner = [s.logo && el("img", {src: s.logo, alt: "", height: 28}), el("span", {textContent: `Presented by ${s.name}`}), el("span", {className: "tag paid", textContent: "Sponsored"})].filter(Boolean);
+  const link = s.link && el("a", {href: s.link, target: "_blank", rel: "sponsored noopener"}, ...inner);
+  if (link) link.onclick = () => count("sponsor", s.id, "website");
+  box.replaceChildren(...(link ? [link] : inner));
+  count("sponsor", s.id, "view");
 }
 
 // ---------- Seasons ----------
@@ -114,7 +151,7 @@ function firstSeason() {
 
 // ---------- Data ----------
 const points = items => ({type: "FeatureCollection", features: items.map((i, n) => ({type: "Feature",
-  geometry: {type: "Point", coordinates: [i.lng, i.lat]}, properties: {n, count: i.display_count || 0, off: i.show_status === "canceled"}}))});
+  geometry: {type: "Point", coordinates: [i.lng, i.lat]}, properties: {n, count: i.display_count || 0, paid: !!i.featured, off: i.show_status === "canceled"}}))});
 
 async function loadPins() {
   const b = map.getBounds();
@@ -141,9 +178,10 @@ async function setSeason(key) {
   document.querySelectorAll("[data-season]").forEach(b => b.setAttribute("aria-pressed", b.dataset.season === key));
   say("Loading…");
   try {
-    const data = await api(`/shows?season=${key}`);
+    const [free, paid] = await Promise.all([api(`/shows?season=${key}`), api(`/attractions?season=${key}`)]);
     if (season !== key) return;
-    shows = data.shows.filter(s => s.show_status !== "completed" && s.lat != null);
+    shows = [...paid.attractions, ...free.shows].filter(s => s.show_status !== "completed" && s.lat != null)
+      .sort((a, b) => b.featured - a.featured || new Date(a.starts_at) - new Date(b.starts_at));
     map.getSource("shows").setData(points(shows));
   } catch (e) { return say(e.message); }
   await loadPins();
@@ -174,7 +212,7 @@ function addLayers(font) {
   map.addLayer({id: "glow", type: "circle", source: "blocks", paint: {"circle-color": "#ffd166", "circle-opacity": 0.25, "circle-blur": 0.7, "circle-radius": ["interpolate", ["linear"], homes, 1, 22, 10, 28, 100, 38, 1000, 48]}});
   map.addLayer({id: "blocks", type: "circle", source: "blocks", paint: {"circle-color": "#ffd166", "circle-radius": size, "circle-stroke-width": 2, "circle-stroke-color": "#0f1a30"}});
   if (font) map.addLayer({id: "counts", type: "symbol", source: "blocks", layout: {"text-field": ["to-string", homes], "text-font": font, "text-size": 13, "text-allow-overlap": true}, paint: {"text-color": "#2a1d00"}});
-  map.addLayer({id: "shows", type: "circle", source: "shows", paint: {"circle-color": ["case", ["get", "off"], "#ffb4a9", "#7ee0c0"], "circle-radius": 9, "circle-stroke-width": 3, "circle-stroke-color": "#0f1a30"}});
+  map.addLayer({id: "shows", type: "circle", source: "shows", paint: {"circle-color": ["case", ["get", "off"], "#ffb4a9", "#7ee0c0"], "circle-radius": ["case", ["get", "paid"], 14, 9], "circle-stroke-width": 3, "circle-stroke-color": ["case", ["get", "paid"], "#ffffff", "#0f1a30"]}, layout: {"circle-sort-key": ["case", ["get", "paid"], 1, 0]}});
   map.addLayer({id: "selected", type: "circle", source: "selected", paint: {"circle-radius": 19, "circle-opacity": 0, "circle-stroke-width": 3, "circle-stroke-color": "#ffffff"}});
   map.on("click", async e => {
     const near = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]];  // fingers are wider than pins

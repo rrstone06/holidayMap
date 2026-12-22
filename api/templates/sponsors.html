@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Holiday Map sponsors</title>
+<style>
+:root{color-scheme:light dark;--line:color-mix(in srgb,currentColor 18%,transparent)}*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:76rem;padding:1rem}h1{font-size:1.3rem}h2{font-size:1.1rem;margin:2rem 0 .5rem}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-top:1px solid var(--line);vertical-align:top}
+.meta{opacity:.75;font-size:.92em}.msg{border:1px solid;border-radius:6px;padding:.6rem .8rem}form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem 1rem;align-items:end;margin:.6rem 0}
+label{display:block}input,select,button{font:inherit;padding:.45rem .6rem}form.grid input:not([type=checkbox]),form.grid select{width:100%;margin-top:.2rem}td form{display:inline-flex;gap:.3rem}button{min-height:38px;cursor:pointer}summary{cursor:pointer;padding:.5rem 0}
+</style>
+</head>
+<body>
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
+{% macro seasons(all) %}<label>Season<select name="season"><option value="christmas">Christmas</option><option value="halloween">Halloween</option>{% if all %}<option value="july4">July 4th</option>{% endif %}</select></label>{% endmacro %}
+<h1>Sponsors</h1>
+<p class="meta">Signed in as {{ email }} · <a href="/admin">Back to the queues</a></p>
+{% if msg %}<p class="msg" role="status">{{ msg }}</p>{% endif %}
+
+<h2>Sponsorships</h2>
+{% if sponsorships %}<div class="scroll"><table><tr><th>Sponsor</th><th>What</th><th>Area and season</th><th>Dates</th><th>Amount</th><th>Status</th><th></th></tr>
+{% for s in sponsorships %}<tr><td>{{ s.business }}<br><span class="meta">{{ s.contact }}</span></td><td>{{ {"featured_pin": "Featured pin", "season_sponsor": "Season sponsor", "verified_town": "Featured town"}[s.product] }}{% if s.target %}<br><span class="meta">{{ s.target }}</span>{% endif %}</td>
+<td>{{ s.region }}, {{ s.season }}</td><td>{{ s.starts_on }} to {{ s.ends_on }}</td><td>${{ "{:,.2f}".format(s.amount_usd) }}</td><td>{{ "On the map" if s.live else s.status|capitalize }}</td>
+<td><form method="post" action="/admin/sponsors/{{ s.id }}">{{ token() }}{% if s.status != "active" %}<button name="action" value="active">Turn on</button>{% else %}<button name="action" value="canceled">Cancel</button>{% endif %}</form> <a href="/admin/sponsors/{{ s.id }}/report.csv">Report</a></td></tr>{% endfor %}</table></div>
+{% else %}<p>No sponsors yet.</p>{% endif %}
+<details><summary>Add a sponsorship</summary><form class="grid" method="post" action="/admin/sponsors" enctype="multipart/form-data">{{ token() }}
+<label>Business<input name="business" required maxlength="80"></label><label>Contact<input name="contact" required maxlength="200"></label>
+<label>What they bought<select name="product"><option value="featured_pin">Featured pin</option><option value="season_sponsor">Season sponsor</option><option value="verified_town">Featured town</option></select></label>
+{{ seasons(true) }}
+<label>Place, for a featured pin<select name="listing_id"><option value="0">None</option>{% for v in venues %}<option value="{{ v.id }}">{{ v.title }}, {{ v.city }} ({{ v.kind }}, {{ v.season }})</option>{% endfor %}</select></label>
+<label>Area, for a season sponsor or town<select name="region_id"><option value="0">None</option>{% for r in regions %}<option value="{{ r.id }}">{{ r.name }}, {{ r.state }}</option>{% endfor %}</select></label>
+<label>Town, for a featured town<select name="town_id"><option value="0">None</option>{% for t in towns if t.status == "approved" %}<option value="{{ t.id }}">{{ t.name }}, {{ t.state }}</option>{% endfor %}</select></label>
+<label>First day<input type="date" name="starts_on" required></label><label>Last day<input type="date" name="ends_on" required></label>
+<label>Amount in dollars<input type="number" name="amount" min="0" step="0.01" value="0"></label><label>Link<input type="url" name="link_url" placeholder="https://"></label>
+<label>Logo, for a season sponsor<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
+<label><input type="checkbox" name="allowed" value="true" required> Not a political or adult advertiser</label><button>Save as draft</button></form></details>
+
+<h2>Attractions</h2>
+<p class="meta">Ticketed light shows, pumpkin patches and haunted houses. Venues only.</p>
+{% if attractions %}<div class="scroll"><table><tr><th>Attraction</th><th>Area</th><th>Season</th><th>Last night</th><th>Status</th><th></th></tr>
+{% for a in attractions %}<tr><td>{{ a.title or a.venue_name }}<br><span class="meta">{{ a.city }}</span></td><td>{{ a.region }}</td><td>{{ a.season }} {{ a.year }}</td><td>{{ a.runs_until or "" }}</td><td>{{ a.status }}</td><td>{% if a.status != "hidden" %}<form method="post" action="/admin/sponsors/attractions/{{ a.id }}">{{ token() }}<button>Hide</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+<details><summary>Add an attraction</summary><form class="grid" method="post" action="/admin/sponsors/attractions">{{ token() }}
+<label>Name<input name="name" required maxlength="120"></label><label>Street address, city, state<input name="address" required maxlength="200"></label>{{ seasons(false) }}
+<label>First day<input type="date" name="starts_on" required></label><label>Last night<input type="date" name="runs_until" required></label><label>Opens at<input type="time" name="opens"></label>
+<label>Days and hours<input name="hours" maxlength="80" placeholder="Thu to Sun, 6 to 10 PM"></label><label>Price range<input name="price" maxlength="60" placeholder="$25 to $40 per car"></label>
+<label>Ticket link<input type="url" name="ticket_url" placeholder="https://"></label><label>Website<input type="url" name="website_url" placeholder="https://"></label><label>Notes for visitors<input name="notes" maxlength="200"></label><button>Save attraction</button></form></details>
+<details><summary>Turn a show into an attraction</summary><form class="grid" method="post" action="/admin/sponsors/convert">{{ token() }}
+<label>Show<select name="listing_id" required>{% for s in shows %}<option value="{{ s.id }}">{{ s.title }}, {{ s.city }} ({{ s.season }})</option>{% endfor %}</select></label>
+<label>Price range<input name="price" maxlength="60"></label><label>Ticket link<input type="url" name="ticket_url" placeholder="https://"></label><label>Website<input type="url" name="website_url" placeholder="https://"></label><button>Convert</button></form></details>
+
+<h2>Towns</h2>
+<p class="meta">Towns sign in at <a href="/town">/town</a>. Check that the domain is the town's own before you approve it. The name must match the city on its listings.</p>
+{% if towns %}<div class="scroll"><table><tr><th>Domain</th><th>Asked by</th><th>Status</th><th>City</th></tr>
+{% for t in towns %}<tr><td>{{ t.email_domain }}</td><td>{{ t.requested_by }}</td><td>{{ t.status|capitalize }}</td><td><form method="post" action="/admin/sponsors/towns/{{ t.id }}">{{ token() }}<input name="name" value="{{ t.name }}" aria-label="City" required> {{ t.state }} {% if t.status != "approved" %}<button name="action" value="approved">Approve</button>{% endif %}{% if t.status != "blocked" %}<button name="action" value="blocked">Block</button>{% endif %}</form></td></tr>{% endfor %}</table></div>
+{% else %}<p>No towns have asked yet.</p>{% endif %}
+{% if edits %}<details><summary>Latest town changes</summary><div class="scroll"><table>{% for e in edits %}<tr><td>{{ e.at.strftime("%b %-d, %-I:%M %p") }}</td><td>{{ e.name }}</td><td>{{ e.email }}</td><td>{{ e.action }}</td><td>{{ e.title or "" }}</td></tr>{% endfor %}</table></div></details>{% endif %}
+</body>
+</html>
