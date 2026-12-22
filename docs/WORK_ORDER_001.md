@@ -77,7 +77,7 @@ Google sign-in and Resend email (tasks 10, 11, 12 and 14) passed with stand-ins;
 - [x] **4. Season scheduler**
 
   Daily cron calls `ensure_events` for this year and next, and starts or stops the other jobs by season window. Done when a fresh database ends up with this year’s three events and no duplicates after repeated runs.
-- [ ] **5. Source discovery**
+- [x] **5. Source discovery**
 
   Runs per active region, 30 days before each season (45 for July 4th). Queries a web search API (for example “Christmas lights map \[city\] \[year\]”, “\[town\] fireworks \[year\]”), checks robots.txt, and has Claude label each result into `source_registry` as a `candidate` with format and season. Admin approves candidates, or high-confidence ones go `active` on their own. Done when one run for the Triangle yields at least 10 usable feeds.
 
