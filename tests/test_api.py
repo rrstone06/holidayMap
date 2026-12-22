@@ -303,8 +303,10 @@ def test_venue_can_be_given_an_address(client, boss, conn, claude, web, fetcher)
     claude.reply = reply(show(conn, street_address=None))
     scrape.run(conn, fetcher)
     listing = one(conn, "SELECT id FROM listings")
+    conn.execute("UPDATE listings SET status = 'unverified'")  # published before publishing needed an address
+    assert "Dix Park" in client.get("/admin").text
+    assert boss(f"/listings/{listing}", action="publish").startswith("Give it an address")
     assert boss(f"/listings/{listing}", action="locate", address="1412 Glenwood Ave, Raleigh").startswith("Address set")
-    boss(f"/listings/{listing}", action="publish")
     shows = client.get("/shows?season=christmas").json()["shows"]
     assert shows[0]["venue_name"] == "Dix Park" and shows[0]["lat"] == 35.805
 
@@ -450,3 +452,21 @@ def test_admin_decisions_can_be_saved_without_a_reload(client, conn, boss):
     assert r.json() == {"message": "Source activated.", "done": True}
     assert one(conn, "SELECT status FROM source_registry") == "active"
     assert client.post(f"/admin/sources/{source}", data={"csrf_token": "x", "action": "block"}, headers={"X-Inline": "1"}).status_code == 403
+
+
+def test_a_venue_can_be_placed_by_its_map_point(client, boss, conn, claude, web, fetcher):
+    add_source(conn)
+    web.html(PAGE, "Christmas show at Dix Park")
+    end = one(conn, "SELECT (current_date + 3)::text")
+    first = show(conn, street_address=None, runs_until=end)
+    claude.reply = reply(first, first | {"venue_name": "dix  park", "starts_at": first["starts_at"][:11] + "18:00"})
+    scrape.run(conn, fetcher)
+    ids = [r["id"] for r in conn.execute("SELECT id FROM listings ORDER BY id")]
+    assert "outside" in boss(f"/listings/{ids[0]}", action="locate", address="48.85, 2.35")
+    assert boss(f"/listings/{ids[0]}", action="locate", address="35.805, -78.645").startswith("Address set")
+    assert [(s["lat"], s["lng"]) for s in client.get("/shows?season=christmas").json()["shows"]] == [(35.805, -78.645)]
+    # The next scrape finds the same show, still without an address, and doesn't list it twice.
+    conn.execute("DELETE FROM fetched_docs")
+    scrape.run(conn, fetcher)
+    assert one(conn, "SELECT count(*) FROM visible_listings") == 1
+    assert one(conn, "SELECT count(*) FROM listings WHERE status = 'review'") == 0

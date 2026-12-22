@@ -42,7 +42,13 @@ def upsert_place(conn, kind: str, raw: str, r: Resolved, venue_name: str | None 
 
 
 def upsert_venue_without_match(conn, raw: str, r: Resolved, venue_name: str, region_id: int) -> int:
-    """A venue the geocoder doesn't know. It has no point until an admin gives it an address."""
+    """A venue the geocoder doesn't know. It has no point until an admin gives it an address, unless the same
+    venue is already on the map under its address."""
+    known = conn.execute("""SELECT id FROM places WHERE kind = 'venue' AND geom_exact IS NOT NULL AND region_id = %s
+                            AND lower(venue_name) = lower(%s) AND lower(city) = lower(%s) ORDER BY id LIMIT 1""",
+                         (region_id, venue_name, r.best.city)).fetchone()
+    if known:
+        return known["id"]
     conn.execute("""INSERT INTO places (region_id, kind, address_raw, address_norm, venue_name, city)
                     VALUES (%s, 'venue', %s, %s, %s, %s) ON CONFLICT (address_norm) DO NOTHING""",
                  (region_id, raw, r.key, venue_name, r.best.city.title()))
@@ -50,6 +56,34 @@ def upsert_venue_without_match(conn, raw: str, r: Resolved, venue_name: str, reg
     if place["kind"] != "venue":
         raise NotListable("already known as a house")
     return place["id"]
+
+
+def set_point(conn, place_id: int, region_id: int, lat: float, lng: float) -> bool:
+    """For a venue only. False when no street of its region is within 3 km."""
+    return conn.execute("""UPDATE places SET geom_exact = ST_MakePoint(%(lng)s, %(lat)s)::geography
+                           WHERE id = %(place)s AND kind = 'venue' AND EXISTS (
+                               SELECT 1 FROM street_blocks b JOIN regions r ON b.county_fips = ANY(r.county_fips)
+                               WHERE r.id = %(region)s
+                                 AND ST_DWithin(b.geom_line, ST_MakePoint(%(lng)s, %(lat)s)::geography, 3000))""",
+                        {"lat": lat, "lng": lng, "place": place_id, "region": region_id}).rowcount == 1
+
+
+def hide_duplicates(conn, listing_id: int) -> bool:
+    """Pages describe one show in different words. Keeps the copy already on the map and returns True if that isn't this one."""
+    copies = conn.execute("""SELECT o.id, q.geom_exact IS NOT NULL AND o.status <> 'review' AS on_map
+                             FROM listings l JOIN places p ON p.id = l.place_id JOIN regions r ON r.id = p.region_id
+                             JOIN listings o ON o.event_id = l.event_id AND o.id <> l.id AND o.kind = 'public_show'
+                                            AND o.status IN ('review', 'unverified', 'verified')
+                             JOIN places q ON q.id = o.place_id AND (q.id = p.id OR (q.region_id = p.region_id
+                                  AND lower(q.venue_name) = lower(p.venue_name) AND lower(q.city) = lower(p.city)))
+                             WHERE l.id = %s AND (o.starts_at = l.starts_at OR (o.runs_until = l.runs_until
+                                   AND (o.starts_at AT TIME ZONE r.tz)::date = (l.starts_at AT TIME ZONE r.tz)::date))
+                               AND NOT EXISTS (SELECT 1 FROM opt_outs x WHERE x.address_norm = q.address_norm
+                                               AND x.confirmed_at IS NOT NULL)""", (listing_id,)).fetchall()
+    mapped = any(c["on_map"] for c in copies)
+    conn.execute("UPDATE listings SET status = 'hidden' WHERE id = ANY(%s)",
+                 ([listing_id] if mapped else [c["id"] for c in copies],))
+    return mapped
 
 
 # A house has one listing per season; a venue has one per start time.

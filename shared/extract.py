@@ -148,7 +148,7 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
              "".join(f"; {n} dropped, {why}" for why, n in dropped.items()))
     resolved = iter(geocode([p for _, p, _, _ in todo if p]) if any(p for _, p, _, _ in todo) else [])
     for f, parsed, starts, conf in todo:
-        show = f.kind == "public_show"
+        show, until = f.kind == "public_show", _date(f.runs_until)
         r = next(resolved) if parsed else _venue_only(f, region)
         if r.fuzzy:  # unknown or respelled address: a person checks it first
             conf = min(conf, review_only)
@@ -162,11 +162,17 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
                 else:
                     raw = f"{f.street_address}, {r.best.city.title()}, {r.best.state}"
                 place = _place(conn, f, raw, r, region)
+                if show and until:  # the same run with another opening hour is the same show
+                    same = conn.execute("""SELECT starts_at FROM listings WHERE place_id = %s AND event_id = %s
+                                           AND kind = 'public_show' AND runs_until = %s
+                                           AND (starts_at AT TIME ZONE %s)::date = %s ORDER BY id LIMIT 1""",
+                                        (place, event["id"], until, region["tz"], starts.date())).fetchone()
+                    starts = same["starts_at"] if same else starts
                 listing, created = listings.upsert_listing(
                     conn, place, event["id"], f.kind, conf,
                     {"title": f.title, "description": f.description, "nightly_hours": f.nightly_hours,
                      "has_music_show": f.has_music_show, "candy_flag": f.gives_candy,
-                     "starts_at": starts if show else None, "runs_until": _date(f.runs_until) if show else None,
+                     "starts_at": starts if show else None, "runs_until": until if show else None,
                      "rain_date": _date(f.rain_date) if show else None,
                      "show_status": f.show_status if show else None,
                      "viewing_notes": f.viewing_notes, "parking_notes": f.parking_notes},

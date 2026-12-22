@@ -101,6 +101,10 @@ QUEUES = {
     "listings": """SELECT l.*, l.starts_at AT TIME ZONE r.tz AS local_start,
                           p.kind AS place_kind, p.address_raw, p.address_norm, p.venue_name,
                           p.geom_exact IS NOT NULL AS has_point,
+                          (SELECT t.address_raw FROM places t WHERE t.geom_exact IS NOT NULL AND t.kind = 'venue'
+                           AND p.kind = 'venue' AND t.id <> p.id AND t.region_id = p.region_id
+                           AND lower(t.venue_name) = lower(p.venue_name) AND lower(t.city) = lower(p.city)
+                           ORDER BY t.id LIMIT 1) AS known_address,
                           e.season, e.year, r.name AS region, s.url, s.excerpt,
                           EXISTS (SELECT 1 FROM opt_outs o WHERE o.address_norm = p.address_norm
                                   AND o.confirmed_at IS NOT NULL) AS opted_out
@@ -108,7 +112,11 @@ QUEUES = {
                    JOIN regions r ON r.id = p.region_id
                    LEFT JOIN LATERAL (SELECT url, excerpt FROM listing_sources WHERE listing_id = l.id
                                       ORDER BY id LIMIT 1) s ON TRUE
-                   WHERE l.status = 'review' AND e.ends_on >= local_today(r.tz) ORDER BY l.confidence DESC NULLS LAST, l.id""",
+                   WHERE e.ends_on >= local_today(r.tz) AND (l.status = 'review' OR (
+                       -- published, but visitors can't see it without a point
+                       l.status IN ('unverified', 'verified') AND l.kind = 'public_show' AND p.geom_exact IS NULL
+                       AND COALESCE(l.runs_until, (l.starts_at AT TIME ZONE r.tz)::date) >= local_today(r.tz)))
+                   ORDER BY l.status = 'review', l.confidence DESC NULLS LAST, l.id""",
     "nominations": """SELECT n.*, e.season, e.year FROM nominations n JOIN events e ON e.id = n.event_id
                       WHERE n.review = 'pending' ORDER BY n.id""",
     "claims": """SELECT c.*, p.address_raw,
@@ -179,13 +187,18 @@ def review_listing(listing_id: int, action: Annotated[Literal["publish", "verify
         return _locate(listing_id, address)
     status = {"publish": "unverified", "verify": "verified", "reject": "hidden"}[action]
     with db.connection() as conn, conn.transaction():
-        row = conn.execute("SELECT place_id FROM listings WHERE id = %s AND status = 'review'", (listing_id,)).fetchone()
+        row = conn.execute("""SELECT l.place_id, l.kind = 'public_show' AND p.geom_exact IS NULL AS unmapped
+                              FROM listings l JOIN places p ON p.id = l.place_id
+                              WHERE l.id = %s AND (l.status = 'review' OR (l.status IN ('unverified', 'verified')
+                                    AND l.kind = 'public_show' AND p.geom_exact IS NULL))""", (listing_id,)).fetchone()
         if not row:
             return _back("That listing was already reviewed.", "listings")
         if _opted_out(conn, row["place_id"]):
             # The guard refuses every update here, and the public views already leave it out. Nothing to keep.
             conn.execute("DELETE FROM listings WHERE id = %s", (listing_id,))
             return _back("That address is opted out. The listing was removed.", "listings")
+        if row["unmapped"] and action != "reject":
+            return _back("Give it an address first. Visitors can't see it without one.", "listings", done=False)
         conn.execute("UPDATE listings SET status = %s::listing_status WHERE id = %s", (status, listing_id))
     return _back({"publish": "Published.", "verify": "Published as verified.", "reject": "Rejected."}[action], "listings")
 
@@ -195,35 +208,47 @@ def _opted_out(conn, place_id: int) -> bool:
     return listings.is_opted_out(conn, [key])
 
 
+POINT = re.compile(r"\(?\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*\)?")
+
+
 def _locate(listing_id: int, address: str) -> RedirectResponse:
-    """Gives a venue the geocoder didn't know a street address, so it can appear on the map."""
+    """Puts a venue the geocoder didn't know on the map and publishes its show. Takes a street address, or a point
+    for the parks and arenas whose address the geocoder doesn't know."""
+    point = POINT.fullmatch(address.strip())
     with db.connection() as conn:
         try:
-            r = listings.resolve_typed(conn, address)
+            r = None if point else listings.resolve_typed(conn, address)
         except (ValueError, GeocoderDown) as e:
             return _back(str(e), "listings", done=False)
-        if not r.match:
-            return _back("The geocoder doesn't know that address.", "listings", done=False)
+        if r and not r.match:
+            return _back("The geocoder doesn't know that address. Paste its Google Maps point instead.", "listings", done=False)
         with conn.transaction():
-            row = conn.execute("""SELECT p.id, p.venue_name, l.event_id, l.starts_at
+            row = conn.execute("""SELECT p.id, p.region_id, p.venue_name, l.event_id, l.starts_at
                                   FROM listings l JOIN places p ON p.id = l.place_id
-                                  WHERE l.id = %s AND p.kind = 'venue'""", (listing_id,)).fetchone()
+                                  WHERE l.id = %s AND p.kind = 'venue' AND l.status IN ('review', 'unverified', 'verified')""",
+                               (listing_id,)).fetchone()
             if not row:
-                return _back("Only a public show can be given a new address.", "listings", done=False)
-            if listings.is_opted_out(conn, r.keys):
+                return _back("That listing was already reviewed.", "listings")
+            if _opted_out(conn, row["id"]) or (r and listings.is_opted_out(conn, r.keys)):
                 return _back("That address is opted out.", "listings", done=False)
-            raw = f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}"
-            try:
-                place = listings.upsert_place(conn, "venue", raw, r, row["venue_name"])
-            except listings.NotListable as e:
-                return _back(str(e), "listings", done=False)
-            taken = conn.execute("SELECT 1 FROM listings WHERE place_id = %s AND event_id = %s AND starts_at = %s AND id <> %s",
-                                 (place, row["event_id"], row["starts_at"], listing_id)).fetchone()
-            if taken:
-                conn.execute("UPDATE listings SET status = 'hidden' WHERE id = %s", (listing_id,))
-                return _back("That venue already has a show at this time, so this duplicate was hidden.", "listings")
-            conn.execute("UPDATE listings SET place_id = %s WHERE id = %s", (place, listing_id))
-    return _back("Address set. You can publish it now.", "listings", done=False)
+            if point:
+                if not listings.set_point(conn, row["id"], row["region_id"], *map(float, point.groups())):
+                    return _back("That point is outside this listing's region.", "listings", done=False)
+            else:
+                raw = f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}"
+                try:
+                    place = listings.upsert_place(conn, "venue", raw, r, row["venue_name"])
+                except listings.NotListable as e:
+                    return _back(str(e), "listings", done=False)
+                if conn.execute("SELECT 1 FROM listings WHERE place_id = %s AND event_id = %s AND starts_at = %s AND id <> %s",
+                                (place, row["event_id"], row["starts_at"], listing_id)).fetchone():
+                    conn.execute("UPDATE listings SET status = 'hidden' WHERE id = %s", (listing_id,))
+                    return _back("That venue already has a show at this time, so this duplicate was hidden.", "listings")
+                conn.execute("UPDATE listings SET place_id = %s WHERE id = %s", (place, listing_id))
+            if listings.hide_duplicates(conn, listing_id):
+                return _back("That show is already on the map, so this duplicate was hidden.", "listings")
+            conn.execute("UPDATE listings SET status = 'unverified' WHERE id = %s AND status = 'review'", (listing_id,))
+    return _back("Address set and published.", "listings")
 
 
 @router.post("/nominations/{nomination_id}", dependencies=post_checks)
