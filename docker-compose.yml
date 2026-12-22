@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: holidaymap
+      POSTGRES_PASSWORD: holidaymap
+      POSTGRES_DB: holidaymap
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      # -h: the first-run setup server listens only on the socket, so this waits for the real one
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U holidaymap"]
+      interval: 2s
+      retries: 30
+volumes:
+  db:

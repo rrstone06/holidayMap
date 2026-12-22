@@ -1,0 +1,160 @@
+"""Places, listings and opt-outs: every write that touches an address goes through here."""
+import psycopg
+
+from shared.geocode import GeocoderDown, Resolved, default_state, find_block, geocode
+from shared import address
+
+EXCERPT_CHARS = 280
+
+
+class OptedOut(Exception):
+    pass
+
+
+class NotListable(Exception):
+    """No block, no active region, or a house/venue mix-up."""
+
+
+def is_opted_out(conn, keys: list[str]) -> bool:
+    return conn.execute("""SELECT 1 FROM opt_outs WHERE confirmed_at IS NOT NULL
+                           AND (address_norm = ANY(%(k)s) OR canonical_norm = ANY(%(k)s))""", {"k": keys}).fetchone() is not None
+
+
+def upsert_place(conn, kind: str, raw: str, r: Resolved, venue_name: str | None = None) -> int:
+    block = find_block(conn, r)
+    if kind == "house" and not block:
+        raise NotListable("no street block matches this address")
+    county = r.match.county_fips if r.match else (block or {}).get("county_fips")
+    region = conn.execute("SELECT id FROM regions WHERE is_active AND %s = ANY(county_fips) ORDER BY id LIMIT 1",
+                          (county,)).fetchone()
+    if not region:
+        raise NotListable("outside every active region")
+    point = (r.match.lng, r.match.lat) if r.match else (None, None)
+    conn.execute(
+        """INSERT INTO places (region_id, kind, address_raw, address_norm, block_id, venue_name, city, county, geom_exact)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, ST_MakePoint(%s, %s)::geography)
+           ON CONFLICT (address_norm) DO NOTHING""",
+        (region["id"], kind, raw, r.key, block and block["id"], venue_name, r.best.city.title(), county, *point))
+    place = conn.execute("SELECT id, kind FROM places WHERE address_norm = %s", (r.key,)).fetchone()
+    if place["kind"] != kind:
+        raise NotListable(f"already known as a {place['kind']}")
+    return place["id"]
+
+
+def upsert_venue_without_match(conn, raw: str, r: Resolved, venue_name: str, region_id: int) -> int:
+    """A venue the geocoder doesn't know. It has no point until an admin gives it an address."""
+    conn.execute("""INSERT INTO places (region_id, kind, address_raw, address_norm, venue_name, city)
+                    VALUES (%s, 'venue', %s, %s, %s, %s) ON CONFLICT (address_norm) DO NOTHING""",
+                 (region_id, raw, r.key, venue_name, r.best.city.title()))
+    place = conn.execute("SELECT id, kind FROM places WHERE address_norm = %s", (r.key,)).fetchone()
+    if place["kind"] != "venue":
+        raise NotListable("already known as a house")
+    return place["id"]
+
+
+FIELDS = ("title", "description", "nightly_hours", "has_music_show", "candy_flag", "starts_at", "rain_date",
+          "show_status", "viewing_notes", "parking_notes")
+
+
+def upsert_listing(conn, place_id: int, event_id: int, kind: str, confidence: float | None, fields: dict,
+                   status: str = "review") -> tuple[int, bool]:
+    """Returns (listing id, created). A re-scrape fills gaps and may publish a listing still in review,
+    but never brings back a hidden one."""
+    values = {f: fields.get(f) for f in FIELDS}
+    fill = ", ".join(f"{f} = COALESCE(listings.{f}, EXCLUDED.{f})" for f in FIELDS)
+    try:
+        with conn.transaction():
+            row = conn.execute(
+                f"""INSERT INTO listings (place_id, event_id, kind, status, confidence, last_checked_at, {", ".join(FIELDS)})
+                    VALUES (%(place)s, %(event)s, %(kind)s, %(status)s, %(conf)s, now(),
+                            {", ".join(f"%({f})s" for f in FIELDS)})
+                    ON CONFLICT (place_id, event_id) DO UPDATE SET {fill}, last_checked_at = now(),
+                        confidence = GREATEST(listings.confidence, EXCLUDED.confidence),
+                        status = CASE WHEN listings.status = 'review' THEN EXCLUDED.status ELSE listings.status END
+                    RETURNING id, xmax = 0 AS created""",
+                {"place": place_id, "event": event_id, "kind": kind, "status": status, "conf": confidence, **values},
+            ).fetchone()
+    except psycopg.errors.RaiseException as e:  # listings_guard
+        raise OptedOut(str(e).splitlines()[0]) from e
+    except psycopg.errors.CheckViolation as e:  # kind guard, starts_at check
+        raise NotListable(str(e).splitlines()[0]) from e
+    return row["id"], row["created"]
+
+
+def add_source(conn, listing_id: int, source: str, url: str | None, excerpt: str | None,
+               confidence: float | None, registry_id: int | None = None) -> None:
+    conn.execute("""INSERT INTO listing_sources (listing_id, registry_id, source, url, excerpt, llm_confidence)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (listing_id, url) DO UPDATE SET excerpt = EXCLUDED.excerpt,
+                        llm_confidence = EXCLUDED.llm_confidence, extracted_at = now()""",
+                 (listing_id, registry_id, source, url, (excerpt or "")[:EXCERPT_CHARS] or None, confidence))
+
+
+def resolve_typed(conn, raw: str) -> Resolved:
+    """An address typed by a person. Raises ValueError when incomplete, GeocoderDown when Census is unreachable."""
+    return geocode([parse_typed(conn, raw)])[0]
+
+
+def parse_typed(conn, raw: str) -> address.Address:
+    parsed = address.parse(raw, state=default_state(conn))
+    if not parsed:
+        raise ValueError("Enter a full street address with a city or ZIP code.")
+    return parsed
+
+
+# ---------- Opt-outs ----------
+
+def _block(conn, keys: list[str], canonical: str | None, email: str, google_sub, token_hash) -> None:
+    """Hide first, then block: once the row exists, listings_guard rejects every update, hiding included."""
+    conn.execute("""UPDATE listings l SET status = 'hidden' FROM places p
+                    WHERE p.id = l.place_id AND p.address_norm = ANY(%s) AND l.status <> 'hidden'
+                      AND NOT EXISTS (SELECT 1 FROM opt_outs o
+                                      WHERE o.address_norm = p.address_norm AND o.confirmed_at IS NOT NULL)""", (keys,))
+    for key in keys:
+        conn.execute(
+            """INSERT INTO opt_outs (address_norm, canonical_norm, email, google_sub, token_hash, confirmed_at)
+               VALUES (%s, %s, %s, %s, %s, now())
+               ON CONFLICT (address_norm) DO UPDATE SET
+                   confirmed_at   = COALESCE(opt_outs.confirmed_at, now()),
+                   canonical_norm = COALESCE(EXCLUDED.canonical_norm, opt_outs.canonical_norm)""",
+            (key, canonical, email, google_sub, token_hash))
+
+
+def opt_out(conn, raw: str, email: str, google_sub: str | None = None, token_hash: str | None = None) -> None:
+    """Blocks right away even if the geocoder is down; retry_opt_outs then adds the canonical spelling."""
+    typed = parse_typed(conn, raw)
+    try:
+        r = geocode([typed])[0]
+        keys, canonical = r.keys, r.key
+    except GeocoderDown:
+        keys, canonical = [typed.key], None
+    with conn.transaction():
+        _block(conn, keys, canonical, email, google_sub, token_hash)
+
+
+def retry_opt_outs(conn) -> int:
+    rows = conn.execute("SELECT * FROM opt_outs WHERE canonical_norm IS NULL AND confirmed_at IS NOT NULL").fetchall()
+    done = 0
+    for row in rows:
+        # Keys end in the state code, with no comma for usaddress to go on, so parse it back explicitly.
+        parsed = address.parse(row["address_norm"])
+        if parsed:
+            r = geocode([parsed])[0]
+            with conn.transaction():
+                _block(conn, sorted({row["address_norm"], *r.keys}), r.key, row["email"], row["google_sub"],
+                       row["token_hash"])
+            done += 1
+    return done
+
+
+def lift_opt_out(conn, place_id: int) -> None:
+    """Only an approved homeowner claim calls this."""
+    conn.execute("""DELETE FROM opt_outs o USING places p
+                    WHERE p.id = %s AND (o.address_norm = p.address_norm OR o.canonical_norm = p.address_norm)""",
+                 (place_id,))
+
+
+def current_event(conn, season: str) -> dict | None:
+    """The live event for a season, else the next one."""
+    return conn.execute("SELECT * FROM events WHERE season = %s AND ends_on >= current_date ORDER BY starts_on LIMIT 1",
+                        (season,)).fetchone()

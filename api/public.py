@@ -1,0 +1,59 @@
+"""Public read API. Every query runs as hm_public, which can read only the public views."""
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query, Response
+
+from api.deps import read_limit
+from shared import db
+
+router = APIRouter(dependencies=[read_limit])
+Season = Literal["christmas", "halloween", "july4"]
+MAX_PINS = 5000
+
+
+def _cache(response: Response) -> None:
+    response.headers["Cache-Control"] = "public, max-age=60"  # short: opt-outs must disappear quickly
+
+
+def parse_bbox(text: str) -> tuple[float, float, float, float]:
+    try:
+        w, s, e, n = (float(x) for x in text.split(","))
+    except ValueError:
+        raise HTTPException(422, "bbox is west,south,east,north") from None
+    if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
+        raise HTTPException(422, "bbox is west,south,east,north")
+    return w, s, e, n
+
+
+@router.get("/regions")
+def regions(response: Response):
+    _cache(response)
+    with db.public_connection() as conn:
+        rows = conn.execute("SELECT * FROM public_regions ORDER BY name").fetchall()
+    return {"regions": [{"id": r["id"], "name": r["name"], "state": r["state"], "seasons": r["seasons"],
+                         "display_count": r["display_count"], "show_count": r["show_count"],
+                         "bbox": [r["min_lng"], r["min_lat"], r["max_lng"], r["max_lat"]]} for r in rows]}
+
+
+@router.get("/pins")
+def pins(response: Response, season: Season, bbox: str = Query(description="west,south,east,north")):
+    w, s, e, n = parse_bbox(bbox)
+    _cache(response)
+    with db.public_connection() as conn:
+        rows = conn.execute(
+            """SELECT block_id, region_id, season, year, street, city, lat, lng, display_count, verified_count,
+                      any_music_show, any_candy, last_checked_at
+               FROM public_block_pins WHERE season = %s AND lng BETWEEN %s AND %s AND lat BETWEEN %s AND %s
+               ORDER BY display_count DESC, block_id LIMIT %s""", (season, w, e, s, n, MAX_PINS + 1)).fetchall()
+    return {"pins": rows[:MAX_PINS], "truncated": len(rows) > MAX_PINS}
+
+
+@router.get("/shows")
+def shows(response: Response, season: Season):
+    _cache(response)
+    with db.public_connection() as conn:
+        rows = conn.execute(
+            """SELECT id, region_id, season, year, title, venue_name, address, city, lat, lng, starts_at, rain_date,
+                      show_status, viewing_notes, parking_notes, last_checked_at
+               FROM public_shows WHERE season = %s ORDER BY starts_at, id""", (season,)).fetchall()
+    return {"shows": rows}

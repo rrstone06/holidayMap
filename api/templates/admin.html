@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Holiday Map admin</title>
+<style>
+:root{color-scheme:light dark;--line:color-mix(in srgb,currentColor 18%,transparent);--soft:color-mix(in srgb,currentColor 6%,transparent)}
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:76rem;padding:1rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}h1{font-size:1.3rem;margin:0}
+h2{font-size:1.1rem;margin:2.2rem 0 .5rem}nav{display:flex;gap:.4rem 1.1rem;flex-wrap:wrap;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.msg{background:var(--soft);padding:.7rem 1rem;margin:1rem 0;border-radius:6px}.item{border-top:1px solid var(--line);padding:.75rem 0;display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+.item>div:first-child{flex:1 1 24rem;min-width:0;overflow-wrap:anywhere}.meta{opacity:.72;font-size:.9em}form.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:start}
+button,input{font:inherit;padding:.4rem .7rem}button{cursor:pointer}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-top:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display:block;margin-top:.4rem}.bad{color:#c0392b}
+@media(prefers-color-scheme:dark){.bad{color:#ff8a7a}}
+</style>
+</head>
+<body>
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
+{% macro actions(url, buttons) %}<form class="row" method="post" action="{{ url }}">{{ token() }}{% for value, label in buttons %}<button name="action" value="{{ value }}">{{ label }}</button>{% endfor %}</form>{% endmacro %}
+{% macro heading(id, title) %}<h2 id="{{ id }}">{{ title }} ({{ counts[id] }})</h2>{% if counts[id] > queues[id]|length %}<p class="meta">Showing the first {{ queues[id]|length }}.</p>{% endif %}{% if not queues[id] %}<p class="meta">Nothing waiting.</p>{% endif %}{% endmacro %}
+<header><h1>Holiday Map admin</h1><form class="row" method="post" action="/admin/logout">{{ token() }}<span class="meta">{{ email }}</span><button>Sign out</button></form></header>
+<nav>{% for id in ["reports", "claims", "listings", "nominations", "sources"] %}<a href="#{{ id }}">{{ id|capitalize }} ({{ counts[id] }})</a>{% endfor %}<a href="#regions">Regions</a><a href="#budget">Budget</a><a href="#runs">Job runs</a></nav>
+{% if msg %}<p class="msg" role="status">{{ msg }}</p>{% endif %}
+
+<section>{{ heading("reports", "Reports") }}
+{% for r in queues.reports %}<div class="item"><div><strong>{{ r.title or r.venue_name or "House display" }}</strong>, {{ r.address_raw }}
+<div class="meta">{{ r.season }} {{ r.year }} · {{ r.n }} report{{ "s" if r.n != 1 }}: {{ r.reasons|join(", ")|replace("_", " ") }} · now {{ r.status }}</div>{% if r.notes %}<div>{{ r.notes }}</div>{% endif %}</div>
+{{ actions("/admin/reports/%d"|format(r.listing_id), [("hide", "Hide listing"), ("keep", "Dismiss reports")]) }}</div>{% endfor %}</section>
+
+<section>{{ heading("claims", "Claims") }}
+{% for c in queues.claims %}<div class="item"><div><strong>{{ c.address_raw }}</strong><div class="meta">Claimed by {{ c.email }}</div>
+{% if c.opted_out_by %}<div class="bad">Opted out by {{ c.opted_out_by }}. Approving lifts that block.</div>{% endif %}
+{% if c.photo_url %}<a href="{{ c.photo_url }}"><img src="{{ c.photo_url }}" alt="Photo sent with the claim" loading="lazy"></a>{% endif %}</div>
+{{ actions("/admin/claims/%d"|format(c.id), [("approve", "Approve and list"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
+
+<section>{{ heading("listings", "Listings to review") }}
+{% for l in queues.listings %}<div class="item"><div><strong>{{ l.title or l.venue_name or "House display" }}</strong>, {{ l.address_raw }}
+<div class="meta">{{ l.region }} · {{ l.season }} {{ l.year }} · confidence {{ "%.2f"|format(l.confidence) if l.confidence is not none else "unknown" }}{% if l.starts_at %} · {{ l.starts_at.strftime("%b %-d, %-I:%M %p") }}{% endif %}{% if l.opted_out %} · <span class="bad">opted out</span>{% endif %}</div>
+{% if l.excerpt %}<div>“{{ l.excerpt }}”</div>{% endif %}{% if l.url %}<a href="{{ l.url|safe_link }}" rel="noopener noreferrer" target="_blank">Source</a>{% endif %}
+{% if l.place_kind == "venue" and not l.has_point %}<form class="row" method="post" action="/admin/listings/{{ l.id }}">{{ token() }}<input name="address" required maxlength="200" aria-label="Street address" placeholder="Street address, city"><button name="action" value="locate">Set address</button></form><div class="meta">Not on the map until it has an address.</div>{% endif %}</div>
+{{ actions("/admin/listings/%d"|format(l.id), [("publish", "Publish"), ("verify", "Publish as verified"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
+
+<section>{{ heading("nominations", "Nominations") }}
+{% for n in queues.nominations %}<div class="item"><div><strong>{{ n.address_raw }}</strong><div class="meta">{{ n.season }} {{ n.year }} · from {{ n.submitter_email }}</div>{% if n.notes %}<div>{{ n.notes }}</div>{% endif %}
+{% if n.photo_url %}<a href="{{ n.photo_url }}"><img src="{{ n.photo_url }}" alt="Photo sent with the nomination" loading="lazy"></a>{% endif %}</div>
+{{ actions("/admin/nominations/%d"|format(n.id), [("approve", "Approve"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
+
+<section>{{ heading("sources", "Sources") }}
+{% for s in queues.sources %}<div class="item"><div><a href="{{ s.url|safe_link }}" rel="noopener noreferrer" target="_blank">{{ s.title or s.url }}</a>
+<div class="meta">{{ s.region }} · {{ s.source|replace("_", " ") }} · {{ s.season_list }} · {{ s.status }}{% if s.label_confidence is not none %} · confidence {{ "%.2f"|format(s.label_confidence) }}{% endif %}{% if s.fail_count %} · {{ s.fail_count }} failed fetches{% endif %}</div></div>
+{{ actions("/admin/sources/%d"|format(s.id), [("approve", "Activate"), ("block", "Block")]) }}</div>{% endfor %}</section>
+
+<section><h2 id="regions">Regions</h2><div class="scroll"><table><tr><th>Region</th><th>Counties</th><th class="n">Blocks</th><th class="n">Visible listings</th><th>State</th><th></th></tr>
+{% for r in regions %}<tr><td>{{ r.name }}, {{ r.state }}</td><td>{{ r.county_fips|join(", ") }}</td><td class="n">{{ "{:,}".format(r.blocks) }}</td><td class="n">{{ r.visible }} of {{ r.min_pins }}</td>
+<td>{{ "On" if r.is_active else "Off" }}{% if not r.blocks_loaded_at %}, blocks not loaded{% endif %}{% if r.load_error %}<div class="bad">{{ r.load_error }}</div>{% endif %}</td>
+<td>{{ actions("/admin/regions/%d"|format(r.id), [("off", "Turn off") if r.is_active else ("on", "Turn on"), ("load", "Reload blocks")]) }}</td></tr>{% endfor %}</table></div>
+<h3>Add a region</h3><form class="row" method="post" action="/admin/regions">{{ token() }}
+<label>Name<br><input name="name" required maxlength="80"></label><label>State<br><input name="state" required size="3" maxlength="2"></label>
+<label>County FIPS codes<br><input name="county_fips" required placeholder="37183, 37063"></label><label>Time zone<br><input name="timezone" value="America/New_York"></label>
+<label>Minimum listings<br><input name="min_pins" type="number" value="25" min="1" max="1000"></label><label><br><button>Add and load</button></label></form></section>
+
+<section><h2 id="budget">Budget</h2>
+<p>This month: ${{ "%.2f"|format(month.claude_usd if month else 0) }} of ${{ settings.claude_monthly_usd_cap }} on Claude, {{ month.search_queries if month else 0 }} of {{ settings.brave_monthly_query_cap }} Brave searches. Limit per job run: {{ "{:,}".format(settings.claude_run_token_cap|int) }} tokens.</p>
+<div class="scroll"><table><tr><th>Season</th><th class="n">Claude tokens</th><th class="n">Claude cost</th><th class="n">Searches</th><th class="n">Opt-out blocks</th></tr>
+{% for s in seasons %}<tr><td>{{ s.season|capitalize }} {{ s.year }}</td><td class="n">{{ "{:,}".format(s.tokens) }}</td><td class="n">${{ "%.4f"|format(s.usd) }}</td><td class="n">{{ s.queries }}</td><td class="n">{{ s.blocked }}</td></tr>{% endfor %}</table></div></section>
+
+<section><h2 id="runs">Recent job runs</h2><div class="scroll"><table><tr><th>Job</th><th>Region</th><th>Started</th><th class="n">Found</th><th class="n">New</th><th class="n">Blocked</th><th>Notes</th></tr>
+{% for j in runs %}<tr><td>{{ j.job|replace("_", " ") }}</td><td>{{ j.region or "" }}</td><td>{{ j.started_at.strftime("%b %-d, %-I:%M %p") }}</td><td class="n">{{ j.items_found }}</td><td class="n">{{ j.items_new }}</td><td class="n">{{ j.items_blocked }}</td><td>{{ j.error or ("" if j.finished_at else "running") }}</td></tr>{% endfor %}</table></div></section>
+</body>
+</html>

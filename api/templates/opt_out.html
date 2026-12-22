@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Holiday Map opt-out</title>
+<style>:root{color-scheme:light dark}body{font:1.05rem/1.5 system-ui,sans-serif;max-width:34rem;margin:12vh auto;padding:0 1.25rem}
+button{font:inherit;padding:.7rem 1.2rem;cursor:pointer}</style>
+{% if state == "ask" %}
+<h1>Remove this address?</h1>
+<p><strong>{{ address }}</strong> will be taken off Holiday Map and never listed again, in any season.</p>
+<form method="post" action="/opt-out/confirm"><input type="hidden" name="token" value="{{ token }}"><button>Remove my address</button></form>
+{% elif state == "done" %}
+<h1>Address removed</h1>
+<p><strong>{{ address }}</strong> is off Holiday Map and won't be listed again. The map can take a minute to update.</p>
+{% else %}
+<h1>This link no longer works</h1>
+<p>It was already used, or it expired. You can request a new one from Holiday Map.</p>
+{% endif %}
+</html>
