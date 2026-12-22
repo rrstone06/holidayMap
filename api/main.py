@@ -5,9 +5,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from api import admin, auth, pages, public, submit
+from api.templating import STATIC
 from shared import config, db
 
 logging.basicConfig(level=logging.INFO)
@@ -28,6 +31,8 @@ app.add_middleware(SessionMiddleware, secret_key=config.require("SESSION_SECRET"
                    max_age=12 * 3600, same_site="lax", https_only=config.public_url().startswith("https://"))
 app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"],
                    allow_origins=[o.strip() for o in config.get("CORS_ORIGINS", config.public_url()).split(",")])
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(pages.router)
 app.include_router(auth.router, include_in_schema=False)
 app.include_router(public.router)
@@ -43,6 +48,8 @@ async def limits_and_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
+    if request.url.path.startswith("/static/") and "v" in request.query_params and response.status_code == 200:
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # the address changes with the file
     return response
 
 

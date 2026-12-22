@@ -78,8 +78,12 @@ def scrape_source(conn, run, source: dict, event: dict, region: dict, fetcher: F
 def run(conn, fetcher: Fetcher | None = None) -> None:
     fetcher = fetcher or Fetcher()
     invocation: dict = {}
-    for event, region in live_events(conn):
-        # Least recently fetched first, so a cap never starves the same sources every time.
+    # Least recently fetched first, for sources; the region with the smallest share read today goes first. A cap never
+    # starves the same ones every time.
+    read_today = {r["region_id"]: r["share"] for r in conn.execute(
+        """SELECT region_id, count(*) FILTER (WHERE last_ok_at > now() - interval '1 day')::float / count(*) AS share
+           FROM source_registry WHERE status = 'active' GROUP BY 1""")}
+    for event, region in sorted(live_events(conn), key=lambda pair: read_today.get(pair[1]["id"], 0)):
         sources = conn.execute("""SELECT * FROM source_registry WHERE status = 'active' AND region_id = %s
                                   AND %s = ANY(seasons) ORDER BY last_fetch_at NULLS FIRST, id""",
                                (region["id"], event["season"])).fetchall()

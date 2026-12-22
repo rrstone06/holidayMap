@@ -1,4 +1,4 @@
-"""Public pages that need no sign-in: home, privacy, terms. The web app replaces the home page later."""
+"""Public pages that need no sign-in: the map, privacy, terms."""
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 

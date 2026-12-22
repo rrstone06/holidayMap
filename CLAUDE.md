@@ -1,7 +1,8 @@
 # Holiday Map — instructions for Claude Code
 
 Build the backend described in `docs/WORK_ORDER_001.md`, then the revisions in `docs/WORK_ORDER_001_R1.md`
-(R1–R11; they override 001 where they differ). Work tasks in order and check off each one only when its
+(R1–R11; they override 001 where they differ),
+then `docs/WORK_ORDER_002.md`. Work tasks in order and check off each one only when its
 "Done when" check passes. Brant's answers to the developer questions doc are final.
 
 ## What already exists
@@ -17,7 +18,7 @@ Build the backend described in `docs/WORK_ORDER_001.md`, then the revisions in `
 - Claude API (Haiku-class model, structured JSON output) for extraction and source labeling.
 - Brave Search API for source discovery.
 - Google OAuth for submitters, opt-outs, claims and the admin page. Resend for the opt-out fallback email.
-- Hosting: Railway. Frontend (PWA) is a separate work order; don't build it here.
+- Hosting: Railway. The map (Work Order 002, group B) is plain HTML, CSS and JS served by the API at `/`: `api/templates/home.html`, `api/static/`.
 
 ## Hard rules
 1. **Privacy:** the public API reads ONLY the `public_block_pins` and `public_shows` views. No endpoint may return

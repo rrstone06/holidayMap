@@ -86,8 +86,9 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
     assert bodies[0].json()["regions"][0]["name"] == "Triangle"
     house = conn.execute("SELECT * FROM places WHERE kind = 'house'").fetchone()
     for secret in (house["address_raw"], house["address_norm"], "1412", "78.65123", "35.80543", "address_raw", "address_norm", "geom_exact"):
+        pattern = r"\b1412\b" if secret == "1412" else re.escape(secret)  # microseconds may contain 1412
         for b in bodies:
-            assert secret.lower() not in b.text.lower(), f"{secret} in {b.url}"
+            assert not re.search(pattern, b.text, re.I), f"{secret} in {b.url}"
     gets = {r.path for r in app.routes if "GET" in getattr(r, "methods", ()) and not r.path.startswith("/admin")}
     if gets:  # a new public GET must be added to `bodies` above
         assert gets <= {"/regions", "/pins", "/shows", "/health", "/", "/privacy", "/terms", "/opt-out", "/opt-out/confirm",
@@ -430,3 +431,12 @@ def test_photos_and_reports_expire_as_the_privacy_page_says(client, conn, bucket
     assert retention.purge(conn) == {"photos": 2, "reports": 1, "links": 0}
     assert list(bucket) == [one(conn, "SELECT photo_url FROM claims WHERE photo_url IS NOT NULL")]  # the claim still waiting
     assert f"{retention.KEEP_DAYS} days after the season ends" in client.get("/privacy").text
+
+
+def test_map_page_files_are_served_and_cached_by_version(client):
+    urls = re.findall(r'(?:src|href)="(/static/[^"]+)"', client.get("/").text)
+    assert len(urls) == 4
+    for url in urls:
+        r = client.get(url)
+        assert r.status_code == 200 and "immutable" in r.headers["cache-control"], url
+    assert "immutable" not in client.get("/static/map.js").headers.get("cache-control", "")

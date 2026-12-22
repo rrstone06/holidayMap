@@ -355,3 +355,15 @@ def test_kind_guard(conn, census):
     event = one(conn, "SELECT id FROM events WHERE season = 'christmas'")
     with pytest.raises(listings.NotListable):
         listings.upsert_listing(conn, place, event, "public_show", 0.9, {"starts_at": dt.datetime.now(dt.UTC)})
+
+
+def test_a_run_starts_with_the_region_read_least(conn, claude, census, web, fetcher):
+    conn.execute("UPDATE regions SET is_active = TRUE")
+    add_source(conn)
+    conn.execute("UPDATE source_registry SET last_ok_at = now()")
+    other = PAGE + "/triad"
+    conn.execute("UPDATE source_registry SET region_id = 2 WHERE id = %s", (add_source(conn, other),))
+    web.html(PAGE, "nothing")
+    web.html(other, "nothing")
+    scrape.run(conn, fetcher)
+    assert [h for h in web.hits if "robots" not in h] == [other, PAGE]
