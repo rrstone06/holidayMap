@@ -2,12 +2,13 @@ import io
 import json
 import re
 
+import httpx
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from api import admin, deps, submit
+from api import auth, deps, submit
 from api.main import app
 from jobs import scrape
 from shared import db, listings
@@ -27,7 +28,7 @@ def jpeg(gps=True) -> bytes:
 
 
 @pytest.fixture
-def client(conn, census):
+def client(conn, census, bucket):
     deps.RateLimit._hits.clear()
     app.dependency_overrides[deps.google_user] = lambda: deps.GoogleUser("g1", "owner@example.com")
     with TestClient(app) as c:
@@ -40,11 +41,11 @@ def boss(client, conn, monkeypatch):
     """A signed-in admin: goes through the real callback, with Google's two calls faked."""
     conn.execute("INSERT INTO admin_users (email) VALUES ('boss@example.com')")
     monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "s")
-    monkeypatch.setattr(admin.httpx, "post", lambda *a, **k: type("R", (), {"raise_for_status": lambda s: None,
+    monkeypatch.setattr(auth.httpx, "post", lambda *a, **k: type("R", (), {"raise_for_status": lambda s: None,
                                                                              "json": lambda s: {"id_token": "t"}})())
-    monkeypatch.setattr(admin, "verify_google", lambda t: deps.GoogleUser("boss-sub", "boss@example.com"))
+    monkeypatch.setattr(auth, "verify_google", lambda t: deps.GoogleUser("boss-sub", "boss@example.com"))
     state = re.search("state=([^&]+)", client.get("/admin/login", follow_redirects=False).headers["location"]).group(1)
-    assert client.get(f"/admin/callback?code=c&state={state}", follow_redirects=False).status_code == 303
+    assert client.get(f"/auth/callback?code=c&state={state}", follow_redirects=False).status_code == 303
     html = client.get("/admin").text
     token = re.search('name="csrf_token" value="([^"]+)"', html).group(1)
 
@@ -76,7 +77,8 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
     web.html(PAGE + "2", "Christmas show 240 Oak Ridge Dr")
     claude.reply = reply(show(conn, street_address="240 Oak Ridge Dr", city="Cary"))
     scrape.run(conn, fetcher)
-    bodies = [client.get(u) for u in ("/regions", "/pins?season=christmas&bbox=-80,35,-78,36", "/shows?season=christmas", "/health")]
+    bodies = [client.get(u) for u in ("/regions", "/pins?season=christmas&bbox=-80,35,-78,36", "/shows?season=christmas", "/health",
+                                       "/", "/privacy", "/terms", "/opt-out")]
     assert all(b.status_code == 200 for b in bodies)
     pin = bodies[1].json()["pins"][0]
     assert pin["street"] == "Glenwood Ave" and pin["display_count"] == 1
@@ -88,7 +90,8 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
             assert secret.lower() not in b.text.lower(), f"{secret} in {b.url}"
     gets = {r.path for r in app.routes if "GET" in getattr(r, "methods", ()) and not r.path.startswith("/admin")}
     if gets:  # a new public GET must be added to `bodies` above
-        assert gets <= {"/regions", "/pins", "/shows", "/health", "/opt-out/confirm", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
+        assert gets <= {"/regions", "/pins", "/shows", "/health", "/", "/privacy", "/terms", "/opt-out", "/opt-out/confirm",
+                        "/auth/callback", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
 
 
 @pytest.mark.parametrize("table", ["places", "listings", "opt_outs", "visible_listings", "nominations", "regions"])
@@ -113,11 +116,12 @@ def test_region_stays_hidden_below_its_minimum(client, conn, claude, web, fetche
 
 # ---------- Task 10 ----------
 
-def test_approved_nomination_lands_on_its_block(client, boss, conn):
+def test_approved_nomination_lands_on_its_block(client, boss, conn, bucket):
     r = client.post("/nominations", data={"season": "christmas", "address": "1512 glenwood avenue, raleigh"},
                     files={"photo": ("a.jpg", jpeg(), "image/jpeg")})
     assert r.status_code == 201, r.text
-    stored = bytes(one(conn, "SELECT jpeg FROM uploads"))
+    key, stored = next(iter(bucket.items()))
+    assert one(conn, "SELECT photo_url FROM nominations") == key  # the key only, never a link
     assert not Image.open(io.BytesIO(stored)).getexif() and b"secret location" not in stored
     assert pins(client) == []
     assert boss(f"/nominations/{r.json()['id']}", action="approve") == "Nomination approved and listed."
@@ -190,12 +194,57 @@ def test_approved_claim_relists_an_opted_out_house(client, boss, conn, claude, w
     assert pins(client)[0]["verified_count"] == 1 and one(conn, "SELECT status FROM listings") == "claimed"
 
 
-def test_privacy_report_hides_at_once(client, conn, claude, web, fetcher):
+def signed_in_as(sub):
+    app.dependency_overrides[deps.optional_google_user] = lambda: deps.GoogleUser(sub, f"{sub}@example.com")
+
+
+def test_only_a_signed_in_privacy_report_hides_at_once(client, conn, claude, web, fetcher):
     scrape_house(conn, claude, web, fetcher)
-    block = pins(client)[0]["block_id"]
-    r = client.post("/reports", json={"block_id": block, "reason": "privacy"})
+    body = {"block_id": pins(client)[0]["block_id"], "reason": "privacy"}
+    r = client.post("/reports", json=body)
     assert (r.status_code, r.json()) == (202, {"status": "received"})
+    assert len(pins(client)) == 1
+    assert client.post("/reports", json=body, headers={"authorization": "Bearer junk"}).status_code == 401
+    assert len(pins(client)) == 1
+    signed_in_as("g7")
+    client.post("/reports", json=body)
     assert pins(client) == []
+    assert conn.execute("SELECT reporter_google_sub FROM reports").fetchall() == [{"reporter_google_sub": "g7"}]  # replaced
+
+
+def test_anonymous_privacy_reports_count_toward_the_threshold(client, conn, claude, web, fetcher):
+    scrape_house(conn, claude, web, fetcher)
+    for agent, left in (("a", 1), ("b", 1), ("c", 0)):
+        client.post("/reports", json={"address": ADDRESS, "reason": "privacy"}, headers={"user-agent": agent})
+        assert len(pins(client)) == left
+
+
+def test_upheld_privacy_report_blocks_the_next_season(client, boss, conn, claude, web, fetcher):
+    scrape_house(conn, claude, web, fetcher)
+    client.post("/reports", json={"address": ADDRESS, "reason": "privacy"})
+    assert "Block address for good" in client.get("/admin").text
+    listing = one(conn, "SELECT id FROM listings")
+    assert boss(f"/reports/{listing}", action="block") == "Address blocked in every season."
+    assert pins(client) == [] and one(conn, "SELECT status FROM listings") == "hidden"
+    row = conn.execute("SELECT source, email, google_sub, token_hash FROM opt_outs").fetchone()
+    assert row == {"source": "admin", "email": "boss@example.com", "google_sub": None, "token_hash": None}
+    conn.execute("UPDATE events SET starts_on = current_date - 400, ends_on = current_date - 370 WHERE season = 'christmas'")
+    conn.execute("INSERT INTO events (season, year, starts_on, ends_on) VALUES ('christmas', 2027, current_date, current_date + 9)")
+    conn.execute("DELETE FROM fetched_docs")
+    scrape.run(conn, fetcher)
+    assert one(conn, "SELECT items_blocked FROM job_runs ORDER BY id DESC LIMIT 1") == 1
+    assert one(conn, "SELECT count(*) FROM listings") == 1
+
+
+def test_hiding_for_a_season_does_not_block_and_other_reports_cannot(client, boss, conn, claude, web, fetcher):
+    scrape_house(conn, claude, web, fetcher)
+    listing = one(conn, "SELECT id FROM listings")
+    client.post("/reports", json={"address": ADDRESS, "reason": "not_decorated"})
+    assert "Block address for good" not in client.get("/admin").text
+    with pytest.raises(AssertionError, match="Only a privacy report"):
+        boss(f"/reports/{listing}", action="block")
+    assert boss(f"/reports/{listing}", action="hide") == "Listing hidden for this season."
+    assert one(conn, "SELECT count(*) FROM opt_outs") == 0 and one(conn, "SELECT review FROM reports") == "approved"
 
 
 def test_other_reports_need_three_viewers(client, conn, claude, web, fetcher):
@@ -274,3 +323,93 @@ def test_region_activation(client, boss, conn, monkeypatch):
     boss("/regions", name="Wilmington", state="NC", county_fips="37129")
     assert conn.execute("SELECT is_active FROM regions WHERE name = 'Wilmington'").fetchone() == {"is_active": True}
     assert json.dumps(seen)
+
+
+# ---------- 001-R1: pages, sign-in, photos ----------
+
+def test_public_pages_need_no_sign_in(client, monkeypatch):
+    app.dependency_overrides.clear()
+    monkeypatch.setenv("CONTACT_EMAIL", "help@example.com")
+    for path, words in (("/", "Homes stay private"), ("/privacy", "never publishes a home"), ("/terms", "trespass"), ("/opt-out", "Remove an address")):
+        r = client.get(path)
+        assert r.status_code == 200 and words in r.text, path
+        assert all(f'href="{link}"' in r.text for link in ("/privacy", "/terms", "/opt-out"))
+    assert "mailto:help@example.com" in client.get("/privacy").text
+
+
+def google_says(monkeypatch, user):
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "s")
+    sent = []
+    monkeypatch.setattr(auth.httpx, "post", lambda *a, **k: sent.append(k["data"]) or type("R", (), {
+        "raise_for_status": lambda s: None, "json": lambda s: {"id_token": "t"}})())
+    monkeypatch.setattr(auth, "verify_google", lambda t: user)
+    return sent
+
+
+def test_opt_out_page_with_google(client, conn, claude, web, fetcher, monkeypatch):
+    scrape_house(conn, claude, web, fetcher)
+    sent = google_says(monkeypatch, deps.GoogleUser("g5", "me@example.com"))
+    assert client.post("/opt-out/google", data={"address": "nowhere"}).status_code == 422
+    where = client.post("/opt-out/google", data={"address": ADDRESS}, follow_redirects=False).headers["location"]
+    assert "redirect_uri=http%3A%2F%2Ftestserver%2Fauth%2Fcallback" in where and len(pins(client)) == 1
+    state = re.search("state=([^&]+)", where).group(1)
+    assert client.get("/auth/callback?code=c&state=forged").status_code == 400
+    assert client.get(f"/auth/callback?code=c&state={state}").status_code == 400  # a failed try spends the state
+    where = client.post("/opt-out/google", data={"address": ADDRESS}, follow_redirects=False).headers["location"]
+    r = client.get("/auth/callback", params={"code": "c", "state": re.search("state=([^&]+)", where).group(1)})
+    assert "Address removed" in r.text and pins(client) == []
+    assert sent[-1]["redirect_uri"] == "http://testserver/auth/callback"
+    assert client.get("/admin", follow_redirects=False).status_code == 303  # signing in to opt out opens nothing else
+
+
+def test_opt_out_page_with_email(client, conn, monkeypatch):
+    sent = []
+    monkeypatch.setattr(submit.mail, "send_opt_out_link", lambda to, link, hours: sent.append(to))
+    assert "Enter your email address" in client.post("/opt-out/email", data={"address": ADDRESS}).text
+    assert "Check your email" in client.post("/opt-out/email", data={"address": ADDRESS, "email": "a@b.com"}).text
+    assert sent == ["a@b.com"]
+
+
+def test_non_admin_cannot_sign_in_to_admin(client, monkeypatch):
+    google_says(monkeypatch, deps.GoogleUser("x", "x@example.com"))
+    where = client.get("/admin/login", follow_redirects=False).headers["location"]
+    r = client.get("/auth/callback", params={"code": "c", "state": re.search("state=([^&]+)", where).group(1)})
+    assert r.status_code == 403 and client.get("/admin", follow_redirects=False).status_code == 303
+
+
+def test_photos_are_admin_only_signed_and_short_lived(client, boss, conn, bucket):
+    client.post("/nominations", data={"season": "christmas", "address": ADDRESS}, files={"photo": ("a.jpg", jpeg(), "image/jpeg")})
+    key = next(iter(bucket))
+    assert f'src="/admin/{key}"' in client.get("/admin").text
+    link = client.get(f"/admin/{key}", follow_redirects=False).headers["location"]
+    assert link.startswith(f"https://photos.s3.example/{key}?") and "X-Amz-Expires=300" in link and "X-Amz-Signature=" in link
+    client.cookies.clear()
+    assert client.get(f"/admin/{key}", follow_redirects=False).headers["location"] == "/admin/login"
+
+
+def test_photo_limit_and_cleanup(client, conn, bucket):
+    form = {"season": "christmas", "address": ADDRESS}
+    big = client.post("/nominations", data=form, files={"photo": ("a.jpg", b"x" * (5 * 1024 * 1024 + 1), "image/jpeg")})
+    assert big.status_code == 413 and bucket == {}
+    conn.execute("ALTER TABLE nominations ADD CONSTRAINT nope CHECK (notes IS NULL)")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        client.post("/nominations", data=form | {"notes": "x"}, files={"photo": ("a.jpg", jpeg(), "image/jpeg")})
+    assert bucket == {}  # no photo is left behind without a nomination
+
+
+def test_preflight_catches_a_public_bucket_and_never_raises(monkeypatch, bucket, caplog):
+    from shared import preflight
+    monkeypatch.setattr(preflight.httpx, "get", lambda url, **k: httpx.Response(200, content=b"preflight"))
+    with caplog.at_level("INFO"):
+        preflight.main()
+    assert "photos are PUBLIC" in caplog.text and bucket == {}
+
+
+def test_show_times_use_the_regions_own_offset(client, conn, claude, web, fetcher):
+    add_source(conn)
+    web.html(PAGE, "Christmas show 1412 Glenwood Ave")
+    claude.reply = reply(show(conn))
+    conn.execute("UPDATE regions SET tz = 'America/Phoenix'")
+    scrape.run(conn, fetcher)
+    row = client.get("/shows?season=christmas").json()["shows"][0]
+    assert row["starts_at"].endswith("T23:00:00-07:00") and row["tz"] == "America/Phoenix"

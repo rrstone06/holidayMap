@@ -1,5 +1,6 @@
 """Public read API. Every query runs as hm_public, which can read only the public views."""
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Response
 
@@ -54,6 +55,8 @@ def shows(response: Response, season: Season):
     with db.public_connection() as conn:
         rows = conn.execute(
             """SELECT id, region_id, season, year, title, venue_name, address, city, lat, lng, starts_at, rain_date,
-                      show_status, viewing_notes, parking_notes, last_checked_at
+                      show_status, viewing_notes, parking_notes, last_checked_at, tz
                FROM public_shows WHERE season = %s ORDER BY starts_at, id""", (season,)).fetchall()
+    for r in rows:  # the offset people see is the venue's own
+        r["starts_at"] = r["starts_at"].astimezone(ZoneInfo(r["tz"]))
     return {"shows": rows}

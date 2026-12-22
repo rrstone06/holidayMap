@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-from api import admin, public, submit
+from api import admin, auth, pages, public, submit
 from shared import config, db
 
 logging.basicConfig(level=logging.INFO)
@@ -17,16 +17,19 @@ MAX_BODY = 10_000_000
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    logging.getLogger("api").info("public URL: %s", config.public_url())
     db.open_pool()
     yield
     db.close_pool()
 
 
 app = FastAPI(title="Holiday Map", lifespan=lifespan)
-app.add_middleware(SessionMiddleware, secret_key=config.require("SESSION_SECRET"), session_cookie="hm_admin",
+app.add_middleware(SessionMiddleware, secret_key=config.require("SESSION_SECRET"), session_cookie="hm_session",
                    max_age=12 * 3600, same_site="lax", https_only=config.public_url().startswith("https://"))
 app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"],
                    allow_origins=[o.strip() for o in config.get("CORS_ORIGINS", config.public_url()).split(",")])
+app.include_router(pages.router)
+app.include_router(auth.router, include_in_schema=False)
 app.include_router(public.router)
 app.include_router(submit.router)
 app.include_router(admin.router, include_in_schema=False)

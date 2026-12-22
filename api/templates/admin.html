@@ -27,24 +27,24 @@ label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display
 <section>{{ heading("reports", "Reports") }}
 {% for r in queues.reports %}<div class="item"><div><strong>{{ r.title or r.venue_name or "House display" }}</strong>, {{ r.address_raw }}
 <div class="meta">{{ r.season }} {{ r.year }} · {{ r.n }} report{{ "s" if r.n != 1 }}: {{ r.reasons|join(", ")|replace("_", " ") }} · now {{ r.status }}</div>{% if r.notes %}<div>{{ r.notes }}</div>{% endif %}</div>
-{{ actions("/admin/reports/%d"|format(r.listing_id), [("hide", "Hide listing"), ("keep", "Dismiss reports")]) }}</div>{% endfor %}</section>
+{{ actions("/admin/reports/%d"|format(r.listing_id), ([("block", "Block address for good")] if r.privacy else []) + [("hide", "Hide this season"), ("keep", "Dismiss reports")]) }}</div>{% endfor %}</section>
 
 <section>{{ heading("claims", "Claims") }}
 {% for c in queues.claims %}<div class="item"><div><strong>{{ c.address_raw }}</strong><div class="meta">Claimed by {{ c.email }}</div>
 {% if c.opted_out_by %}<div class="bad">Opted out by {{ c.opted_out_by }}. Approving lifts that block.</div>{% endif %}
-{% if c.photo_url %}<a href="{{ c.photo_url }}"><img src="{{ c.photo_url }}" alt="Photo sent with the claim" loading="lazy"></a>{% endif %}</div>
+{% if c.photo_url %}<a href="/admin/{{ c.photo_url }}"><img src="/admin/{{ c.photo_url }}" alt="Photo sent with the claim" loading="lazy"></a>{% endif %}</div>
 {{ actions("/admin/claims/%d"|format(c.id), [("approve", "Approve and list"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
 
 <section>{{ heading("listings", "Listings to review") }}
 {% for l in queues.listings %}<div class="item"><div><strong>{{ l.title or l.venue_name or "House display" }}</strong>, {{ l.address_raw }}
-<div class="meta">{{ l.region }} · {{ l.season }} {{ l.year }} · confidence {{ "%.2f"|format(l.confidence) if l.confidence is not none else "unknown" }}{% if l.starts_at %} · {{ l.starts_at.strftime("%b %-d, %-I:%M %p") }}{% endif %}{% if l.opted_out %} · <span class="bad">opted out</span>{% endif %}</div>
+<div class="meta">{{ l.region }} · {{ l.season }} {{ l.year }} · confidence {{ "%.2f"|format(l.confidence) if l.confidence is not none else "unknown" }}{% if l.starts_at %} · {{ l.local_start.strftime("%b %-d, %-I:%M %p") }}{% endif %}{% if l.opted_out %} · <span class="bad">opted out</span>{% endif %}</div>
 {% if l.excerpt %}<div>“{{ l.excerpt }}”</div>{% endif %}{% if l.url %}<a href="{{ l.url|safe_link }}" rel="noopener noreferrer" target="_blank">Source</a>{% endif %}
 {% if l.place_kind == "venue" and not l.has_point %}<form class="row" method="post" action="/admin/listings/{{ l.id }}">{{ token() }}<input name="address" required maxlength="200" aria-label="Street address" placeholder="Street address, city"><button name="action" value="locate">Set address</button></form><div class="meta">Not on the map until it has an address.</div>{% endif %}</div>
 {{ actions("/admin/listings/%d"|format(l.id), [("publish", "Publish"), ("verify", "Publish as verified"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
 
 <section>{{ heading("nominations", "Nominations") }}
 {% for n in queues.nominations %}<div class="item"><div><strong>{{ n.address_raw }}</strong><div class="meta">{{ n.season }} {{ n.year }} · from {{ n.submitter_email }}</div>{% if n.notes %}<div>{{ n.notes }}</div>{% endif %}
-{% if n.photo_url %}<a href="{{ n.photo_url }}"><img src="{{ n.photo_url }}" alt="Photo sent with the nomination" loading="lazy"></a>{% endif %}</div>
+{% if n.photo_url %}<a href="/admin/{{ n.photo_url }}"><img src="/admin/{{ n.photo_url }}" alt="Photo sent with the nomination" loading="lazy"></a>{% endif %}</div>
 {{ actions("/admin/nominations/%d"|format(n.id), [("approve", "Approve"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
 
 <section>{{ heading("sources", "Sources") }}
@@ -58,7 +58,7 @@ label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display
 <td>{{ actions("/admin/regions/%d"|format(r.id), [("off", "Turn off") if r.is_active else ("on", "Turn on"), ("load", "Reload blocks")]) }}</td></tr>{% endfor %}</table></div>
 <h3>Add a region</h3><form class="row" method="post" action="/admin/regions">{{ token() }}
 <label>Name<br><input name="name" required maxlength="80"></label><label>State<br><input name="state" required size="3" maxlength="2"></label>
-<label>County FIPS codes<br><input name="county_fips" required placeholder="37183, 37063"></label><label>Time zone<br><input name="timezone" value="America/New_York"></label>
+<label>County FIPS codes<br><input name="county_fips" required placeholder="37183, 37063"></label><label>Time zone<br><input name="tz" value="America/New_York"></label>
 <label>Minimum listings<br><input name="min_pins" type="number" value="25" min="1" max="1000"></label><label><br><button>Add and load</button></label></form></section>
 
 <section><h2 id="budget">Budget</h2>

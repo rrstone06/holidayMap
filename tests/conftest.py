@@ -12,9 +12,10 @@ import pytest
 from psycopg.conninfo import make_conninfo
 
 ADMIN_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://root:root@localhost:5432/postgres")
-os.environ.update(SESSION_SECRET="test-secret", GOOGLE_CLIENT_ID="client", PUBLIC_URL="http://testserver", ANTHROPIC_API_KEY="test")
+os.environ.update(SESSION_SECRET="test-secret", GOOGLE_CLIENT_ID="client", PUBLIC_URL="http://testserver", ANTHROPIC_API_KEY="test",
+                  BUCKET_ENDPOINT="https://s3.example", BUCKET_NAME="photos", BUCKET_ACCESS_KEY_ID="k", BUCKET_SECRET_ACCESS_KEY="s")
 
-from shared import db, geocode, llm, migrate  # noqa: E402
+from shared import db, geocode, llm, migrate, storage  # noqa: E402
 from shared.address import norm_street  # noqa: E402
 from shared.fetch import Fetcher  # noqa: E402
 
@@ -146,3 +147,12 @@ def web():
 @pytest.fixture
 def fetcher(web):
     return Fetcher(httpx.Client(transport=httpx.MockTransport(web)), delay=0, check_host=lambda host: None)
+
+
+@pytest.fixture
+def bucket(monkeypatch):
+    """key -> bytes. Signing stays real; only the two network calls are replaced."""
+    objects, client = {}, storage._client()
+    monkeypatch.setattr(client, "put_object", lambda Bucket, Key, Body, ContentType: objects.update({Key: Body}))
+    monkeypatch.setattr(client, "delete_object", lambda Bucket, Key: objects.pop(Key))
+    return objects

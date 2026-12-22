@@ -52,6 +52,9 @@ def upsert_venue_without_match(conn, raw: str, r: Resolved, venue_name: str, reg
     return place["id"]
 
 
+# A house has one listing per season; a venue has one per start time.
+CONFLICT = {"house_display": "(place_id, event_id) WHERE kind = 'house_display'",
+            "public_show": "(place_id, event_id, starts_at) WHERE kind = 'public_show'"}
 FIELDS = ("title", "description", "nightly_hours", "has_music_show", "candy_flag", "starts_at", "rain_date",
           "show_status", "viewing_notes", "parking_notes")
 
@@ -68,7 +71,7 @@ def upsert_listing(conn, place_id: int, event_id: int, kind: str, confidence: fl
                 f"""INSERT INTO listings (place_id, event_id, kind, status, confidence, last_checked_at, {", ".join(FIELDS)})
                     VALUES (%(place)s, %(event)s, %(kind)s, %(status)s, %(conf)s, now(),
                             {", ".join(f"%({f})s" for f in FIELDS)})
-                    ON CONFLICT (place_id, event_id) DO UPDATE SET {fill}, last_checked_at = now(),
+                    ON CONFLICT {CONFLICT[kind]} DO UPDATE SET {fill}, last_checked_at = now(),
                         confidence = GREATEST(listings.confidence, EXCLUDED.confidence),
                         status = CASE WHEN listings.status = 'review' THEN EXCLUDED.status ELSE listings.status END
                     RETURNING id, xmax = 0 AS created""",
@@ -104,7 +107,8 @@ def parse_typed(conn, raw: str) -> address.Address:
 
 # ---------- Opt-outs ----------
 
-def _block(conn, keys: list[str], canonical: str | None, email: str, google_sub, token_hash) -> None:
+def _block(conn, keys: list[str], canonical: str | None, email: str, google_sub=None, token_hash=None,
+           source: str = "homeowner") -> None:
     """Hide first, then block: once the row exists, listings_guard rejects every update, hiding included."""
     conn.execute("""UPDATE listings l SET status = 'hidden' FROM places p
                     WHERE p.id = l.place_id AND p.address_norm = ANY(%s) AND l.status <> 'hidden'
@@ -112,12 +116,12 @@ def _block(conn, keys: list[str], canonical: str | None, email: str, google_sub,
                                       WHERE o.address_norm = p.address_norm AND o.confirmed_at IS NOT NULL)""", (keys,))
     for key in keys:
         conn.execute(
-            """INSERT INTO opt_outs (address_norm, canonical_norm, email, google_sub, token_hash, confirmed_at)
-               VALUES (%s, %s, %s, %s, %s, now())
+            """INSERT INTO opt_outs (address_norm, canonical_norm, email, google_sub, token_hash, source, confirmed_at)
+               VALUES (%s, %s, %s, %s, %s, %s, now())
                ON CONFLICT (address_norm) DO UPDATE SET
                    confirmed_at   = COALESCE(opt_outs.confirmed_at, now()),
                    canonical_norm = COALESCE(EXCLUDED.canonical_norm, opt_outs.canonical_norm)""",
-            (key, canonical, email, google_sub, token_hash))
+            (key, canonical, email, google_sub, token_hash, source))
 
 
 def opt_out(conn, raw: str, email: str, google_sub: str | None = None, token_hash: str | None = None) -> None:
@@ -142,9 +146,16 @@ def retry_opt_outs(conn) -> int:
             r = geocode([parsed])[0]
             with conn.transaction():
                 _block(conn, sorted({row["address_norm"], *r.keys}), r.key, row["email"], row["google_sub"],
-                       row["token_hash"])
+                       row["token_hash"], row["source"])
             done += 1
     return done
+
+
+def admin_opt_out(conn, place_id: int, admin_email: str) -> None:
+    """An upheld privacy report blocks the address for good."""
+    key = conn.execute("SELECT address_norm FROM places WHERE id = %s", (place_id,)).fetchone()["address_norm"]
+    with conn.transaction():
+        _block(conn, [key], key, admin_email, source="admin")
 
 
 def lift_opt_out(conn, place_id: int) -> None:
@@ -155,6 +166,7 @@ def lift_opt_out(conn, place_id: int) -> None:
 
 
 def current_event(conn, season: str) -> dict | None:
-    """The live event for a season, else the next one."""
-    return conn.execute("SELECT * FROM events WHERE season = %s AND ends_on >= current_date ORDER BY starts_on LIMIT 1",
-                        (season,)).fetchone()
+    """The live event for a season, else the next one. A season counts until it has ended in every active region."""
+    return conn.execute("""SELECT * FROM events WHERE season = %s
+                           AND ends_on >= (SELECT COALESCE(MIN(local_today(tz)), current_date) FROM regions WHERE is_active)
+                           ORDER BY starts_on LIMIT 1""", (season,)).fetchone()

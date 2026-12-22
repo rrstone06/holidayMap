@@ -24,5 +24,5 @@ def public_url() -> str:
 
 
 def timezone() -> str:
-    """Decides when a season starts and ends (current_date in the database)."""
+    """Decides when a spending month starts. Seasons and show times use each region's own zone."""
     return get("APP_TIMEZONE", "America/New_York")

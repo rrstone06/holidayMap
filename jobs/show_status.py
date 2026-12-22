@@ -34,14 +34,14 @@ class Status(BaseModel):
 def due_shows(conn) -> list[dict]:
     return conn.execute(
         """SELECT l.id, l.event_id, l.title, l.starts_at, l.rain_date, l.show_status, p.venue_name, p.city, p.region_id,
-                  r.timezone, (now() AT TIME ZONE r.timezone) AS local_now,
-                  (l.starts_at AT TIME ZONE r.timezone) AS local_start
+                  (now() AT TIME ZONE r.tz) AS local_now,
+                  (l.starts_at AT TIME ZONE r.tz) AS local_start
            FROM listings l JOIN places p ON p.id = l.place_id
-           JOIN regions r ON r.id = p.region_id AND r.is_active JOIN live_events e ON e.id = l.event_id
+           JOIN regions r ON r.id = p.region_id AND r.is_active JOIN live_events e ON e.id = l.event_id AND e.region_id = r.id
            WHERE l.kind = 'public_show' AND l.status IN ('unverified', 'verified', 'claimed')
              AND l.show_status IS DISTINCT FROM 'completed'
              AND NOT EXISTS (SELECT 1 FROM opt_outs o WHERE o.address_norm = p.address_norm AND o.confirmed_at IS NOT NULL)
-             AND (now() AT TIME ZONE r.timezone)::date IN ((l.starts_at AT TIME ZONE r.timezone)::date, l.rain_date)
+             AND (now() AT TIME ZONE r.tz)::date IN ((l.starts_at AT TIME ZONE r.tz)::date, l.rain_date)
            ORDER BY p.region_id, l.event_id, l.id""").fetchall()
 
 

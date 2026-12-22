@@ -69,12 +69,22 @@ def job_run(conn, job: str, invocation: dict | None = None, region_id=None, even
         conn.execute("UPDATE job_runs SET finished_at = now(), error = %s WHERE id = %s", (text, run.id))
 
 
-def live_events(conn) -> list[dict]:
-    return conn.execute("SELECT * FROM live_events ORDER BY starts_on").fetchall()
+def live_events(conn) -> list[tuple[dict, dict]]:
+    """(event, region) for each active region where the season is on, by that region's clock."""
+    return _with_regions(conn, "SELECT * FROM live_events")
 
 
-def active_regions(conn) -> list[dict]:
-    return conn.execute("SELECT * FROM regions WHERE is_active ORDER BY id").fetchall()
+def due_discovery(conn) -> list[tuple[dict, dict]]:
+    """(event, region) inside the discovery window: from the lead time until the season ends."""
+    return _with_regions(conn, """SELECT e.*, r.id AS region_id FROM events e JOIN season_windows w USING (season)
+                                  JOIN regions r ON local_today(r.tz) BETWEEN e.starts_on - w.discovery_lead_days
+                                                                          AND e.ends_on""")
+
+
+def _with_regions(conn, sql: str) -> list[tuple[dict, dict]]:
+    regions = {r["id"]: r for r in conn.execute("SELECT * FROM regions WHERE is_active")}
+    rows = conn.execute(f"SELECT * FROM ({sql}) e ORDER BY starts_on, region_id").fetchall()
+    return [(e, regions[e["region_id"]]) for e in rows if e["region_id"] in regions]
 
 
 def job_main(name: str, fn, needs: tuple[str, ...] = ()) -> None:

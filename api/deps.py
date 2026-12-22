@@ -2,20 +2,24 @@
 import hashlib
 import hmac
 import io
+import logging
 import threading
 import time
 from collections import defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 import google.auth.exceptions
 import google.auth.transport.requests
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import Depends, Header, HTTPException, Request, UploadFile
 from google.oauth2 import id_token
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from shared import config
+from shared import config, storage
 
-MAX_PHOTO = 8_000_000
+log = logging.getLogger("api")
+MAX_PHOTO = 5 * 1024 * 1024
 MAX_PIXELS = 50_000_000
 _google = google.auth.transport.requests.Request()
 
@@ -27,9 +31,16 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def reporter_hash(request: Request) -> str:
+def device_hash(request: Request) -> str:
+    return _keyed_hash(f"{client_ip(request)}|{request.headers.get('user-agent', '')}")
+
+
+def account_hash(sub: str) -> str:
+    return _keyed_hash(f"google:{sub}")
+
+
+def _keyed_hash(message: str) -> str:
     """Keyed, because a plain hash of an IP address can be reversed by trying them all."""
-    message = f"{client_ip(request)}|{request.headers.get('user-agent', '')}"
     return hmac.new(config.require("SESSION_SECRET").encode(), message.encode(), hashlib.sha256).hexdigest()
 
 
@@ -85,11 +96,38 @@ def google_user(authorization: str = Header("")) -> GoogleUser:
     return verify_google(token)
 
 
-def save_photo(conn, photo: UploadFile) -> str:
-    """Re-encodes as JPEG, which drops EXIF, GPS included. Returns the admin-only path."""
+def optional_google_user(authorization: str = Header("")) -> GoogleUser | None:
+    """No header means anonymous. A bad token is still refused, so nobody thinks they are signed in when they aren't."""
+    return google_user(authorization) if authorization else None
+
+
+@contextmanager
+def stored_photo(photo: UploadFile | None):
+    """Yields the object key of the cleaned photo, or None. If the block fails, the photo is deleted again."""
+    if not (photo and photo.filename):
+        yield None
+        return
+    jpeg = _clean(photo)
+    try:
+        key = storage.put_photo(jpeg)
+    except (BotoCoreError, ClientError) as e:
+        log.error("photo upload failed: %s", e)
+        raise HTTPException(503, "Photo uploads are unavailable. Try again shortly.") from e
+    try:
+        yield key
+    except Exception:
+        try:
+            storage.delete(key)
+        except (BotoCoreError, ClientError) as e:
+            log.error("orphaned photo %s: %s", key, e)
+        raise
+
+
+def _clean(photo: UploadFile) -> bytes:
+    """Re-encodes as JPEG, which drops EXIF, GPS included."""
     data = photo.file.read(MAX_PHOTO + 1)
     if len(data) > MAX_PHOTO:
-        raise HTTPException(413, "Photos can be up to 8 MB.")
+        raise HTTPException(413, "Photos can be up to 5 MB.")
     try:
         with Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as img:
             if img.width * img.height > MAX_PIXELS:
@@ -102,5 +140,4 @@ def save_photo(conn, photo: UploadFile) -> str:
             clean.save(out, "JPEG", quality=82)
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as e:
         raise HTTPException(422, "Upload a JPEG, PNG or WebP photo.") from e
-    row = conn.execute("INSERT INTO uploads (jpeg) VALUES (%s) RETURNING id", (out.getvalue(),)).fetchone()
-    return f"/admin/photos/{row['id']}"
+    return out.getvalue()

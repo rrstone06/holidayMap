@@ -6,7 +6,7 @@ import re
 from shared import extract, llm
 from shared.fetch import Doc, Fetcher, FetchError, NotAllowed, text_hash
 from shared.geocode import GeocoderDown
-from shared.runs import active_regions, job_main, job_run, live_events
+from shared.runs import job_main, job_run, live_events
 
 log = logging.getLogger("scrape")
 BROKEN_AFTER = 5
@@ -78,21 +78,20 @@ def scrape_source(conn, run, source: dict, event: dict, region: dict, fetcher: F
 def run(conn, fetcher: Fetcher | None = None) -> None:
     fetcher = fetcher or Fetcher()
     invocation: dict = {}
-    for event in live_events(conn):
-        for region in active_regions(conn):
-            # Least recently fetched first, so a cap never starves the same sources every time.
-            sources = conn.execute("""SELECT * FROM source_registry WHERE status = 'active' AND region_id = %s
-                                      AND %s = ANY(seasons) ORDER BY last_fetch_at NULLS FIRST, id""",
-                                   (region["id"], event["season"])).fetchall()
-            if not sources:
-                continue
-            with job_run(conn, "scrape", invocation, region["id"], event["id"]) as r:
-                try:
-                    for source in sources:
-                        scrape_source(conn, r, source, event, region, fetcher)
-                except GeocoderDown as e:
-                    r.note(f"stopped: {e}")
-                    return
+    for event, region in live_events(conn):
+        # Least recently fetched first, so a cap never starves the same sources every time.
+        sources = conn.execute("""SELECT * FROM source_registry WHERE status = 'active' AND region_id = %s
+                                  AND %s = ANY(seasons) ORDER BY last_fetch_at NULLS FIRST, id""",
+                               (region["id"], event["season"])).fetchall()
+        if not sources:
+            continue
+        with job_run(conn, "scrape", invocation, region["id"], event["id"]) as r:
+            try:
+                for source in sources:
+                    scrape_source(conn, r, source, event, region, fetcher)
+            except GeocoderDown as e:
+                r.note(f"stopped: {e}")
+                return
 
 
 if __name__ == "__main__":

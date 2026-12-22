@@ -7,9 +7,11 @@ from typing import Annotated, Literal
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from api.deps import GoogleUser, email_limit, google_user, reporter_hash, save_photo, write_limit
+from api.auth import on_login, start_login
+from api.deps import (GoogleUser, account_hash, device_hash, email_limit, google_user, optional_google_user, read_limit,
+                      stored_photo, write_limit)
 from api.templating import templates
 from shared import config, db, listings, mail
 from shared.geocode import GeocoderDown
@@ -40,16 +42,16 @@ def _resolved(conn, raw: str):
 def nominate(user: User, season: Annotated[Literal["christmas", "halloween"], Form()],
              address: Annotated[str, Form(min_length=5, max_length=200)],
              notes: Annotated[str, Form(max_length=1000)] = "", photo: Annotated[UploadFile | None, File()] = None):
-    with db.connection() as conn, conn.transaction():
+    with db.connection() as conn:
         _typed(conn, address)
         event = listings.current_event(conn, season)
-        if not event:
-            raise HTTPException(409, "That season is not open yet.")
-        url = save_photo(conn, photo) if photo and photo.filename else None
+    if not event:
+        raise HTTPException(409, "That season is not open yet.")
+    with stored_photo(photo) as key, db.connection() as conn:
         row = conn.execute("""INSERT INTO nominations (event_id, address_raw, notes, photo_url, submitter_email,
                                                        submitter_google_sub)
                               VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
-                           (event["id"], address, notes or None, url, user.email, user.sub)).fetchone()
+                           (event["id"], address, notes or None, key, user.email, user.sub)).fetchone()
     return {"id": row["id"], "status": "pending"}
 
 
@@ -84,6 +86,11 @@ def _send_link(email: str, link: str) -> None:
 
 @router.post("/opt-out/link", status_code=202, dependencies=[email_limit])
 def opt_out_link(body: OptOutLinkIn, tasks: BackgroundTasks):
+    _request_link(body, tasks)
+    return {"status": "email_sent"}
+
+
+def _request_link(body: OptOutLinkIn, tasks: BackgroundTasks) -> None:
     """For homeowners without Google. Nothing is blocked until the link is confirmed."""
     token = secrets.token_urlsafe(32)
     with db.connection() as conn, conn.transaction():
@@ -97,12 +104,47 @@ def opt_out_link(body: OptOutLinkIn, tasks: BackgroundTasks):
                         VALUES (%s, %s, %s, now() + make_interval(hours => %s))""",
                      (_hash(token), body.address, body.email, LINK_HOURS))
     tasks.add_task(_send_link, body.email, f"{config.public_url()}/opt-out/confirm?token={token}")
-    return {"status": "email_sent"}
 
 
 def _page(request: Request, status: int = 200, **context) -> HTMLResponse:
     return templates.TemplateResponse(request, "opt_out.html", context, status_code=status,
                                       headers={"Referrer-Policy": "no-referrer", "Cache-Control": "no-store"})
+
+
+@router.get("/opt-out", response_class=HTMLResponse, dependencies=[read_limit])
+def opt_out_form(request: Request):
+    return _page(request, state="form")
+
+
+@router.post("/opt-out/google", response_class=HTMLResponse, dependencies=[write_limit])
+def opt_out_google(request: Request, address: Annotated[str, Form(max_length=200)] = ""):
+    with db.connection() as conn:
+        try:
+            listings.parse_typed(conn, address)
+        except ValueError as e:
+            return _page(request, 422, state="form", error=str(e), address=address)
+    return start_login(request, "opt_out", address=address)
+
+
+@on_login("opt_out")
+def _finish_google(request: Request, user: GoogleUser, data: dict) -> HTMLResponse:
+    with db.connection() as conn:
+        listings.opt_out(conn, data["address"], user.email, google_sub=user.sub)
+    return _page(request, state="done", address=data["address"])
+
+
+@router.post("/opt-out/email", response_class=HTMLResponse, dependencies=[email_limit])
+def opt_out_email(request: Request, tasks: BackgroundTasks, address: Annotated[str, Form(max_length=200)] = "",
+                  email: Annotated[str, Form(max_length=254)] = ""):
+    form = {"state": "form", "address": address, "email": email}
+    try:
+        _request_link(OptOutLinkIn(address=address, email=email.strip()), tasks)
+    except ValidationError as e:
+        wanted = {"email": "your email address", "address": "a full street address"}[e.errors()[0]["loc"][0]]
+        return _page(request, 422, **form, error=f"Enter {wanted}.")
+    except HTTPException as e:
+        return _page(request, e.status_code, **form, error=e.detail)
+    return _page(request, state="sent", email=email.strip())
 
 
 LIVE_LINK = "SELECT * FROM opt_out_links WHERE token_hash = %s AND used_at IS NULL AND expires_at > now()"
@@ -136,14 +178,13 @@ def claim(user: User, address: Annotated[str, Form(min_length=5, max_length=200)
           photo: Annotated[UploadFile, File()]):
     with db.connection() as conn:
         r = _resolved(conn, address)
-        with conn.transaction():
-            try:
-                place = listings.upsert_place(conn, "house", f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}", r)
-            except listings.NotListable as e:
-                raise HTTPException(422, "That address isn't in an area we cover yet.") from e
-            url = save_photo(conn, photo)
-            row = conn.execute("""INSERT INTO claims (place_id, email, google_sub, photo_url)
-                                  VALUES (%s, %s, %s, %s) RETURNING id""", (place, user.email, user.sub, url)).fetchone()
+        try:
+            place = listings.upsert_place(conn, "house", f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}", r)
+        except listings.NotListable as e:
+            raise HTTPException(422, "That address isn't in an area we cover yet.") from e
+    with stored_photo(photo) as key, db.connection() as conn:
+        row = conn.execute("""INSERT INTO claims (place_id, email, google_sub, photo_url)
+                              VALUES (%s, %s, %s, %s) RETURNING id""", (place, user.email, user.sub, key)).fetchone()
     return {"id": row["id"], "status": "pending"}
 
 
@@ -166,13 +207,18 @@ class ReportIn(BaseModel):
 
 
 @router.post("/reports", status_code=202, dependencies=[write_limit])
-def report(body: ReportIn, request: Request):
-    reporter = reporter_hash(request)
-    with db.connection() as conn:
+def report(body: ReportIn, request: Request, user: Annotated[GoogleUser | None, Depends(optional_google_user)]):
+    """A signed-in privacy report hides the listing at once; an anonymous one counts toward the threshold."""
+    device = device_hash(request)
+    with db.connection() as conn, conn.transaction():
         for listing_id in _report_targets(conn, body):
-            conn.execute("""INSERT INTO reports (listing_id, reason, notes, reporter_hash) VALUES (%s, %s, %s, %s)
-                            ON CONFLICT (listing_id, reporter_hash) DO NOTHING""",
-                         (listing_id, body.reason, body.notes or None, reporter))
+            if user:  # signing in replaces this device's anonymous report, so one person still counts once
+                conn.execute("""DELETE FROM reports WHERE listing_id = %s AND reporter_hash = %s
+                                AND reporter_google_sub IS NULL AND review = 'pending'""", (listing_id, device))
+            conn.execute("""INSERT INTO reports (listing_id, reason, notes, reporter_hash, reporter_google_sub)
+                            VALUES (%s, %s, %s, %s, %s) ON CONFLICT (listing_id, reporter_hash) DO NOTHING""",
+                         (listing_id, body.reason, body.notes or None, account_hash(user.sub) if user else device,
+                          user.sub if user else None))
     # Same answer either way, so a report can't be used to test whether an address is listed.
     return {"status": "received"}
 

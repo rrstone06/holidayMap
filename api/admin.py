@@ -7,14 +7,14 @@ from urllib.parse import urlencode
 from uuid import UUID
 from zoneinfo import available_timezones
 
-import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from api.deps import verify_google, write_limit
-from api.templating import templates
+from api.auth import on_login, start_login
+from api.deps import GoogleUser, write_limit
+from api.templating import message, templates
 from jobs.season_scheduler import load
-from shared import config, db, listings
+from shared import db, listings, storage
 from shared.geocode import GeocoderDown
 
 log = logging.getLogger("admin")
@@ -50,39 +50,20 @@ Admin = Annotated[str, Depends(admin)]
 post_checks = [Depends(admin), Depends(csrf)]
 
 
-def _redirect_uri() -> str:
-    return f"{config.public_url()}/admin/callback"
-
-
 @router.get("/login", dependencies=[write_limit])
 def login(request: Request):
-    request.session["state"] = secrets.token_urlsafe(24)
-    query = urlencode({"client_id": config.require("GOOGLE_CLIENT_ID"), "redirect_uri": _redirect_uri(),
-                       "response_type": "code", "scope": "openid email", "state": request.session["state"],
-                       "prompt": "select_account"})
-    return RedirectResponse(f"https://accounts.google.com/o/oauth2/v2/auth?{query}", 303)
+    return start_login(request, "admin")
 
 
-@router.get("/callback", dependencies=[write_limit])
-def callback(request: Request, code: str = "", state: str = ""):
-    expected = request.session.pop("state", "")
-    if not expected or not code or not secrets.compare_digest(expected.encode(), state.encode()):
-        raise HTTPException(400, "Sign-in expired. Go back to /admin and try again.")
-    try:
-        resp = httpx.post("https://oauth2.googleapis.com/token", timeout=20, data={
-            "code": code, "client_id": config.require("GOOGLE_CLIENT_ID"), "redirect_uri": _redirect_uri(),
-            "client_secret": config.require("GOOGLE_CLIENT_SECRET"), "grant_type": "authorization_code"})
-        resp.raise_for_status()
-    except httpx.HTTPError as e:
-        raise HTTPException(502, "Google sign-in failed. Try again.") from e
-    user = verify_google(resp.json()["id_token"])
+@on_login("admin")
+def _finish_login(request: Request, user: GoogleUser, _: dict) -> Response:
     with db.connection() as conn:
         # The first sign-in ties the Google account to the email; a different account can't take it over later.
         row = conn.execute("""UPDATE admin_users SET google_sub = %s WHERE lower(email) = %s
                               AND (google_sub IS NULL OR google_sub = %s) RETURNING email""",
                            (user.sub, user.email, user.sub)).fetchone()
     if not row:
-        raise HTTPException(403, "This Google account is not an admin.")
+        return message(request, "Not an admin account", f"{user.email} can't open the admin page.", 403)
     request.session.clear()
     request.session.update(email=row["email"], sub=user.sub, csrf=secrets.token_urlsafe(24))
     return RedirectResponse("/admin", 303)
@@ -100,7 +81,8 @@ QUEUES = {
     "sources": """SELECT s.*, array_to_string(s.seasons, ', ') AS season_list, r.name AS region
                   FROM source_registry s JOIN regions r ON r.id = s.region_id
                   WHERE s.status IN ('candidate', 'broken') ORDER BY s.status, s.label_confidence DESC NULLS LAST, s.id""",
-    "listings": """SELECT l.*, p.kind AS place_kind, p.address_raw, p.address_norm, p.venue_name,
+    "listings": """SELECT l.*, l.starts_at AT TIME ZONE r.tz AS local_start,
+                          p.kind AS place_kind, p.address_raw, p.address_norm, p.venue_name,
                           p.geom_exact IS NOT NULL AS has_point,
                           e.season, e.year, r.name AS region, s.url, s.excerpt,
                           EXISTS (SELECT 1 FROM opt_outs o WHERE o.address_norm = p.address_norm
@@ -109,15 +91,18 @@ QUEUES = {
                    JOIN regions r ON r.id = p.region_id
                    LEFT JOIN LATERAL (SELECT url, excerpt FROM listing_sources WHERE listing_id = l.id
                                       ORDER BY id LIMIT 1) s ON TRUE
-                   WHERE l.status = 'review' AND e.ends_on >= current_date ORDER BY l.confidence DESC NULLS LAST, l.id""",
+                   WHERE l.status = 'review' AND e.ends_on >= local_today(r.tz) ORDER BY l.confidence DESC NULLS LAST, l.id""",
     "nominations": """SELECT n.*, e.season, e.year FROM nominations n JOIN events e ON e.id = n.event_id
                       WHERE n.review = 'pending' ORDER BY n.id""",
     "claims": """SELECT c.*, p.address_raw,
-                        (SELECT string_agg(DISTINCT o.email, ', ') FROM opt_outs o WHERE o.confirmed_at IS NOT NULL
+                        (SELECT string_agg(DISTINCT CASE o.source WHEN 'admin' THEN 'an admin, after a privacy report'
+                                                   ELSE o.email END, ', ')
+                         FROM opt_outs o WHERE o.confirmed_at IS NOT NULL
                          AND (o.address_norm = p.address_norm OR o.canonical_norm = p.address_norm)) AS opted_out_by
                  FROM claims c JOIN places p ON p.id = c.place_id WHERE c.review = 'pending' ORDER BY c.id""",
     "reports": """SELECT l.id AS listing_id, l.status, l.title, p.address_raw, p.venue_name, e.season, e.year, count(*) AS n,
-                         array_agg(DISTINCT t.reason::text) AS reasons, string_agg(NULLIF(t.notes, ''), ' | ') AS notes
+                         array_agg(DISTINCT t.reason::text) AS reasons, bool_or(t.reason = 'privacy') AS privacy,
+                         string_agg(NULLIF(t.notes, ''), ' | ') AS notes
                   FROM reports t JOIN listings l ON l.id = t.listing_id JOIN places p ON p.id = l.place_id
                   JOIN events e ON e.id = l.event_id WHERE t.review = 'pending'
                   GROUP BY l.id, p.id, e.id ORDER BY bool_or(t.reason = 'privacy') DESC, count(*) DESC, l.id""",
@@ -151,13 +136,10 @@ def _back(message: str, anchor: str) -> RedirectResponse:
     return RedirectResponse(f"/admin?{urlencode({'msg': message})}#{anchor}", 303)
 
 
-@router.get("/photos/{photo_id}", dependencies=[Depends(admin)])
+@router.get("/photos/{photo_id}.jpg", dependencies=[Depends(admin)])
 def photo(photo_id: UUID):
-    with db.connection() as conn:
-        row = conn.execute("SELECT jpeg FROM uploads WHERE id = %s", (photo_id,)).fetchone()
-    if not row:
-        raise HTTPException(404)
-    return Response(bytes(row["jpeg"]), media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+    return RedirectResponse(storage.signed_url(f"photos/{photo_id}.jpg"), 302,
+                            headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
 # ---------- Queue actions ----------
@@ -203,7 +185,8 @@ def _locate(listing_id: int, address: str) -> RedirectResponse:
         if not r.match:
             return _back("The geocoder doesn't know that address.", "listings")
         with conn.transaction():
-            row = conn.execute("""SELECT p.id, p.venue_name, l.event_id FROM listings l JOIN places p ON p.id = l.place_id
+            row = conn.execute("""SELECT p.id, p.venue_name, l.event_id, l.starts_at
+                                  FROM listings l JOIN places p ON p.id = l.place_id
                                   WHERE l.id = %s AND p.kind = 'venue'""", (listing_id,)).fetchone()
             if not row:
                 return _back("Only a public show can be given a new address.", "listings")
@@ -214,11 +197,11 @@ def _locate(listing_id: int, address: str) -> RedirectResponse:
                 place = listings.upsert_place(conn, "venue", raw, r, row["venue_name"])
             except listings.NotListable as e:
                 return _back(str(e), "listings")
-            taken = conn.execute("SELECT 1 FROM listings WHERE place_id = %s AND event_id = %s AND id <> %s",
-                                 (place, row["event_id"], listing_id)).fetchone()
+            taken = conn.execute("SELECT 1 FROM listings WHERE place_id = %s AND event_id = %s AND starts_at = %s AND id <> %s",
+                                 (place, row["event_id"], row["starts_at"], listing_id)).fetchone()
             if taken:
                 conn.execute("UPDATE listings SET status = 'hidden' WHERE id = %s", (listing_id,))
-                return _back("That venue already has a listing this season, so this duplicate was hidden.", "listings")
+                return _back("That venue already has a show at this time, so this duplicate was hidden.", "listings")
             conn.execute("UPDATE listings SET place_id = %s WHERE id = %s", (place, listing_id))
     return _back("Address set. You can publish it now.", "listings")
 
@@ -267,27 +250,40 @@ def review_claim(claim_id: int, action: Annotated[Literal["approve", "reject"], 
         if action == "reject":
             return _back("Claim rejected.", "claims")
         listings.lift_opt_out(conn, c["place_id"])
-        event = conn.execute("""SELECT id FROM events WHERE season <> 'july4' AND ends_on >= current_date
-                                ORDER BY starts_on LIMIT 1""").fetchone()
-        conn.execute("""INSERT INTO listings (place_id, event_id, kind, status, last_checked_at)
-                        VALUES (%s, %s, 'house_display', 'claimed', now())
-                        ON CONFLICT (place_id, event_id) DO UPDATE SET status = 'claimed'""", (c["place_id"], event["id"]))
+        event = conn.execute("""SELECT e.id FROM events e, places p JOIN regions r ON r.id = p.region_id
+                                WHERE p.id = %s AND e.season <> 'july4' AND e.ends_on >= local_today(r.tz)
+                                ORDER BY e.starts_on LIMIT 1""", (c["place_id"],)).fetchone()
+        conn.execute(f"""INSERT INTO listings (place_id, event_id, kind, status, last_checked_at)
+                         VALUES (%s, %s, 'house_display', 'claimed', now())
+                         ON CONFLICT {listings.CONFLICT["house_display"]} DO UPDATE SET status = 'claimed'""",
+                     (c["place_id"], event["id"]))
         conn.execute("""UPDATE reports SET review = 'rejected' WHERE review = 'pending' AND listing_id IN
                         (SELECT id FROM listings WHERE place_id = %s)""", (c["place_id"],))
     return _back("Claim approved. The house is listed again.", "claims")
 
 
-@router.post("/reports/{listing_id}", dependencies=post_checks)
-def review_report(listing_id: int, action: Annotated[Literal["keep", "hide"], Form()]):
+@router.post("/reports/{listing_id}", dependencies=[Depends(csrf)])
+def review_report(listing_id: int, email: Admin, action: Annotated[Literal["keep", "hide", "block"], Form()]):
+    """block upholds a privacy report: the address is opted out for good. hide only covers this season, so it turns
+    privacy reports down while accepting the others."""
+    accepted = {"keep": "FALSE", "hide": "reason <> 'privacy'", "block": "TRUE"}[action]
     with db.connection() as conn, conn.transaction():
-        conn.execute("UPDATE reports SET review = %s::review_status WHERE listing_id = %s AND review = 'pending'",
-                     ("approved" if action == "hide" else "rejected", listing_id))
+        reasons = conn.execute(f"""UPDATE reports
+                                   SET review = (CASE WHEN {accepted} THEN 'approved' ELSE 'rejected' END)::review_status
+                                   WHERE listing_id = %s AND review = 'pending' RETURNING reason""", (listing_id,)).fetchall()
         row = conn.execute("SELECT place_id FROM listings WHERE id = %s", (listing_id,)).fetchone()
-        if not row or _opted_out(conn, row["place_id"]):
+        if not reasons or not row:
+            return _back("Those reports were already reviewed.", "reports")
+        if _opted_out(conn, row["place_id"]):
             return _back("That address is opted out. It stays off the map.", "reports")
+        if action == "block":
+            if not any(r["reason"] == "privacy" for r in reasons):
+                raise HTTPException(422, "Only a privacy report can block an address.")
+            listings.admin_opt_out(conn, row["place_id"], email)
+            return _back("Address blocked in every season.", "reports")
         if action == "hide":
             conn.execute("UPDATE listings SET status = 'hidden' WHERE id = %s", (listing_id,))
-            return _back("Listing hidden.", "reports")
+            return _back("Listing hidden for this season.", "reports")
         conn.execute("""UPDATE listings SET status = CASE WHEN EXISTS (
                             SELECT 1 FROM claims WHERE place_id = listings.place_id AND review = 'approved')
                             THEN 'claimed' ELSE 'unverified' END::listing_status
@@ -305,23 +301,23 @@ def _load(region_id: int) -> None:
 @router.post("/regions", dependencies=post_checks)
 def add_region(tasks: BackgroundTasks, name: Annotated[str, Form(min_length=2, max_length=80)],
                state: Annotated[str, Form(pattern="^[A-Za-z]{2}$")], county_fips: Annotated[str, Form(max_length=400)],
-               timezone: Annotated[str, Form()] = "America/New_York", min_pins: Annotated[int, Form(ge=1, le=1000)] = 25):
+               tz: Annotated[str, Form()] = "America/New_York", min_pins: Annotated[int, Form(ge=1, le=1000)] = 25):
     fips = sorted(set(re.split(r"[\s,]+", county_fips.strip())))
     if not all(re.fullmatch(r"\d{5}", f) for f in fips):
         return _back("County codes are 5 digits, such as 37183.", "regions")
-    if timezone not in available_timezones():
+    if tz not in available_timezones():
         return _back("Unknown time zone.", "regions")
     with db.connection() as conn:
         clash = conn.execute("SELECT name FROM regions WHERE county_fips && %s AND NOT (name = %s AND state = %s)",
                              (fips, name.strip(), state.upper())).fetchone()
         if clash:
             return _back(f"A county there already belongs to {clash['name']}.", "regions")
-        row = conn.execute("""INSERT INTO regions (name, state, county_fips, timezone, min_pins, load_requested_at)
+        row = conn.execute("""INSERT INTO regions (name, state, county_fips, tz, min_pins, load_requested_at)
                               VALUES (%s, %s, %s, %s, %s, now())
                               ON CONFLICT (name, state) DO UPDATE SET county_fips = EXCLUDED.county_fips,
-                                  timezone = EXCLUDED.timezone, min_pins = EXCLUDED.min_pins,
+                                  tz = EXCLUDED.tz, min_pins = EXCLUDED.min_pins,
                                   load_requested_at = now(), blocks_loaded_at = NULL
-                              RETURNING id""", (name.strip(), state.upper(), fips, timezone, min_pins)).fetchone()
+                              RETURNING id""", (name.strip(), state.upper(), fips, tz, min_pins)).fetchone()
     tasks.add_task(_load, row["id"])
     return _back("Loading street blocks. The region turns on when that finishes; reload in a few minutes.", "regions")
 

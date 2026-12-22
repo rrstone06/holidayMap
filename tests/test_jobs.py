@@ -76,12 +76,26 @@ def test_discovery_registers_sources_and_respects_robots_and_the_blocklist(conn,
     assert not any("facebook" in p for p in claude.prompts)
     assert status["https://no.example/a"]["status"] == "blocked" and status["https://no.example/a"]["robots_allowed"] is False
     assert sum(r["status"] in ("active", "candidate") for r in status.values()) == 12
-    assert status[results[0]]["format"] == "rss" and status[results[0]]["status"] == "active"
-    assert status[results[1]]["status"] == "candidate"
+    assert status[results[0]]["format"] == "rss"
+    assert {r["status"] for r in status.values()} == {"candidate", "blocked"}  # R8: nothing goes live by itself
     queries = one(conn, "SELECT sum(search_queries) FROM job_runs")
     assert 5 < queries <= 25
     discovery.run(conn, fetcher, client)  # the season's queries are used up
     assert one(conn, "SELECT sum(search_queries) FROM job_runs") == queries
+
+
+def test_auto_approval_can_be_switched_on_later(conn, claude, web, fetcher, monkeypatch):
+    conn.execute("UPDATE settings SET value = 'true' WHERE key = 'source_auto_approve'")
+    monkeypatch.setenv("BRAVE_API_KEY", "k")
+    urls = ["https://a.example/x", "https://b.example/x"]
+    for u in urls:
+        web.html(u, "Christmas lights")
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"web": {"results": [
+        {"url": u, "title": u, "description": "d"} for u in urls]}})))
+    claude.reply = lambda p: json.dumps({"results": [{"index": i, "useful": True, "source": "news", "seasons": ["christmas"], "confidence": c}
+                                                     for i, c in enumerate((0.9, 0.8))]})
+    discovery.run(conn, fetcher, client)
+    assert {r["url"]: r["status"] for r in conn.execute("SELECT url, status FROM source_registry")} == {urls[0]: "active", urls[1]: "candidate"}
 
 
 def test_brave_cap_stops_discovery(conn, claude, fetcher, monkeypatch):
@@ -207,6 +221,34 @@ def test_venue_without_a_street_address_waits_for_review(conn, claude, census, w
     scrape.run(conn, fetcher)
     assert conn.execute("SELECT status, address_raw FROM listings JOIN places p ON p.id = place_id").fetchone() == {
         "status": "review", "address_raw": "Dix Park, Raleigh, NC"}
+
+
+def test_a_venue_can_hold_several_shows(conn, claude, census, web, fetcher):
+    add_source(conn)
+    web.html(PAGE, "Christmas show 1412 Glenwood Ave")
+    two = [show(conn, days=d, title=f"Night {d}") for d in (0, 1)]
+    claude.reply = reply(*two, two[0])
+    for _ in range(2):  # a second read adds nothing
+        scrape.run(conn, fetcher)
+        conn.execute("DELETE FROM fetched_docs")
+    assert [r["title"] for r in conn.execute("SELECT title FROM public_shows ORDER BY starts_at")] == ["Night 0", "Night 1"]
+    claude.reply = reply(found(street_address="1420 Glenwood Ave"), found(street_address="1420 Glenwood Ave"))
+    scrape.run(conn, fetcher)
+    assert one(conn, "SELECT count(*) FROM listings WHERE kind = 'house_display'") == 1
+
+
+def test_a_region_stays_live_by_its_own_clock(conn, monkeypatch):
+    """Freezes now() at 01:30 Eastern on the day after a season ends: 22:30 the night before in Los Angeles."""
+    conn.execute("UPDATE regions SET is_active = TRUE, tz = 'America/Los_Angeles' WHERE name = 'Triad'")
+    conn.execute("UPDATE events SET starts_on = '2026-11-20', ends_on = '2027-01-06' WHERE season = 'christmas'")
+    body = one(conn, "SELECT pg_get_functiondef('local_today'::regproc)")
+
+    def live_at(moment):
+        conn.execute(body.replace("now()", f"timestamptz '{moment}'"))
+        return [r["name"] for _, r in runs.live_events(conn)]
+    assert live_at("2027-01-06 23:59-05") == ["Triangle", "Triad"]
+    assert live_at("2027-01-07 01:30-05") == ["Triad"] == live_at("2027-01-07 02:59-05")
+    assert live_at("2027-01-07 03:00-05") == []
 
 
 # ---------- Task 9 ----------

@@ -39,10 +39,12 @@ The first `make job NAME=season_scheduler` loads street blocks for the launch re
 | `POST /opt-out` | Google | JSON: `address`. Takes effect immediately |
 | `POST /opt-out/link` | | JSON: `address`, `email`. Sends a one-time link, valid 48 hours |
 | `POST /claims` | Google | Form: `address`, `photo` |
-| `POST /reports` | | JSON: `reason`, and `show_id`, `block_id` or `address` |
+| `POST /reports` | Optional | JSON: `reason`, and `show_id`, `block_id` or `address`. A signed-in privacy report hides the listing at once; other reports need three |
+| `GET /`, `/privacy`, `/terms`, `/opt-out` | | Web pages; `/opt-out` works with Google or an emailed link |
 | `GET /admin` | Google, `admin_users` | Every review queue, regions and spend |
 
-"Google" means a Google ID token in `Authorization: Bearer <token>`.
+"Google" means a Google ID token in `Authorization: Bearer <token>`. Pages served here sign in through `/auth/callback`,
+which must be registered with Google for every `PUBLIC_URL`.
 
 ## How the privacy rules are enforced
 
@@ -51,6 +53,8 @@ The first `make job NAME=season_scheduler` loads street blocks for the launch re
 - A database trigger rejects a `public_show` listing on a house, which would otherwise publish its address.
 - An opt-out blocks the address as typed and as the geocoder spells it. If the geocoder is down, the typed
   spelling is blocked at once and the season scheduler adds the other one.
+- Upholding a privacy report on the admin page writes a permanent `admin` opt-out for the address.
+- Photos are re-encoded without EXIF or GPS and kept in a private bucket. Admins see them through links that last 5 minutes.
 - Changing `shared/address.py` changes the keys opt-outs match on. Migrate `opt_outs` and `places` with it.
 
 ## Railway
@@ -59,11 +63,14 @@ Every service builds the `Dockerfile` from this repo and gets the same variables
 
 | Service | Start command | Cron (UTC) |
 | --- | --- | --- |
-| `api` | image default; pre-deploy `python -m shared.migrate`; health check `/health`; one replica | |
+| `api` | image default; pre-deploy `python -m shared.migrate && python -m shared.preflight`; health check `/health`; one replica | |
 | `season-scheduler` | `python -m jobs.season_scheduler` | `15 9 * * *` |
 | `discovery` | `python -m jobs.discovery` | `45 10 * * *` |
 | `scrape` | `python -m jobs.scrape` | `20 */6 * * *` |
 | `show-status` | `python -m jobs.show_status` | `5 */2 * * *` |
 
-Jobs check the season windows themselves and exit in seconds when nothing is due. Keep `api` at one replica: its
+`shared.preflight` logs whether the photo bucket, Resend domain and Google settings work. It never blocks a deploy.
+Photos use the Railway bucket `photos`, referenced as `${{photos.ENDPOINT}}` and so on.
+
+Jobs check the season windows themselves, by each region's own time zone, and exit in seconds when nothing is due. Keep `api` at one replica: its
 rate limits are counted in memory.

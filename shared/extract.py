@@ -108,7 +108,7 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
     todo = []
     for f in found:
         show = f.kind == "public_show"
-        starts = _start(f.starts_at, region["timezone"])
+        starts = _start(f.starts_at, region["tz"])
         if event["season"] == "july4" and not show:
             continue
         if show and not (f.permitted_public_event and f.venue_name and starts

@@ -5,12 +5,11 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel
 
-from jobs.season_scheduler import due_discovery
 from shared import db, llm
 from shared.extract import SEASON_NAMES
 from shared.fetch import Fetcher, FetchError, NotAllowed, domain_blocked
 from shared.brave import search
-from shared.runs import active_regions, job_main, job_run
+from shared.runs import due_discovery, job_main, job_run
 
 log = logging.getLogger("discovery")
 
@@ -88,7 +87,8 @@ def register(conn, run, region, event, query, results, fetcher) -> None:
     except (llm.Unusable, llm.Unavailable) as e:
         run.note(f"labeling failed: {e}")
         return
-    auto = float(db.setting(conn, "source_auto_activate_confidence"))
+    auto_approve = db.setting(conn, "source_auto_approve") == "true"
+    threshold = float(db.setting(conn, "source_auto_activate_confidence"))
     for label in labels:
         if not label.useful or not 0 <= label.index < len(results):
             continue
@@ -97,7 +97,7 @@ def register(conn, run, region, event, query, results, fetcher) -> None:
         status, robots, fmt = "candidate", None, "html_page"
         try:
             fmt, robots = fetcher.fetch(result["url"]).format, True
-            if label.confidence >= auto:
+            if auto_approve and label.confidence >= threshold:
                 status = "active"
         except NotAllowed:
             status, robots = "blocked", False
@@ -119,15 +119,14 @@ def run(conn, fetcher: Fetcher | None = None, client: httpx.Client | None = None
     client = client or httpx.Client(timeout=30)
     invocation: dict = {}
     limit = int(db.setting(conn, "discovery_queries_per_region_season"))
-    for event in due_discovery(conn):
-        for region in active_regions(conn):
-            used = conn.execute("""SELECT COALESCE(SUM(search_queries), 0)::int AS n FROM job_runs
-                                   WHERE job = 'discovery' AND region_id = %s AND event_id = %s""",
-                                (region["id"], event["id"])).fetchone()["n"]
-            todo = queries(conn, region, event, limit)[used:]
-            if todo:
-                with job_run(conn, "discovery", invocation, region["id"], event["id"]) as r:
-                    discover(conn, r, region, event, todo, fetcher, client)
+    for event, region in due_discovery(conn):
+        used = conn.execute("""SELECT COALESCE(SUM(search_queries), 0)::int AS n FROM job_runs
+                               WHERE job = 'discovery' AND region_id = %s AND event_id = %s""",
+                            (region["id"], event["id"])).fetchone()["n"]
+        todo = queries(conn, region, event, limit)[used:]
+        if todo:
+            with job_run(conn, "discovery", invocation, region["id"], event["id"]) as r:
+                discover(conn, r, region, event, todo, fetcher, client)
 
 
 if __name__ == "__main__":

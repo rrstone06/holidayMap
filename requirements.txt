@@ -1,5 +1,6 @@
 anthropic==2.24.0
 beautifulsoup4==4.15.0
+boto3==1.45.6
 fastapi==0.168.4
 feedparser==6.0.14
 google-auth==2.63.7

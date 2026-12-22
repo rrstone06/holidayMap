@@ -4,24 +4,20 @@ import logging
 from shared import tiger
 from shared.geocode import GeocoderDown
 from shared.listings import retry_opt_outs
-from shared.runs import job_main, job_run, live_events
+from shared.runs import due_discovery, job_main, job_run, live_events
 
 log = logging.getLogger("season_scheduler")
 
 
-def due_discovery(conn) -> list[dict]:
-    """Events inside their discovery window: from the lead time until the season ends."""
-    return conn.execute("""SELECT e.* FROM events e JOIN season_windows w USING (season)
-                           WHERE current_date BETWEEN e.starts_on - w.discovery_lead_days AND e.ends_on
-                           ORDER BY e.starts_on""").fetchall()
-
-
 def run(conn) -> None:
     with job_run(conn, "season_scheduler") as r:
-        conn.execute("""SELECT ensure_events(y::smallint) FROM generate_series(
-                            extract(year FROM current_date)::int, extract(year FROM current_date)::int + 1) y""")
-        log.info("live: %s | discovery: %s", [e["season"] for e in live_events(conn)],
-                 [e["season"] for e in due_discovery(conn)])
+        # The year can turn in one region before another, so take every region's current year and the next.
+        conn.execute("""SELECT ensure_events(y::smallint) FROM (
+                            SELECT DISTINCT extract(year FROM d)::int + n AS y
+                            FROM (SELECT current_date AS d UNION SELECT local_today(tz) FROM regions) t,
+                                 generate_series(0, 1) n) z""")
+        for label, pairs in (("live", live_events(conn)), ("discovery", due_discovery(conn))):
+            log.info("%s: %s", label, [f"{e['season']} in {region['name']}" for e, region in pairs])
         try:
             retry_opt_outs(conn)
         except GeocoderDown as e:

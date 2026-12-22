@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "contact.html" as contact %}
+{% block title %}Terms · Holiday Map{% endblock %}
+{% block main %}
+<h1>Terms</h1>
+<p class="soft">Effective December 22, 2026</p>
+<p>Holiday Map is a free guide to holiday displays and public shows. By using it, you agree to these terms.</p>
+<ul>
+<li><strong>Listings can be wrong.</strong> Displays change, and we rely on public sources and visitors. Check with the organizer before you travel to a show.</li>
+<li><strong>Respect the people who live there.</strong> Stay on public streets and sidewalks. Don't trespass, block driveways or disturb residents, and follow traffic and parking rules.</li>
+<li><strong>July 4th shows are as published by their organizers.</strong> We list public shows only. Dates, times and cancellations are up to the organizer.</li>
+<li><strong>What you send us.</strong> Send only information and photos you have the right to share. We may decline or remove any listing.</li>
+<li><strong>No warranty.</strong> Holiday Map is provided as is, without warranties of any kind. As far as the law allows, we are not liable for losses that come from using it.</li>
+</ul>
+<p>To have an address removed, use the <a href="/opt-out">opt-out page</a>. For questions, email {{ contact.link() }}.</p>
+{% endblock %}

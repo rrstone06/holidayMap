@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "contact.html" as contact %}
+{% block title %}Privacy policy · Holiday Map{% endblock %}
+{% block main %}
+<h1>Privacy policy</h1>
+<p class="soft">Effective December 22, 2026</p>
+<p>Holiday Map shows holiday displays by block and never publishes a home's address. This page says what we collect, why, and how to have it removed.</p>
+<h2>What the map shows</h2>
+<p>Each decorated home counts toward one pin in the middle of its block. The pin shows the street name, the city and how many displays are on that block. We never publish a house number or a home's exact location. Public shows, such as fireworks at a park, appear with the venue's address.</p>
+<h2>What we collect</h2>
+<ul>
+<li><strong>Public posts and articles.</strong> We read public web pages, such as local news and town sites, for display addresses and show times. We keep the address, a short excerpt and a link to the page.</li>
+<li><strong>Nominations and claims.</strong> The address, your notes, any photo, and the email address and account ID from your Google sign-in. We remove location and camera data from photos and never publish them.</li>
+<li><strong>Opt-outs.</strong> The address, and the email address you confirm with. If you use Google, we also keep the account ID.</li>
+<li><strong>Reports.</strong> The reason and your notes, plus a scrambled code made from your IP address and browser, so one person's reports count once. If you sign in to report, we keep your Google account ID.</li>
+</ul>
+<p>We use a cookie only to sign you in. We don't use ads or tracking, and we don't sell data.</p>
+<h2>Who handles it for us</h2>
+<ul>
+<li>Railway hosts the site, its database and photos. Its request logs include IP addresses.</li>
+<li>Google handles sign-in.</li>
+<li>Resend sends opt-out emails.</li>
+<li>The US Census Bureau's address service receives addresses so we can find the right block. It does not receive your name or email.</li>
+<li>Anthropic's Claude reads the public pages we collect. It does not receive nominations, claims, opt-outs or reports.</li>
+</ul>
+<h2>Removing an address</h2>
+<p>Use the <a href="/opt-out">opt-out page</a>. The address comes off the map right away and stays off in every season and every year. Only a claim from the homeowner that we approve can put it back.</p>
+<h2>How long we keep data</h2>
+<ul>
+<li>Opt-outs are permanent. We have to keep the address to keep it off the map.</li>
+<li>Listings, nominations, claims, photos and reports are kept from season to season, until you ask us to delete yours.</li>
+<li>Links in opt-out emails stop working after 48 hours.</li>
+</ul>
+<p>To see or delete what we hold about you, email {{ contact.link() }}. We will keep only what an opt-out needs.</p>
+<h2>Changes and contact</h2>
+<p>If this policy changes, we will update this page and its date. For questions, email {{ contact.link() }}.</p>
+{% endblock %}
