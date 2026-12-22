@@ -2,6 +2,7 @@
 import datetime as dt
 import logging
 import re
+from collections import Counter
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -105,23 +106,31 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
     run.add(items_found=len(found))
     threshold = float(db.setting(conn, "auto_publish_confidence"))
     review_only = threshold - 0.01
-    todo = []
+    todo, dropped = [], Counter()
     for f in found:
         show = f.kind == "public_show"
         starts = _start(f.starts_at, region["tz"])
         if event["season"] == "july4" and not show:
+            dropped["private fireworks"] += 1
             continue
-        if show and not (f.permitted_public_event and f.venue_name and starts
-                         and event["starts_on"] <= starts.date() <= event["ends_on"]):
+        if show and not (f.permitted_public_event and f.venue_name):
+            dropped["not a public event at a named venue"] += 1
+            continue
+        if show and not (starts and event["starts_on"] <= starts.date() <= event["ends_on"]):
+            dropped["no start time in season"] += 1
             continue
         parsed = address.parse(f.street_address or "", f.city, f.state or region["state"])
         if not parsed and not (show and f.city):
+            dropped["no usable address"] += 1
             continue
         conf = min(max(f.confidence, 0.0), 1.0)
         if parsed and not re.search(rf"\b{re.escape(parsed.number)}\b", text, re.I):
             conf = min(conf, 0.3)  # the house number isn't on the page
         todo.append((f, parsed, starts, conf))
 
+    # Counts only: addresses stay out of the logs.
+    log.info("%s: read %s characters, found %s, kept %s%s", url, len(text), len(found), len(todo),
+             "".join(f"; {n} dropped, {why}" for why, n in dropped.items()))
     resolved = iter(geocode([p for _, p, _, _ in todo if p]) if any(p for _, p, _, _ in todo) else [])
     for f, parsed, starts, conf in todo:
         show = f.kind == "public_show"

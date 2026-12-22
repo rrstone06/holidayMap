@@ -17,7 +17,7 @@ Revision 1 adds the public pages and domain setup Google needs before the app ca
 - [x] **R3. Home page**
 
   `GET /` returns a simple landing page (what Holiday Map is, links to privacy, terms and opt-out) until the PWA from the frontend work order replaces it. Done when it loads at the domain root.
-- [ ] **R4. Auth callback path**
+- [x] **R4. Auth callback path**
 
   Google sign-in must redirect to `/auth/callback`, built from `PUBLIC_URL`. Registered redirect URIs: `http://localhost:8000/auth/callback`, `https://api-production-829bbd5b.up.railway.app/auth/callback`, `https://map.odaycontracting.com/auth/callback`. Done when sign-in works on the custom domain.
 - [ ] **R5. Google publish checklist (owner: Brant)**
