@@ -55,7 +55,7 @@ def upsert_venue_without_match(conn, raw: str, r: Resolved, venue_name: str, reg
 # A house has one listing per season; a venue has one per start time.
 CONFLICT = {"house_display": "(place_id, event_id) WHERE kind = 'house_display'",
             "public_show": "(place_id, event_id, starts_at) WHERE kind = 'public_show'"}
-FIELDS = ("title", "description", "nightly_hours", "has_music_show", "candy_flag", "starts_at", "rain_date",
+FIELDS = ("title", "description", "nightly_hours", "has_music_show", "candy_flag", "starts_at", "runs_until", "rain_date",
           "show_status", "viewing_notes", "parking_notes")
 
 

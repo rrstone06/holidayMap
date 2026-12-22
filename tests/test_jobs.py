@@ -13,7 +13,7 @@ PAGE = "https://news.example/lights"
 
 def found(**over):
     base = dict(kind="house_display", street_address="1412 Glenwood Ave", city="Raleigh", state="NC", venue_name=None, title=None,
-                description="Lights", nightly_hours=None, has_music_show=False, gives_candy=False, starts_at=None, rain_date=None,
+                description="Lights", nightly_hours=None, has_music_show=False, gives_candy=False, starts_at=None, rain_date=None, runs_until=None,
                 show_status="scheduled", viewing_notes=None, parking_notes=None, permitted_public_event=False,
                 excerpt="big lights", confidence=0.9)
     return base | over
@@ -225,6 +225,28 @@ def test_shows_need_a_permitted_event_a_date_in_season_and_a_venue(conn, claude,
                          show(conn, venue_name=None))
     scrape.run(conn, fetcher)
     assert one(conn, "SELECT count(*) FROM listings") == 0
+
+
+def test_a_nightly_show_is_one_listing_until_its_last_night(conn, claude, census, web, fetcher):
+    add_source(conn)
+    web.html(PAGE, "Christmas show 1412 Glenwood Ave")
+    last = conn.execute("SELECT (local_today('America/New_York') + 1)::text AS d").fetchone()["d"]
+    claude.reply = reply(show(conn, days=-3, runs_until=last, nightly_hours="6 to 9 PM"), show(conn, days=-3, title="Over"))
+    scrape.run(conn, fetcher)
+    (row,) = conn.execute("SELECT title, runs_until::text, nightly_hours FROM public_shows").fetchall()
+    assert tuple(row.values()) == ("Light Show", last, "6 to 9 PM")
+
+    answers = iter(["canceled", "scheduled"])
+    claude.reply = lambda p: json.dumps({"status": next(answers), "new_date": None})
+    show_status.run(conn, fetcher)
+    show_status.run(conn, fetcher)  # same day, same page: not asked again
+    assert one(conn, "SELECT show_status FROM listings") == "canceled"
+    conn.execute("UPDATE listing_sources SET content_hash = 'yesterday'")
+    show_status.run(conn, fetcher)
+    assert one(conn, "SELECT show_status FROM listings") == "scheduled"
+    conn.execute("UPDATE listings SET starts_at = starts_at - interval '3 days', runs_until = runs_until - 3")
+    show_status.run(conn, fetcher)
+    assert one(conn, "SELECT show_status FROM listings") == "completed"
 
 
 def test_venue_without_a_street_address_waits_for_review(conn, claude, census, web, fetcher):

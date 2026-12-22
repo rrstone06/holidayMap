@@ -33,7 +33,8 @@ class Status(BaseModel):
 
 def due_shows(conn) -> list[dict]:
     return conn.execute(
-        """SELECT l.id, l.event_id, l.title, l.starts_at, l.rain_date, l.show_status, p.venue_name, p.city, p.region_id,
+        """SELECT l.id, l.event_id, l.title, l.starts_at, l.runs_until, l.rain_date, l.show_status,
+                  p.venue_name, p.city, p.region_id,
                   (now() AT TIME ZONE r.tz) AS local_now,
                   (l.starts_at AT TIME ZONE r.tz) AS local_start
            FROM listings l JOIN places p ON p.id = l.place_id
@@ -41,7 +42,8 @@ def due_shows(conn) -> list[dict]:
            WHERE l.kind = 'public_show' AND l.status IN ('unverified', 'verified', 'claimed')
              AND l.show_status IS DISTINCT FROM 'completed'
              AND NOT EXISTS (SELECT 1 FROM opt_outs o WHERE o.address_norm = p.address_norm AND o.confirmed_at IS NOT NULL)
-             AND (now() AT TIME ZONE r.tz)::date IN ((l.starts_at AT TIME ZONE r.tz)::date, l.rain_date)
+             AND (local_today(r.tz) = l.rain_date OR local_today(r.tz) BETWEEN (l.starts_at AT TIME ZONE r.tz)::date
+                      AND COALESCE(l.runs_until, (l.starts_at AT TIME ZONE r.tz)::date))
            ORDER BY p.region_id, l.event_id, l.id""").fetchall()
 
 
@@ -58,9 +60,13 @@ def check(conn, run, show: dict, fetcher: Fetcher) -> None:
                 seen.append(s["status_seen"])
             continue
         status = s["status_seen"]
-        if doc.hash != s["content_hash"]:
+        # A nightly show is asked about afresh each day: last night's cancellation says nothing about tonight.
+        digest = f"{show['local_now']:%Y-%m-%d} {doc.hash}" if show["runs_until"] else doc.hash
+        if digest != s["content_hash"]:
             prompt = (f"Show: {show['title'] or 'Public show'}\nVenue: {show['venue_name']}, {show['city']}\n"
-                      f"Planned start: {show['local_start']:%Y-%m-%d %H:%M}\nToday: {show['local_now']:%Y-%m-%d}\n\n"
+                      f"Planned start: {show['local_start']:%Y-%m-%d %H:%M}"
+                      + (f", nightly until {show['runs_until']}" if show["runs_until"] else "")
+                      + f"\nToday: {show['local_now']:%Y-%m-%d}\n\n"
                       + quote_page(doc.text[:60_000]))
             try:
                 answer = llm.ask(run, SYSTEM, prompt, Status, max_tokens=4000)
@@ -71,7 +77,7 @@ def check(conn, run, show: dict, fetcher: Fetcher) -> None:
             if status == "rain_date":
                 new_date = _date(answer.new_date) or new_date
             conn.execute("UPDATE listing_sources SET content_hash = %s, status_seen = %s WHERE id = %s",
-                         (doc.hash, status, s["id"]))
+                         (digest, status, s["id"]))
         checked = True
         if status:
             seen.append(status)
@@ -79,6 +85,8 @@ def check(conn, run, show: dict, fetcher: Fetcher) -> None:
     status = min(seen, key=PRIORITY.index) if seen else show["show_status"]
     # A postponed show starts at its usual time on the rain date.
     start = show["local_start"]
+    if show["runs_until"]:
+        start = dt.datetime.combine(show["runs_until"], start.time())
     if status == "rain_date":
         rain = new_date or show["rain_date"]
         start = dt.datetime.combine(rain, start.time()) if rain else None
@@ -89,8 +97,19 @@ def check(conn, run, show: dict, fetcher: Fetcher) -> None:
                  (status, new_date, checked, show["id"]))
 
 
+def finish_past_shows(conn) -> None:
+    """Late shows end after midnight, when they are no longer due for a check."""
+    conn.execute("""UPDATE listings l SET show_status = 'completed' FROM places p, regions r
+                    WHERE p.id = l.place_id AND r.id = p.region_id AND l.kind = 'public_show'
+                      AND l.show_status IS DISTINCT FROM 'completed' AND l.show_status IS DISTINCT FROM 'canceled'
+                      AND GREATEST((l.starts_at AT TIME ZONE r.tz)::date, l.runs_until, l.rain_date) < local_today(r.tz)
+                      AND NOT EXISTS (SELECT 1 FROM opt_outs o
+                                      WHERE o.address_norm = p.address_norm AND o.confirmed_at IS NOT NULL)""")
+
+
 def run(conn, fetcher: Fetcher | None = None) -> None:
     fetcher = fetcher or Fetcher()
+    finish_past_shows(conn)
     invocation: dict = {}
     groups: dict[tuple, list[dict]] = {}
     for show in due_shows(conn):

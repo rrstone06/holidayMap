@@ -34,6 +34,8 @@ neighborhood fireworks.
 - Copy addresses exactly as written. Never guess or complete a house number, street or city. Skip a house with no \
 street address.
 - starts_at is the local start, as YYYY-MM-DDTHH:MM. Leave it null if the page gives no date or no time.
+- A show that runs for many nights is one listing: starts_at is its first night at opening time, runs_until its last \
+night, nightly_hours its days and hours. Different shows at one venue are separate listings.
 - description, viewing_notes and parking_notes: one short sentence each in your own words. Never include names of \
 residents, phone numbers or emails.
 - excerpt: a quote of at most 25 words that supports the listing.
@@ -53,11 +55,13 @@ class Found(BaseModel):
     has_music_show: bool
     gives_candy: bool
     starts_at: str | None
+    runs_until: str | None = Field(description="Last night of a run, YYYY-MM-DD. Null for a single date")
     rain_date: str | None = Field(description="YYYY-MM-DD")
     show_status: Literal["scheduled", "delayed", "rain_date", "canceled"]
     viewing_notes: str | None
     parking_notes: str | None
-    permitted_public_event: bool = Field(description="True only for an official event open to the public")
+    permitted_public_event: bool = Field(description="True if a town, business, church, school, park or other "
+                                         "organization runs it and the public may attend. False for anything at a private home.")
     excerpt: str
     confidence: float
 
@@ -107,18 +111,23 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
     threshold = float(db.setting(conn, "auto_publish_confidence"))
     review_only = threshold - 0.01
     todo, dropped = [], Counter()
+    today = conn.execute("SELECT local_today(%s) AS d", (region["tz"],)).fetchone()["d"]
     for f in found:
         show = f.kind == "public_show"
         starts = _start(f.starts_at, region["tz"])
         if event["season"] == "july4" and not show:
             dropped["private fireworks"] += 1
             continue
-        if show and not (f.permitted_public_event and f.venue_name):
-            dropped["not a public event at a named venue"] += 1
-            continue
-        if show and not (starts and event["starts_on"] <= starts.date() <= event["ends_on"]):
-            dropped["no start time in season"] += 1
-            continue
+        until = _date(f.runs_until)
+        if show:
+            why = ("not run by an organization" if not f.permitted_public_event else
+                   "no venue name" if not f.venue_name else
+                   "no start date and time" if not starts else
+                   "out of season" if starts.date() > event["ends_on"] or (until or starts.date()) < event["starts_on"] else
+                   "already over" if max(filter(None, (starts.date(), until, _date(f.rain_date)))) < today else None)
+            if why:
+                dropped[why] += 1
+                continue
         parsed = address.parse(f.street_address or "", f.city, f.state or region["state"])
         if not parsed and not (show and f.city):
             dropped["no usable address"] += 1
@@ -151,7 +160,8 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
                     conn, place, event["id"], f.kind, conf,
                     {"title": f.title, "description": f.description, "nightly_hours": f.nightly_hours,
                      "has_music_show": f.has_music_show, "candy_flag": f.gives_candy,
-                     "starts_at": starts if show else None, "rain_date": _date(f.rain_date) if show else None,
+                     "starts_at": starts if show else None, "runs_until": _date(f.runs_until) if show else None,
+                     "rain_date": _date(f.rain_date) if show else None,
                      "show_status": f.show_status if show else None,
                      "viewing_notes": f.viewing_notes, "parking_notes": f.parking_notes},
                     status="unverified" if conf >= threshold else "review")
