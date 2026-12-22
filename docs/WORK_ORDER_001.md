@@ -127,4 +127,4 @@ Early-test caps, stored in the `settings` table; each job stops for the month wh
 | Claude tokens per job run | 200,000 |
 | Discovery queries per region per season | 25 |
 
-- [ ] Confirm odaycontracting.com is still verified in Resend, or add a subdomain such as mail.odaycontracting.com for Holiday Map.
+- [x] Confirm odaycontracting.com is still verified in Resend, or add a subdomain such as mail.odaycontracting.com for Holiday Map.

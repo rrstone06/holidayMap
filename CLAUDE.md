@@ -43,4 +43,4 @@ Build the backend described in `docs/WORK_ORDER_001.md`, then the revisions in `
 - Database service is named `postgis`: reference `${{ postgis.DATABASE_URL }}`.
 
 ## Open item
-- Confirm odaycontracting.com is still verified in Resend (or add `mail.odaycontracting.com`) before task 11.
+- None. odaycontracting.com is verified in Resend (checked Dec 22, 2026; `shared.preflight` rechecks it on every API deploy).

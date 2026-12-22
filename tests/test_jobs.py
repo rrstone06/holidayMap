@@ -84,6 +84,19 @@ def test_discovery_registers_sources_and_respects_robots_and_the_blocklist(conn,
     assert one(conn, "SELECT sum(search_queries) FROM job_runs") == queries
 
 
+def test_dead_pages_are_dropped_and_unreadable_ones_are_marked(conn, claude, web, fetcher, monkeypatch):
+    monkeypatch.setenv("BRAVE_API_KEY", "k")
+    urls = ["https://a.example/ok", "https://b.example/gone", "https://c.example/refused"]
+    web.html(urls[0], "Christmas lights")
+    web.pages[urls[1]], web.pages[urls[2]] = (410, "text/html", ""), (403, "text/html", "")
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"web": {"results": [
+        {"url": u, "title": u, "description": "d"} for u in urls]}})))
+    claude.reply = lambda p: json.dumps({"results": [{"index": i, "useful": True, "source": "news", "seasons": ["christmas"], "confidence": 0.9}
+                                                     for i in range(p.count("[https") or p.count("] https"))]})
+    discovery.run(conn, fetcher, client)
+    assert {r["url"]: r["fail_count"] for r in conn.execute("SELECT url, fail_count FROM source_registry")} == {urls[0]: 0, urls[2]: 1}
+
+
 def test_auto_approval_can_be_switched_on_later(conn, claude, web, fetcher, monkeypatch):
     conn.execute("UPDATE settings SET value = 'true' WHERE key = 'source_auto_approve'")
     monkeypatch.setenv("BRAVE_API_KEY", "k")

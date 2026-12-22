@@ -28,6 +28,10 @@ MAX_REDIRECTS = 5
 class FetchError(Exception):
     """Temporary or site failure; counts toward 'broken'."""
 
+    def __init__(self, message: str, gone: bool = False):
+        super().__init__(message)
+        self.gone = gone  # the site says the page does not exist
+
 
 class NotAllowed(Exception):
     """robots.txt or our own rules forbid this URL."""
@@ -175,5 +179,5 @@ class Fetcher:
     def fetch(self, url: str) -> Doc:
         resp, body, final = self._get(url, check=self._check_robots)
         if resp.status_code != 200:
-            raise FetchError(f"HTTP {resp.status_code}")
+            raise FetchError(f"HTTP {resp.status_code}", gone=resp.status_code in (404, 410))
         return parse_doc(final, resp.headers.get("content-type", ""), body, resp.encoding or "utf-8")

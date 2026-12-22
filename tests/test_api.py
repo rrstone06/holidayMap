@@ -104,8 +104,8 @@ def test_postgres_itself_refuses_tables_to_public_endpoints(client, table):
 
 def test_rate_limit_and_bad_bbox(client):
     assert client.get("/pins?season=christmas&bbox=1,2,3").status_code == 422
-    codes = [client.get("/regions").status_code for _ in range(125)]
-    assert codes[0] == 200 and codes[-1] == 429
+    codes = [client.get("/regions").status_code for _ in range(245)]  # more than two windows allow, so a minute can turn mid-test
+    assert codes[0] == 200 and 429 in codes
 
 
 def test_region_stays_hidden_below_its_minimum(client, conn, claude, web, fetcher):

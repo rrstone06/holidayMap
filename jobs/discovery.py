@@ -94,7 +94,7 @@ def register(conn, run, region, event, query, results, fetcher) -> None:
             continue
         result = results[label.index]
         run.add(items_found=1)
-        status, robots, fmt = "candidate", None, "html_page"
+        status, robots, fmt, fails = "candidate", None, "html_page", 0
         try:
             fmt, robots = fetcher.fetch(result["url"]).format, True
             if auto_approve and label.confidence >= threshold:
@@ -102,14 +102,17 @@ def register(conn, run, region, event, query, results, fetcher) -> None:
         except NotAllowed:
             status, robots = "blocked", False
         except FetchError as e:
-            log.info("%s: %s", result["url"], e)  # stays a candidate for the admin
+            log.info("%s: %s", result["url"], e)
+            if e.gone:
+                continue
+            fails = 1  # a candidate the admin sees marked as unreadable, after the readable ones
         row = conn.execute(
             """INSERT INTO source_registry (region_id, source, format, url, seasons, status, discovered_by,
-                                            discovery_query, robots_allowed, title, label_confidence)
-               VALUES (%s, %s, %s, %s, %s::season_type[], %s, 'search', %s, %s, %s, %s)
+                                            discovery_query, robots_allowed, title, label_confidence, fail_count)
+               VALUES (%s, %s, %s, %s, %s::season_type[], %s, 'search', %s, %s, %s, %s, %s)
                ON CONFLICT (url) DO NOTHING RETURNING id""",
             (region["id"], label.source, fmt, result["url"], sorted({event["season"], *label.seasons}), status, query,
-             robots, result["title"][:300], min(max(label.confidence, 0), 1))).fetchone()
+             robots, result["title"][:300], min(max(label.confidence, 0), 1), fails)).fetchone()
         if row and status != "blocked":
             run.add(items_new=1)
 
@@ -127,6 +130,19 @@ def run(conn, fetcher: Fetcher | None = None, client: httpx.Client | None = None
         if todo:
             with job_run(conn, "discovery", invocation, region["id"], event["id"]) as r:
                 discover(conn, r, region, event, todo, fetcher, client)
+    log_sources(conn)
+
+
+def log_sources(conn) -> None:
+    """What waits for an admin, so a run can be judged from its logs."""
+    for r in conn.execute("""SELECT g.name, s.status, s.fail_count > 0 AS failed, count(*) AS n,
+                                    (array_agg(s.url ORDER BY s.label_confidence DESC NULLS LAST))[1:20] AS urls
+                             FROM source_registry s JOIN regions g ON g.id = s.region_id
+                             GROUP BY 1, 2, 3 ORDER BY 1, 2, 3"""):
+        log.info("%s: %s %s%s", r["name"], r["n"], r["status"], ", unreadable" if r["failed"] else "")
+        if r["status"] == "candidate" and not r["failed"]:
+            for url in r["urls"]:
+                log.info("  %s", url)
 
 
 if __name__ == "__main__":

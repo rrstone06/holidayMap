@@ -66,7 +66,10 @@ def job_run(conn, job: str, invocation: dict | None = None, region_id=None, even
         raise
     finally:
         text = "; ".join(filter(None, [error, *run.notes]))[:4000] or None
-        conn.execute("UPDATE job_runs SET finished_at = now(), error = %s WHERE id = %s", (text, run.id))
+        done = conn.execute("""UPDATE job_runs SET finished_at = now(), error = %s WHERE id = %s
+                               RETURNING region_id, items_found, items_new, items_blocked, llm_tokens, llm_cost_usd,
+                                         search_queries, error""", (text, run.id)).fetchone()
+        log.info("%s finished: %s", job, ", ".join(f"{k} {v}" for k, v in done.items() if v))
 
 
 def live_events(conn) -> list[tuple[dict, dict]]:
@@ -90,7 +93,8 @@ def _with_regions(conn, sql: str) -> list[tuple[dict, dict]]:
 def job_main(name: str, fn, needs: tuple[str, ...] = ()) -> None:
     """Cron entry point: one instance at a time, clean exit on a cap or a missing key, non-zero exit on a crash."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)  # its INFO lines carry full URLs
+    for name_ in ("httpx", "httpx2"):  # their INFO lines carry full URLs
+        logging.getLogger(name_).setLevel(logging.WARNING)
     with db.connect() as conn, db.advisory_lock(conn, f"job:{name}") as got:
         if not got:
             log.info("%s is already running", name)

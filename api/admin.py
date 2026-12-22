@@ -80,7 +80,8 @@ def logout(request: Request):
 QUEUES = {
     "sources": """SELECT s.*, array_to_string(s.seasons, ', ') AS season_list, r.name AS region
                   FROM source_registry s JOIN regions r ON r.id = s.region_id
-                  WHERE s.status IN ('candidate', 'broken') ORDER BY s.status, s.label_confidence DESC NULLS LAST, s.id""",
+                  WHERE s.status IN ('candidate', 'broken')
+                  ORDER BY s.status, s.fail_count > 0, s.label_confidence DESC NULLS LAST, s.id""",
     "listings": """SELECT l.*, l.starts_at AT TIME ZONE r.tz AS local_start,
                           p.kind AS place_kind, p.address_raw, p.address_norm, p.venue_name,
                           p.geom_exact IS NOT NULL AS has_point,

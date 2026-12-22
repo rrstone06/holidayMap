@@ -43,21 +43,21 @@ These settle the developer questions doc. Items marked default keep Claude Code�
 | Risk | Privacy report lasts one season | R11 |
 | Risk | Single-display blocks | Accepted; short blocks stay |
 
-- [ ] **R6. Photos in a Railway bucket**
+- [x] **R6. Photos in a Railway bucket**
 
   Nomination and claim photos go to a private Railway storage bucket, not Postgres. Strip EXIF (including GPS) on upload, cap at 5 MB, store only the object key in `photo_url`, serve to admins through short-lived signed URLs. Done when an uploaded photo has no GPS data and has no public URL.
-- [ ] **R7. Region time zones**
+- [x] **R7. Region time zones**
 
   Migration adds `regions.tz` (IANA, default `America/New_York`; all three launch regions use it). `live_events` and the season scheduler compare dates in each region’s zone; show times are stored as `timestamptz` and shown in the region’s zone. Done when a test region in `America/Los_Angeles` stays live 3 hours after an Eastern one ends.
-- [ ] **R8. Manual source approval, season 1**
+- [x] **R8. Manual source approval, season 1**
 
   Every discovered source lands as `candidate`; none auto-activates. Add `settings.source_auto_approve = 'false'`; the 0.85 rule from the questions doc applies only when it is set to true. Done when a discovery run creates only candidates.
-- [ ] **R9. Several shows per venue**
+- [x] **R9. Several shows per venue**
 
   Migration replaces `UNIQUE (place_id, event_id)` on `listings` with two partial unique indexes: one on `(place_id, event_id)` where `kind = 'house_display'`, one on `(place_id, event_id, starts_at)` where `kind = 'public_show'`. Done when a park can hold a July 3 and a July 4 show in the same season.
-- [ ] **R10. Signed-in privacy reports**
+- [x] **R10. Signed-in privacy reports**
 
   A privacy report hides a listing immediately only when the reporter signed in with Google (store `reporter_google_sub`). An anonymous privacy report counts toward the 3-report threshold like any other reason. Done when an anonymous privacy report alone leaves the listing visible.
-- [ ] **R11. Upheld privacy report blocks permanently**
+- [x] **R11. Upheld privacy report blocks permanently**
 
   Migration adds `opt_outs.source` (`homeowner` or `admin`) and allows an admin row with no Google id or token. Upholding a privacy report on the admin page writes an `admin` opt-out for the address. Done when an upheld report blocks the address in the next season’s scrape.
