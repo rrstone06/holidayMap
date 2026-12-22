@@ -1,7 +1,8 @@
 # Holiday Map — instructions for Claude Code
 
-Build the backend described in `docs/WORK_ORDER_001.md`. That file is the spec; work its 14 tasks in order and
-check off each one only when its "Done when" check passes.
+Build the backend described in `docs/WORK_ORDER_001.md`, then the revisions in `docs/WORK_ORDER_001_R1.md`
+(R1–R11; they override 001 where they differ). Work tasks in order and check off each one only when its
+"Done when" check passes. Brant's answers to the developer questions doc are final.
 
 ## What already exists
 - `db/schema.sql` — Postgres 16 + PostGIS schema (47 statements). Applies cleanly; do not rewrite it, extend it with
@@ -35,6 +36,11 @@ check off each one only when its "Done when" check passes.
 - `make dev` — PostGIS container, migrations, API on port 8000. `make test`, `make lint`, `make job NAME=scrape`.
 - Schema changes: add `db/migrations/NNN_name.sql`; `python -m shared.migrate` applies it on every API deploy.
 - Smoke test: `createdb hm_test && psql -d hm_test -f db/schema.sql -f db/smoke_test.sql`
+
+## Live setup
+- Domain: `https://map.odaycontracting.com` (Railway custom domain on `api`, certificate valid).
+- Google sign-in callback is `/auth/callback` for every sign-in, admin included.
+- Database service is named `postgis`: reference `${{ postgis.DATABASE_URL }}`.
 
 ## Open item
 - Confirm odaycontracting.com is still verified in Resend (or add `mail.odaycontracting.com`) before task 11.
