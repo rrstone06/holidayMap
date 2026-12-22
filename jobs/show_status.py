@@ -102,4 +102,4 @@ def run(conn, fetcher: Fetcher | None = None) -> None:
 
 
 if __name__ == "__main__":
-    job_main("show_status", run)
+    job_main("show_status", run, needs=("ANTHROPIC_API_KEY",))

@@ -3,7 +3,7 @@ import logging
 import sys
 from contextlib import contextmanager
 
-from shared import db
+from shared import config, db
 
 log = logging.getLogger("jobs")
 COUNTERS = {"items_found", "items_new", "items_blocked", "llm_tokens", "llm_cost_usd", "search_queries"}
@@ -77,13 +77,18 @@ def active_regions(conn) -> list[dict]:
     return conn.execute("SELECT * FROM regions WHERE is_active ORDER BY id").fetchall()
 
 
-def job_main(name: str, fn) -> None:
-    """Cron entry point: one instance at a time, clean exit on a cap, non-zero exit on a crash."""
+def job_main(name: str, fn, needs: tuple[str, ...] = ()) -> None:
+    """Cron entry point: one instance at a time, clean exit on a cap or a missing key, non-zero exit on a crash."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # its INFO lines carry full URLs
     with db.connect() as conn, db.advisory_lock(conn, f"job:{name}") as got:
         if not got:
             log.info("%s is already running", name)
+            return
+        missing = [n for n in needs if not config.get(n)]
+        if missing:  # shown under "Recent job runs" on the admin page
+            with job_run(conn, name) as r:
+                r.note(f"skipped: {', '.join(missing)} not set")
             return
         try:
             fn(conn)

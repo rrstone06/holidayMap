@@ -131,4 +131,4 @@ def run(conn, fetcher: Fetcher | None = None, client: httpx.Client | None = None
 
 
 if __name__ == "__main__":
-    job_main("discovery", run)
+    job_main("discovery", run, needs=("BRAVE_API_KEY", "ANTHROPIC_API_KEY"))

@@ -55,7 +55,7 @@ def test_scheduler_creates_each_season_once(conn, monkeypatch):
 
 # ---------- Task 5 ----------
 
-def test_discovery_registers_sources_and_respects_robots_and_the_blocklist(conn, claude, web, fetcher):
+def test_discovery_registers_sources_and_respects_robots_and_the_blocklist(conn, claude, web, fetcher, monkeypatch):
     results = [f"https://town{i}.example/lights" for i in range(12)] + ["https://www.facebook.com/groups/x", "https://no.example/a"]
     for url in results:
         web.html(url, "Christmas lights")
@@ -69,8 +69,7 @@ def test_discovery_registers_sources_and_respects_robots_and_the_blocklist(conn,
         return json.dumps({"results": [{"index": i, "useful": True, "source": "news", "seasons": ["christmas"],
                                         "confidence": 0.95 if i % 2 == 0 else 0.6} for i in range(n + 3)]})
     claude.reply = label
-    import os
-    os.environ["BRAVE_API_KEY"] = "k"
+    monkeypatch.setenv("BRAVE_API_KEY", "k")
     discovery.run(conn, fetcher, client)
     status = {r["url"]: r for r in conn.execute("SELECT * FROM source_registry")}
     assert not any("facebook" in u for u in status)
@@ -93,6 +92,13 @@ def test_brave_cap_stops_discovery(conn, claude, fetcher, monkeypatch):
         discovery.run(conn, fetcher, client)
     assert one(conn, "SELECT sum(search_queries) FROM job_runs") == 2
     assert "brave_monthly_query_cap" in one(conn, "SELECT error FROM job_runs")
+
+
+def test_a_missing_key_is_logged_and_spends_nothing(conn, monkeypatch):
+    monkeypatch.delenv("BRAVE_API_KEY", raising=False)
+    runs.job_main("discovery", discovery.run, needs=("BRAVE_API_KEY",))
+    assert conn.execute("SELECT error, search_queries FROM job_runs").fetchall() == [
+        {"error": "skipped: BRAVE_API_KEY not set", "search_queries": 0}]
 
 
 # ---------- Task 7 ----------
