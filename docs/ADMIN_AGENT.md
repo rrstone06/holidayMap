@@ -28,7 +28,7 @@ only `admin_users` get a code, and only after they agree on a page that says wha
 
 1. Deploy this code (migration `020_admin_agent.sql` runs on deploy).
 2. In Claude: Plugins → Add → Add custom connector. Name `Holiday Map admin`, URL `https://map.odaycontracting.com/mcp`.
-3. Click Connect, sign in with the Google account in `ADMIN_EMAILS`, and choose Allow.
+3. Click Connect, sign in with the Google account in `ADMIN_EMAILS`, and choose Connect Claude.
 4. Create a scheduled task with the prompt below. Start with Manual permissions; switch to automatic approval once
    its decisions look right on `/admin/agent`.
 
