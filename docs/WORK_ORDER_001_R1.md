@@ -8,13 +8,13 @@ Revision 1 adds the public pages and domain setup Google needs before the app ca
 
 ## Revision tasks
 
-- [ ] **R1. Privacy policy page**
+- [x] **R1. Privacy policy page**
 
   `GET /privacy`, plain HTML served by the API. Covers: what is collected (scraped public posts and articles, nominations, Google email for sign-in, hashed reporter fingerprint); that houses show only as one pin per block, never an address; how to opt out (link to the opt-out flow) and that opt-outs are permanent across all seasons; how long data is kept; contact email brantoday2@gmail.com. Done when the page loads at `https://map.odaycontracting.com/privacy` with no sign-in.
-- [ ] **R2. Terms page**
+- [x] **R2. Terms page**
 
   `GET /terms`: the map is informational, listings may be wrong, respect private property and do not trespass, no warranty, July 4th shows are as published by their organizers. Done when it loads at `/terms`.
-- [ ] **R3. Home page**
+- [x] **R3. Home page**
 
   `GET /` returns a simple landing page (what Holiday Map is, links to privacy, terms and opt-out) until the PWA from the frontend work order replaces it. Done when it loads at the domain root.
 - [ ] **R4. Auth callback path**

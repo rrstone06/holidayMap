@@ -55,6 +55,7 @@ which must be registered with Google for every `PUBLIC_URL`.
   spelling is blocked at once and the season scheduler adds the other one.
 - Upholding a privacy report on the admin page writes a permanent `admin` opt-out for the address.
 - Photos are re-encoded without EXIF or GPS and kept in a private bucket. Admins see them through links that last 5 minutes.
+- Photos and reports are deleted 30 days after their season (`shared/retention.py`). Keep it and the privacy page in step.
 - Changing `shared/address.py` changes the keys opt-outs match on. Migrate `opt_outs` and `places` with it.
 
 ## Railway

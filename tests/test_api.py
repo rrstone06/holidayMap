@@ -413,3 +413,20 @@ def test_show_times_use_the_regions_own_offset(client, conn, claude, web, fetche
     scrape.run(conn, fetcher)
     row = client.get("/shows?season=christmas").json()["shows"][0]
     assert row["starts_at"].endswith("T23:00:00-07:00") and row["tz"] == "America/Phoenix"
+
+
+def test_photos_and_reports_expire_as_the_privacy_page_says(client, conn, bucket, claude, web, fetcher):
+    from shared import retention
+    scrape_house(conn, claude, web, fetcher)
+    photo = {"photo": ("a.jpg", jpeg(), "image/jpeg")}
+    client.post("/nominations", data={"season": "christmas", "address": ADDRESS}, files=photo)
+    for _ in range(2):
+        client.post("/claims", data={"address": ADDRESS}, files=photo)
+    client.post("/reports", json={"address": ADDRESS, "reason": "other"})
+    conn.execute("INSERT INTO opt_out_links (token_hash, address_raw, email, expires_at) VALUES ('t', 'a', 'b', now() - interval '31 days')")
+    assert retention.purge(conn) == {"photos": 0, "reports": 0, "links": 1}
+    conn.execute("UPDATE claims SET reviewed_at = now() - interval '31 days' WHERE id = (SELECT min(id) FROM claims)")
+    conn.execute("UPDATE events SET starts_on = current_date - 60, ends_on = current_date - 31 WHERE season = 'christmas'")
+    assert retention.purge(conn) == {"photos": 2, "reports": 1, "links": 0}
+    assert list(bucket) == [one(conn, "SELECT photo_url FROM claims WHERE photo_url IS NOT NULL")]  # the claim still waiting
+    assert f"{retention.KEEP_DAYS} days after the season ends" in client.get("/privacy").text

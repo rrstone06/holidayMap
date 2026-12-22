@@ -1,7 +1,7 @@
-"""Daily: create this year's and next year's events, load blocks for new regions, finish delayed opt-outs."""
+"""Daily: create events, load blocks for new regions, finish delayed opt-outs, delete what the privacy policy says expires."""
 import logging
 
-from shared import tiger
+from shared import config, retention, tiger
 from shared.geocode import GeocoderDown
 from shared.listings import retry_opt_outs
 from shared.runs import due_discovery, job_main, job_run, live_events
@@ -22,6 +22,10 @@ def run(conn) -> None:
             retry_opt_outs(conn)
         except GeocoderDown as e:
             r.note(f"opt-out retry: {e}")
+        try:
+            log.info("deleted: %s", retention.purge(conn))
+        except config.MissingConfig as e:
+            r.note(f"photos not deleted: {e}")
         pending = conn.execute("""SELECT id, name FROM regions WHERE blocks_loaded_at IS NULL
                                   AND (is_active OR load_requested_at IS NOT NULL) ORDER BY id""").fetchall()
     for region in pending:
