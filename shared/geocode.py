@@ -48,6 +48,12 @@ class Resolved:
         return self.match is None or self.match.address.street != self.typed.street
 
 
+def _same_house(typed: address.Address, found: address.Address) -> bool:
+    """The geocoder may answer '1 E Edenton St' with '1 W Edenton St'. That is someone else's home."""
+    a, b = address.directions(typed.street), address.directions(found.street)
+    return found.number == typed.number and not (a and b and a != b)
+
+
 def _parse_rows(text: str) -> dict[int, Match]:
     out = {}
     for row in csv.reader(io.StringIO(text)):
@@ -90,7 +96,7 @@ def _geocode(addresses: list[address.Address], client: httpx.Client) -> list[Res
         matches = _parse_rows(resp.text)
         for i, a in enumerate(chunk):
             m = matches.get(i)
-            results.append(Resolved(a, m if m and m.address.number == a.number else None))
+            results.append(Resolved(a, m if m and _same_house(a, m.address) else None))
     return results
 
 

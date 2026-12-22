@@ -63,7 +63,7 @@ def blocks(addrfeat_zip: bytes, cities: Cities) -> dict[int, dict]:
         if not name or len(points) < 2:
             continue
         numbers = [int(m.group()) for f in ("LFROMHN", "LTOHN", "RFROMHN", "RTOHN")
-                   if (m := re.fullmatch(r"\d{1,8}", str(rec[f] or "").strip()))]
+                   if (m := re.fullmatch(r"\d{1,6}", str(rec[f] or "").strip()))]
         row = out.get(rec["TLID"])
         if row is None:
             line = LineString([p[:2] for p in points])

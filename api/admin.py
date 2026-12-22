@@ -97,7 +97,8 @@ def logout(request: Request):
 # ---------- The page ----------
 
 QUEUES = {
-    "sources": """SELECT s.*, array_to_string(s.seasons, ', ') AS season_list, r.name AS region FROM source_registry s JOIN regions r ON r.id = s.region_id
+    "sources": """SELECT s.*, array_to_string(s.seasons, ', ') AS season_list, r.name AS region
+                  FROM source_registry s JOIN regions r ON r.id = s.region_id
                   WHERE s.status IN ('candidate', 'broken') ORDER BY s.status, s.label_confidence DESC NULLS LAST, s.id""",
     "listings": """SELECT l.*, p.kind AS place_kind, p.address_raw, p.address_norm, p.venue_name,
                           p.geom_exact IS NOT NULL AS has_point,

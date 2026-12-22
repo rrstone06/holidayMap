@@ -54,6 +54,12 @@ def norm_street(text: str) -> str:
     return " ".join(t + ([post] if post else []))
 
 
+def directions(street: str) -> set[str]:
+    """N/S/E/W parts at either end of a normalized street name."""
+    t = street.split()
+    return {x for x in (t[0], t[-1]) if x in DIRECTIONS.values()} if len(t) > 1 else set()
+
+
 def norm_city(text: str | None) -> str:
     t = _tokens(text or "")
     if len(t) > 1:

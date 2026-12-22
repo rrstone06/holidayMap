@@ -1,7 +1,7 @@
 import pytest
 
 from shared import address, listings
-from shared.geocode import geocode
+from shared.geocode import _same_house, geocode
 
 # Task 6: 20 addresses in mixed formats -> 7 houses.
 MIXED = [
@@ -50,3 +50,11 @@ def test_a_blocklist_key_parses_back_to_itself():
     """retry_opt_outs geocodes stored keys."""
     for _, key, _ in MIXED:
         assert address.parse(key).key == key
+
+
+def test_a_geocoder_answer_on_the_other_side_of_town_is_not_a_match():
+    """Seen live: Census answers '1 E Edenton St' with '1 W Edenton St'."""
+    typed = address.parse("1 E Edenton St, Raleigh, NC")
+    assert not _same_house(typed, address.from_matched("1 W EDENTON ST, RALEIGH, NC, 27601"))
+    assert _same_house(typed, address.from_matched("1 E EDENTON ST, RALEIGH, NC, 27601"))
+    assert _same_house(typed, address.from_matched("1 EDENTON ST, RALEIGH, NC, 27601"))
