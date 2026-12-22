@@ -30,7 +30,7 @@ Work Order 001 delivers the backend for Holiday Map: a Postgres + PostGIS databa
 
 ## Data model
 
-The schema is `db/schema.sql` (Postgres 16 + PostGIS, 46 statements). It applies cleanly to a local Postgres 16 + PostGIS 3 database, and a smoke test passed: yearly events, auto-publish, block midpoint pin, opt-out block, privacy-report hide and the region minimum.
+The schema is `db/schema.sql` (Postgres 16 + PostGIS, 47 statements). It applies cleanly to a local Postgres 16 + PostGIS 3 database, and a smoke test passed: yearly events, auto-publish, block midpoint pin, opt-out block, privacy-report hide and the region minimum.
 
 | Table / view | Holds | Public? |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Fourteen tasks in build order; each closes when its acceptance check passes.
   Folders `db/`, `api/`, `jobs/`, `shared/`; Python 3.12, FastAPI, `.env.example`, README. Done when `make dev` starts the API against a local PostGIS container.
 - [ ] **2. Railway setup**
 
-  Project with PostGIS Postgres, `api` service, and one cron service per job; `db/schema.sql` applied on deploy. Done when the API’s `/health` returns 200 on Railway and all 46 statements are applied.
+  Project with PostGIS Postgres, `api` service, and one cron service per job; `db/schema.sql` applied on deploy. Done when the API’s `/health` returns 200 on Railway and all 47 statements are applied.
 - [ ] **3. Region activation**
 
   Admin action that adds a region, loads TIGER/Line ADDRFEAT for its counties into `street_blocks`, and sets it active. Done when activating Wake County loads its blocks and the region appears in `regions` as active.
