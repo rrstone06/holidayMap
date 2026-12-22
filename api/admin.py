@@ -223,7 +223,7 @@ def _locate(listing_id: int, address: str) -> RedirectResponse:
         if r and not r.match:
             return _back("The geocoder doesn't know that address. Paste its Google Maps point instead.", "listings", done=False)
         with conn.transaction():
-            row = conn.execute("""SELECT p.id, p.region_id, p.venue_name, l.event_id, l.starts_at
+            row = conn.execute("""SELECT p.id, p.region_id
                                   FROM listings l JOIN places p ON p.id = l.place_id
                                   WHERE l.id = %s AND p.kind = 'venue' AND l.status IN ('review', 'unverified', 'verified')""",
                                (listing_id,)).fetchone()
@@ -232,20 +232,15 @@ def _locate(listing_id: int, address: str) -> RedirectResponse:
             if _opted_out(conn, row["id"]) or (r and listings.is_opted_out(conn, r.keys)):
                 return _back("That address is opted out.", "listings", done=False)
             if point:
+                hidden = False
                 if not listings.set_point(conn, row["id"], row["region_id"], *map(float, point.groups())):
                     return _back("That point is outside this listing's region.", "listings", done=False)
             else:
-                raw = f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}"
                 try:
-                    place = listings.upsert_place(conn, "venue", raw, r, row["venue_name"])
+                    hidden = listings.move_show(conn, listing_id, r)
                 except listings.NotListable as e:
                     return _back(str(e), "listings", done=False)
-                if conn.execute("SELECT 1 FROM listings WHERE place_id = %s AND event_id = %s AND starts_at = %s AND id <> %s",
-                                (place, row["event_id"], row["starts_at"], listing_id)).fetchone():
-                    conn.execute("UPDATE listings SET status = 'hidden' WHERE id = %s", (listing_id,))
-                    return _back("That venue already has a show at this time, so this duplicate was hidden.", "listings")
-                conn.execute("UPDATE listings SET place_id = %s WHERE id = %s", (place, listing_id))
-            if listings.hide_duplicates(conn, listing_id):
+            if hidden or (point and listings.hide_duplicates(conn, listing_id)):
                 return _back("That show is already on the map, so this duplicate was hidden.", "listings")
             conn.execute("UPDATE listings SET status = 'unverified' WHERE id = %s AND status = 'review'", (listing_id,))
     return _back("Address set and published.", "listings")

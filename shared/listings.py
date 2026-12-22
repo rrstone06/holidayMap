@@ -52,10 +52,10 @@ def upsert_venue_without_match(conn, raw: str, r: Resolved, venue_name: str, reg
     conn.execute("""INSERT INTO places (region_id, kind, address_raw, address_norm, venue_name, city)
                     VALUES (%s, 'venue', %s, %s, %s, %s) ON CONFLICT (address_norm) DO NOTHING""",
                  (region_id, raw, r.key, venue_name, r.best.city.title()))
-    place = conn.execute("SELECT id, kind FROM places WHERE address_norm = %s", (r.key,)).fetchone()
+    place = conn.execute("SELECT id, kind, located_at_id FROM places WHERE address_norm = %s", (r.key,)).fetchone()
     if place["kind"] != "venue":
         raise NotListable("already known as a house")
-    return place["id"]
+    return place["located_at_id"] or place["id"]
 
 
 def set_point(conn, place_id: int, region_id: int, lat: float, lng: float) -> bool:
@@ -66,6 +66,23 @@ def set_point(conn, place_id: int, region_id: int, lat: float, lng: float) -> bo
                                WHERE r.id = %(region)s
                                  AND ST_DWithin(b.geom_line, ST_MakePoint(%(lng)s, %(lat)s)::geography, 3000))""",
                         {"lat": lat, "lng": lng, "place": place_id, "region": region_id}).rowcount == 1
+
+
+def move_show(conn, listing_id: int, r: Resolved) -> bool:
+    """Moves a show to the address found for its venue. A copy of a show already there is hidden instead: True."""
+    show = conn.execute("""SELECT l.place_id, l.event_id, l.starts_at, p.venue_name FROM listings l
+                           JOIN places p ON p.id = l.place_id WHERE l.id = %s""", (listing_id,)).fetchone()
+    raw = f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}"
+    place = upsert_place(conn, "venue", raw, r, show["venue_name"])
+    if place == show["place_id"]:
+        return False
+    conn.execute("UPDATE places SET located_at_id = %s WHERE id = %s", (place, show["place_id"]))
+    if conn.execute("SELECT 1 FROM listings WHERE place_id = %s AND event_id = %s AND starts_at = %s",
+                    (place, show["event_id"], show["starts_at"])).fetchone():
+        conn.execute("UPDATE listings SET status = 'hidden' WHERE id = %s", (listing_id,))
+        return True
+    conn.execute("UPDATE listings SET place_id = %s WHERE id = %s", (place, listing_id))
+    return hide_duplicates(conn, listing_id)
 
 
 def hide_duplicates(conn, listing_id: int) -> bool:

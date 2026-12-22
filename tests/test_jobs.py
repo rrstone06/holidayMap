@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from jobs import discovery, scrape, season_scheduler, show_status
-from shared import extract, listings, llm, runs
+from shared import extract, listings, llm, runs, venues
 from shared.fetch import NotAllowed, assert_public_host, domain_blocked
 
 PAGE = "https://news.example/lights"
@@ -119,6 +119,33 @@ def test_brave_cap_stops_discovery(conn, claude, fetcher, monkeypatch):
         discovery.run(conn, fetcher, client)
     assert one(conn, "SELECT sum(search_queries) FROM job_runs") == 2
     assert "brave_monthly_query_cap" in one(conn, "SELECT error FROM job_runs")
+
+
+def test_a_missing_venue_address_is_looked_up_once(conn, claude, census, web, fetcher, monkeypatch):
+    monkeypatch.setenv("BRAVE_API_KEY", "k")
+    searches = []
+
+    def brave(run, query, client):
+        searches.append(query)
+        return [{"url": "https://park.example", "title": "Dix Park", "description": "<strong>1412</strong> Glenwood Ave, Raleigh"}]
+    monkeypatch.setattr(venues, "search", brave)
+    add_source(conn)
+    web.html(PAGE, "Christmas show at Dix Park, Mill Park, Oak Park and the Smith place")
+    names = ["Dix Park", "Mill Park", "Oak Park", "Smith place", "Elm Park"]
+    page = reply(*(show(conn, street_address=None, venue_name=n) for n in names))
+    good = {"street_address": "1412 Glenwood Ave", "city": "Raleigh", "index": 0, "someone_lives_there": "no", "confidence": 0.95}
+    answers = {"Dix Park": good, "Mill Park": good | {"street_address": "1420 Glenwood Ave"}, "Oak Park": good | {"confidence": 0.5},
+               "Smith place": good | {"someone_lives_there": "yes"}, "Elm Park": good | {"street_address": None}}
+    claude.reply = lambda p: json.dumps(answers[p[7:p.index(",")]]) if p.startswith("Venue: ") else page(p)
+    scrape.run(conn, fetcher)
+    conn.execute("UPDATE listings SET status = 'unverified'")  # an admin published them all
+    for _ in range(2):  # the second run finds the same page again
+        conn.execute("DELETE FROM fetched_docs")
+        scrape.run(conn, fetcher)
+    assert len(searches) == 5
+    assert [r["venue_name"] for r in conn.execute("SELECT venue_name FROM public_shows WHERE lat IS NOT NULL")] == ["Dix Park"]
+    assert one(conn, "SELECT count(*) FROM listings") == 5
+    assert one(conn, "SELECT count(*) FROM listings WHERE private_doubt AND status = 'review'") == 1
 
 
 def test_a_missing_key_is_logged_and_spends_nothing(conn, monkeypatch):

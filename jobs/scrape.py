@@ -3,10 +3,10 @@ import datetime as dt
 import logging
 import re
 
-from shared import extract, llm
+from shared import extract, llm, venues
 from shared.fetch import Doc, Fetcher, FetchError, NotAllowed, text_hash
 from shared.geocode import GeocoderDown
-from shared.runs import job_main, job_run, live_events
+from shared.runs import CapReached, job_main, job_run, live_events
 
 log = logging.getLogger("scrape")
 BROKEN_AFTER = 5
@@ -78,6 +78,10 @@ def scrape_source(conn, run, source: dict, event: dict, region: dict, fetcher: F
 def run(conn, fetcher: Fetcher | None = None) -> None:
     fetcher = fetcher or Fetcher()
     invocation: dict = {}
+    try:
+        venues.find_addresses(conn, invocation)  # first: reading pages often uses up the token cap
+    except (GeocoderDown, CapReached) as e:  # a Claude cap stops the pages below as well
+        log.warning("addresses not looked up: %s", e)
     # Least recently fetched first, for sources; the region with the smallest share read today goes first. A cap never
     # starves the same ones every time.
     read_today = {r["region_id"]: r["share"] for r in conn.execute(
