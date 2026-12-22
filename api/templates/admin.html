@@ -13,7 +13,7 @@ html{scroll-padding-top:4rem}[hidden]{display:none!important}.msg{position:stick
 .item>div:first-child{flex:1 1 24rem;min-width:0;overflow-wrap:anywhere}.meta{opacity:.72;font-size:.9em}form.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:start}
 button,input{font:inherit;padding:.4rem .7rem}button{cursor:pointer}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-top:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display:block;margin-top:.4rem}.bad{color:#c0392b}
+select{font:inherit;padding:.4rem}.area{border-top:1px solid var(--line);padding:.2rem 0}.area .area{margin-left:1.2rem}.area .scroll{margin-left:1.2rem}summary{cursor:pointer;padding:.5rem 0}.bar{display:flex;gap:.4rem;margin:0 0 .5rem 1.2rem}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}td form.row{justify-content:flex-end}label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display:block;margin-top:.4rem}.bad{color:#c0392b}
 @media(prefers-color-scheme:dark){.bad{color:#ff8a7a}}
 </style>
 </head>
@@ -22,7 +22,7 @@ label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display
 {% macro actions(url, buttons) %}<form class="row" method="post" action="{{ url }}">{{ token() }}{% for value, label in buttons %}<button name="action" value="{{ value }}">{{ label }}</button>{% endfor %}</form>{% endmacro %}
 {% macro heading(id, title) %}<h2 id="{{ id }}">{{ title }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</h2>{% if counts[id] > queues[id]|length %}<p class="meta">Showing the first {{ queues[id]|length }}.</p>{% endif %}{% if not queues[id] %}<p class="meta">Nothing waiting.</p>{% endif %}{% endmacro %}
 <header><h1>Holiday Map admin</h1><form class="row" method="post" action="/admin/logout">{{ token() }}<span class="meta">{{ email }}</span><button>Sign out</button></form></header>
-<nav>{% for id in ["reports", "claims", "listings", "nominations", "sources"] %}<a href="#{{ id }}">{{ id|capitalize }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</a>{% endfor %}<a href="#regions">Regions</a><a href="#budget">Budget</a><a href="#runs">Job runs</a></nav>
+<nav>{% for id in ["reports", "claims", "listings", "nominations", "sources"] %}<a href="#{{ id }}">{{ id|capitalize }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</a>{% endfor %}<a href="#regions">States and counties</a><a href="#budget">Budget</a><a href="#runs">Job runs</a><a href="/admin/agent">Admin agent</a></nav>
 <p class="msg"><span id="saved" role="status">{{ msg or "Decisions save as you click." }}</span></p>
 
 <section data-queue="reports">{{ heading("reports", "Reports") }}
@@ -50,18 +50,13 @@ label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display
 {{ actions("/admin/nominations/%d"|format(n.id), [("approve", "Approve"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
 
 <section data-queue="sources">{{ heading("sources", "Sources") }}
+{% if queues.sources %}<form class="row" method="post" action="/admin/sources">{{ token() }}<button>Activate every readable source</button></form>{% endif %}
 {% for s in queues.sources %}<div class="item"><div><a href="{{ s.url|safe_link }}" rel="noopener noreferrer" target="_blank">{{ s.title or s.url }}</a>
 <div class="meta">{{ s.region }} · {{ s.source|replace("_", " ") }} · {{ s.season_list }} · {{ s.status }}{% if s.label_confidence is not none %} · confidence {{ "%.2f"|format(s.label_confidence) }}{% endif %}{% if s.fail_count %} · {{ s.fail_count }} failed fetches{% endif %}</div></div>
 {{ actions("/admin/sources/%d"|format(s.id), [("approve", "Activate"), ("block", "Block")]) }}</div>{% endfor %}</section>
 
-<section><h2 id="regions">Regions</h2><div class="scroll"><table><tr><th>Region</th><th>Counties</th><th class="n">Blocks</th><th class="n">Visible listings</th><th>State</th><th></th></tr>
-{% for r in regions %}<tr><td>{{ r.name }}, {{ r.state }}</td><td>{{ r.county_fips|join(", ") }}</td><td class="n">{{ "{:,}".format(r.blocks) }}</td><td class="n">{{ r.visible }} of {{ r.min_pins }}</td>
-<td>{{ "On" if r.is_active else "Off" }}{% if not r.blocks_loaded_at %}, blocks not loaded{% endif %}{% if r.load_error %}<div class="bad">{{ r.load_error }}</div>{% endif %}</td>
-<td>{{ actions("/admin/regions/%d"|format(r.id), [("off", "Turn off") if r.is_active else ("on", "Turn on"), ("load", "Reload blocks")]) }}</td></tr>{% endfor %}</table></div>
-<h3>Add a region</h3><form class="row" method="post" action="/admin/regions">{{ token() }}
-<label>Name<br><input name="name" required maxlength="80"></label><label>State<br><input name="state" required size="3" maxlength="2"></label>
-<label>County FIPS codes<br><input name="county_fips" required placeholder="37183, 37063"></label><label>Time zone<br><input name="tz" value="America/New_York"></label>
-<label>Minimum listings<br><input name="min_pins" type="number" value="25" min="1" max="1000"></label><label><br><button>Add and load</button></label></form></section>
+<section><h2 id="regions">States and counties</h2><p class="meta">Searching and scraping run county by county. A county's homes appear once its area has enough listings.</p>
+<div id="areas">{% include "areas.html" %}</div></section>
 
 <section><h2 id="budget">Budget</h2>
 <p>This month: ${{ "%.2f"|format(month.claude_usd if month else 0) }} of ${{ settings.claude_monthly_usd_cap }} on Claude, {{ month.search_queries if month else 0 }} of {{ settings.brave_monthly_query_cap }} Brave searches. Limit per job run: {{ "{:,}".format(settings.claude_run_token_cap|int) }} tokens.</p>

@@ -82,18 +82,20 @@ def run(conn, fetcher: Fetcher | None = None) -> None:
         venues.find_addresses(conn, invocation)  # first: reading pages often uses up the token cap
     except (GeocoderDown, CapReached) as e:  # a Claude cap stops the pages below as well
         log.warning("addresses not looked up: %s", e)
-    # Least recently fetched first, for sources; the region with the smallest share read today goes first. A cap never
-    # starves the same ones every time.
-    read_today = {r["region_id"]: r["share"] for r in conn.execute(
-        """SELECT region_id, count(*) FILTER (WHERE last_ok_at > now() - interval '1 day')::float / count(*) AS share
-           FROM source_registry WHERE status = 'active' GROUP BY 1""")}
-    for event, region in sorted(live_events(conn), key=lambda pair: read_today.get(pair[1]["id"], 0)):
-        sources = conn.execute("""SELECT * FROM source_registry WHERE status = 'active' AND region_id = %s
-                                  AND %s = ANY(seasons) ORDER BY last_fetch_at NULLS FIRST, id""",
-                               (region["id"], event["season"])).fetchall()
-        if not sources:
-            continue
-        with job_run(conn, "scrape", invocation, region["id"], event["id"]) as r:
+    # County by county (None: the sources that cover a whole region). Least recently fetched first, for sources; the county
+    # with the smallest share read today goes first. A cap never starves the same ones every time.
+    groups = []
+    for event, region in live_events(conn):
+        by_county: dict = {}
+        for s in conn.execute("""SELECT *, last_ok_at > now() - interval '1 day' AS fresh FROM source_registry
+                                 WHERE status = 'active' AND region_id = %s AND %s = ANY(seasons)
+                                   AND (county_fips IS NULL OR county_fips = ANY(%s)) ORDER BY last_fetch_at NULLS FIRST, id""",
+                              (region["id"], event["season"], region["county_fips"])):
+            by_county.setdefault(s["county_fips"], []).append(s)
+        groups += [(sum(bool(s["fresh"]) for s in sources) / len(sources), event, region, county, sources)
+                   for county, sources in by_county.items()]
+    for _, event, region, county, sources in sorted(groups, key=lambda g: g[0]):
+        with job_run(conn, "scrape", invocation, region["id"], event["id"], county) as r:
             try:
                 for source in sources:
                     scrape_source(conn, r, source, event, region, fetcher)

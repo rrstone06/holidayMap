@@ -1,4 +1,4 @@
-"""Load Census TIGER/Line ADDRFEAT blocks for a region's counties into street_blocks."""
+"""Load Census TIGER/Line ADDRFEAT blocks for one county into street_blocks."""
 import io
 import logging
 import re
@@ -10,11 +10,10 @@ import shapefile
 from shapely.geometry import LineString, Point, shape
 from shapely.strtree import STRtree
 
-from shared import config, db
+from shared import config
 from shared.address import norm_street
 
 log = logging.getLogger("tiger")
-COUNTY_NAMES = "https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt"
 ROUTE = re.compile(r"\b(Hwy|Rte|Rd [0-9]|I-|US |State )", re.I)
 
 
@@ -98,35 +97,7 @@ def load_county(conn, client: httpx.Client, fips: str, place_zip: bytes, county_
     return len(rows)
 
 
-def county_names(client: httpx.Client) -> dict[str, str]:
-    lines = _download(client, COUNTY_NAMES).decode("utf-8", "replace").splitlines()
-    return {f[1] + f[2]: f[4] for line in lines[1:] if len(f := line.split("|")) > 4}
 
-
-def load_region(conn, region_id: int, client: httpx.Client | None = None) -> int:
-    """Loads every county, then switches the region on. Safe to repeat."""
-    with db.advisory_lock(conn, f"region_load:{region_id}") as got:
-        if not got:
-            return 0
-        region = conn.execute("SELECT * FROM regions WHERE id = %s", (region_id,)).fetchone()
-        client = client or httpx.Client(timeout=300, follow_redirects=True,
-                                        headers={"User-Agent": config.USER_AGENT})
-        try:
-            root, year = base_url()
-            names = county_names(client)
-            places: dict[str, bytes] = {}
-            total = 0
-            for fips in region["county_fips"]:
-                if fips not in names:
-                    raise ValueError(f"unknown county FIPS {fips}")
-                state = fips[:2]
-                if state not in places:
-                    places[state] = _download(client, f"{root}/PLACE/tl_{year}_{state}_place.zip")
-                total += load_county(conn, client, fips, places[state], names[fips])
-        except Exception as e:
-            conn.execute("UPDATE regions SET load_error = %s WHERE id = %s",
-                         (f"{type(e).__name__}: {e}"[:500], region_id))
-            raise
-        conn.execute("""UPDATE regions SET is_active = TRUE, blocks_loaded_at = now(), load_requested_at = NULL,
-                            load_error = NULL WHERE id = %s""", (region_id,))
-        return total
+def places_file(client: httpx.Client, state_fips: str) -> bytes:
+    root, year = base_url()
+    return _download(client, f"{root}/PLACE/tl_{year}_{state_fips}_place.zip")

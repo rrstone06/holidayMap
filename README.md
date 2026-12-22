@@ -17,7 +17,9 @@ make test                # each test uses its own throwaway database
 make job NAME=scrape     # season_scheduler | discovery | scrape | show_status
 ```
 
-The first `make job NAME=season_scheduler` loads street blocks for the launch regions from the Census.
+The first `make job NAME=season_scheduler` loads street blocks for the launch counties from the Census. Every US county is in
+`db/counties.csv`, grouped into areas; the admin page switches states, areas and counties on and off, and `jobs/discovery.py`
+and `jobs/scrape.py` work county by county.
 
 ## Layout
 

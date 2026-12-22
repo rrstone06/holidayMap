@@ -42,6 +42,7 @@ def template():
     with db.connect() as c:
         migrate.migrate(c)
         c.execute("UPDATE regions SET is_active = (name = 'Triangle'), min_pins = 1")
+        c.execute("UPDATE counties SET is_on = (area = 'Triangle'), blocks_loaded_at = now() WHERE region_id IS NOT NULL")
         # Tests must pass on any date, so this year's Christmas is always live.
         c.execute("DELETE FROM events")
         c.execute("""INSERT INTO events (season, year, starts_on, ends_on) VALUES

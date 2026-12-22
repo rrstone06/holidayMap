@@ -8,26 +8,27 @@ It runs on Brant's Claude plan, not the API key.
 | Queue | Agent | Person |
 |---|---|---|
 | Sources | approve or block | — |
-| Listings | publish or reject (never "verified", never set an address) | verify, locate |
+| Listings | publish or reject (never "verified", never set an address) | verify, locate, publish anything that may be a home |
 | Nominations | approve or reject | — |
 | Claims | recommend only | approve or reject |
 | Reports | recommend only | keep, hide or block |
 
 Every call is logged in `agent_actions` with a reason and the URL checked; see `/admin/agent`.
 `settings.agent_daily_decision_cap` (default 200) limits decisions per day. Set it to 0 to stop the agent at once.
+Claims show whether the address opted out, never the email behind it.
 Removing someone from `admin_users` revokes their connector immediately.
 
 ## Sign-in
 
 OAuth 2.1 with PKCE and dynamic client registration (`api/oauth.py`). Only Claude's callback hosts can register
 (`MCP_REDIRECT_HOSTS`, default `claude.ai,claude.com`). The admin signs in with Google through `/auth/callback`;
-only `admin_users` get a code. Access tokens last 1 hour, refresh tokens 30 days and rotate on use.
+only `admin_users` get a code, and only after they agree on a page that says what Claude may do. Access tokens last 1 hour, refresh tokens 30 days and rotate on use.
 
 ## Connect it (Brant)
 
 1. Deploy this code (migration `020_admin_agent.sql` runs on deploy).
 2. In Claude: Plugins → Add → Add custom connector. Name `Holiday Map admin`, URL `https://map.odaycontracting.com/mcp`.
-3. Click Connect and sign in with the Google account in `ADMIN_EMAILS`.
+3. Click Connect, sign in with the Google account in `ADMIN_EMAILS`, and choose Allow.
 4. Create a scheduled task with the prompt below. Start with Manual permissions; switch to automatic approval once
    its decisions look right on `/admin/agent`.
 

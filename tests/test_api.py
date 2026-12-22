@@ -1,5 +1,4 @@
 import io
-import json
 import re
 
 import httpx
@@ -320,15 +319,28 @@ def test_admin_needs_csrf_and_a_current_admin_row(client, boss, conn):
     assert client.get("/admin", follow_redirects=False).status_code == 303
 
 
-def test_region_activation(client, boss, conn, monkeypatch):
-    from shared import tiger
-    seen = []
-    monkeypatch.setattr(tiger, "load_region", lambda c, region: seen.append(region) or c.execute(
-        "UPDATE regions SET is_active = TRUE, blocks_loaded_at = now() WHERE id = %s", (region,)) and 1)
-    assert "already belongs" in boss("/regions", name="Wake", state="NC", county_fips="37183")
-    boss("/regions", name="Wilmington", state="NC", county_fips="37129")
-    assert conn.execute("SELECT is_active FROM regions WHERE name = 'Wilmington'").fetchone() == {"is_active": True}
-    assert json.dumps(seen)
+def test_states_areas_and_counties_switch_on_and_off(client, boss, conn, claude, web, fetcher, monkeypatch):
+    from api import admin
+    loads = []
+    monkeypatch.setattr(admin, "_load_streets", lambda: loads.append(1))
+    scrape_house(conn, claude, web, fetcher)
+    assert len(pins(client)) == 1
+    page = client.get("/admin").text
+    assert "Wake County" in page and "Guilford County" in page and "Fairfax County" not in page
+    assert "Fairfax County" in client.get("/admin?state=VA").text
+
+    boss("/areas", level="county", key="37183", action="off")  # Wake, where the house is
+    assert pins(client) == [] and "37183" not in one(conn, "SELECT county_fips FROM regions WHERE name = 'Triangle'")
+    boss("/areas", level="county", key="37183", action="on")
+    assert len(pins(client)) == 1 and not loads  # its streets were already in
+
+    assert boss("/areas", level="area", key="VA|Richmond area", action="on").startswith("30 counties on. Loading streets for 30")
+    assert loads and one(conn, "SELECT is_active FROM regions WHERE state = 'VA'") is False
+    boss("/areas", level="state", key="VA", action="off")
+    assert one(conn, "SELECT count(*) FROM counties WHERE is_on AND state = 'VA'") == 0
+    boss("/areas", level="state", key="NC", action="on")
+    assert one(conn, "SELECT count(*) FROM counties WHERE is_on AND state = 'NC'") == 100
+    assert client.post("/admin/areas", data={"level": "state", "key": "NC", "action": "off"}).status_code == 403
 
 
 # ---------- 001-R1: pages, sign-in, photos ----------

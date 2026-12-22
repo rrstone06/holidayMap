@@ -1,7 +1,7 @@
 """Apply schema.sql once, then numbered migrations, then the idempotent seed. Runs before every API deploy."""
 from pathlib import Path
 
-from shared import config, db
+from shared import areas, config, db
 
 DB_DIR = Path(__file__).resolve().parent.parent / "db"
 
@@ -26,6 +26,7 @@ def migrate(conn, seed: bool = True) -> list[str]:
                 applied.append(path.name)
         if seed:
             conn.execute((DB_DIR / "seed.sql").read_text())
+            areas.seed(conn)
         for email in filter(None, (e.strip().lower() for e in config.get("ADMIN_EMAILS").split(","))):
             conn.execute("INSERT INTO admin_users (email) VALUES (%s) ON CONFLICT DO NOTHING", (email,))
     return applied

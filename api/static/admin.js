@@ -14,6 +14,7 @@ function complain(item, text) {
 }
 
 document.addEventListener("submit", async e => {
+  if (e.target.closest("#areas") && e.target.method === "post") return switchArea(e);
   const form = e.target, item = form.closest(".item"), button = e.submitter;
   if (!item || !button) return;
   e.preventDefault();
@@ -60,4 +61,37 @@ function back(item, queue, stays) {
   item.hidden = false;
   count(queue, 1);
 }
+// ---------- States and counties ----------
+const areas = document.getElementById("areas");
+let areaTimer;
+async function send(form, body) {
+  const r = await fetch(form.getAttribute("action"), {method: "POST", body, headers: {"X-Inline": "1"}});
+  const answer = await r.json();
+  if (!r.ok) throw new Error(typeof answer.detail === "string" ? answer.detail : "That didn't save.");
+  return answer.message;
+}
+async function switchArea(e) {
+  e.preventDefault();
+  const body = new URLSearchParams(new FormData(e.target, e.submitter));
+  e.submitter.disabled = true;  // after reading the form: a disabled button's value isn't sent
+  saving++;
+  try { say(await send(e.target, body)); }
+  catch (err) { say(err.message, true); }
+  finally { saving--; }
+  await redraw();
+}
+async function redraw() {
+  clearTimeout(areaTimer);
+  try {
+    const r = await fetch(`/admin/areas${location.search}`);
+    if (!r.ok || r.redirected) return;
+    const open = new Set([...areas.querySelectorAll("details[open]")].map(d => d.id));
+    areas.innerHTML = await r.text();
+    areas.querySelectorAll("details").forEach(d => { d.open = open.has(d.id); });
+  } catch { /* offline: the next try may work */ }
+  watch();
+}
+function watch() { if (areas.querySelector("[data-loading]")) areaTimer = setTimeout(redraw, 8000); }
+watch();
+
 addEventListener("beforeunload", e => { if (saving) e.preventDefault(); });

@@ -109,11 +109,17 @@ def find_block(conn, r: Resolved) -> dict | None:
     a = r.best
     in_range = """name_norm = %(name)s AND %(num)s BETWEEN LEAST(addr_from, addr_to) AND GREATEST(addr_from, addr_to)"""
     if r.match:
-        return conn.execute(
+        found = conn.execute(
             f"""SELECT id, county_fips FROM street_blocks WHERE county_fips = %(county)s AND {in_range}
                 ORDER BY geom_line <-> ST_MakePoint(%(lng)s, %(lat)s)::geography LIMIT 1""",
             {"county": r.match.county_fips, "name": a.street, "num": a.number_int,
              "lng": r.match.lng, "lat": r.match.lat}).fetchone()
+        # New homes are often outside the numbers on file: the nearest block of the same street is still the right pin.
+        return found or conn.execute(
+            """SELECT id, county_fips FROM street_blocks WHERE county_fips = %(county)s AND name_norm = %(name)s
+                 AND ST_DWithin(geom_line, ST_MakePoint(%(lng)s, %(lat)s)::geography, 300)
+               ORDER BY geom_line <-> ST_MakePoint(%(lng)s, %(lat)s)::geography LIMIT 1""",
+            {"county": r.match.county_fips, "name": a.street, "lng": r.match.lng, "lat": r.match.lat}).fetchone()
     rows = conn.execute(
         f"""SELECT id, county_fips FROM street_blocks
             WHERE county_fips IN (SELECT unnest(county_fips) FROM regions WHERE is_active AND state = %(state)s)

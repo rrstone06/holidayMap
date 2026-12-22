@@ -27,13 +27,16 @@ music show or many visitors.
 - public_show: an event open to the public at a park, school, church, stadium, business or town property.
 
 Rules:
-- Only displays or shows for the season and year given. Skip past years. If a page has no date but describes a \
+- Only displays or shows for the season and year given. Skip past years, and skip events whose last day is before today.
+- Skip parades, and public events with no named place.
+- If a page has no date but describes a \
 display as current, include it with confidence below 0.7.
 - For July 4th, report only official or permitted public fireworks shows. Never report private, backyard or \
 neighborhood fireworks.
 - Copy addresses exactly as written. Never guess or complete a house number, street or city. Skip a house with no \
 street address.
-- starts_at is the local start, as YYYY-MM-DDTHH:MM. Leave it null if the page gives no date or no time.
+- starts_at is the local start, as YYYY-MM-DDTHH:MM, or YYYY-MM-DD if the page gives no time. Leave it \
+null if the page gives no start date.
 - A show that runs for many nights is one listing: starts_at is its first night at opening time, runs_until its last \
 night, nightly_hours its days and hours. Different shows at one venue are separate listings.
 - description, viewing_notes and parking_notes: one short sentence each in your own words. Never include names of \
@@ -80,12 +83,11 @@ def _date(text: str | None) -> dt.date | None:
 
 
 def _start(text: str | None, tz: str) -> dt.datetime | None:
+    """A date alone becomes midnight, which the map shows without a time."""
     try:
         value = dt.datetime.fromisoformat(text or "")
     except ValueError:
         return None
-    if len(text) <= 10:
-        return None  # a date alone would become midnight
     return value.replace(tzinfo=ZoneInfo(tz))
 
 
@@ -99,9 +101,10 @@ def extract(run: Run, text: str, event: dict, region: dict) -> list[Found]:
     if len(chunks) > MAX_CHUNKS:
         run.note(f"long page: read {MAX_CHUNKS} of {len(chunks)} parts")
     found = []
+    today = dt.datetime.now(ZoneInfo(region["tz"])).date()
     for chunk in chunks[:MAX_CHUNKS]:
         prompt = (f"Season: {SEASON_NAMES[event['season']]} {event['year']} "
-                  f"({event['starts_on']} to {event['ends_on']})\nArea: {region['name']}, {region['state']}\n\n"
+                  f"({event['starts_on']} to {event['ends_on']})\nToday: {today}\nArea: {region['name']}, {region['state']}\n\n"
                   + quote_page(chunk))
         found += llm.ask(run, SYSTEM, prompt, Extraction, max_tokens=16_000).listings
     return found
@@ -123,10 +126,12 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
             dropped["private fireworks"] += 1
             continue
         until = _date(f.runs_until)
+        if show and not starts and until:  # "nightly through Jan 1": running since the season began, as far as we know
+            starts = _start(event["starts_on"].isoformat(), region["tz"])
         if show:
             why = ("not run by an organization" if not f.permitted_public_event else
                    "no venue name" if not f.venue_name else
-                   "no start date and time" if not starts else
+                   "no date" if not starts else
                    "out of season" if starts.date() > event["ends_on"] or (until or starts.date()) < event["starts_on"] else
                    "already over" if max(filter(None, (starts.date(), until, _date(f.rain_date)))) < today else None)
             if why:
@@ -162,12 +167,8 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
                 else:
                     raw = f"{f.street_address}, {r.best.city.title()}, {r.best.state}"
                 place = _place(conn, f, raw, r, region)
-                if show and until:  # the same run with another opening hour is the same show
-                    same = conn.execute("""SELECT starts_at FROM listings WHERE place_id = %s AND event_id = %s
-                                           AND kind = 'public_show' AND runs_until = %s
-                                           AND (starts_at AT TIME ZONE %s)::date = %s ORDER BY id LIMIT 1""",
-                                        (place, event["id"], until, region["tz"], starts.date())).fetchone()
-                    starts = same["starts_at"] if same else starts
+                if show:
+                    starts = _same_show(conn, place, event, starts, until, not _start(f.starts_at, region["tz"]), region["tz"])
                 listing, created = listings.upsert_listing(
                     conn, place, event["id"], f.kind, conf,
                     {"title": f.title, "description": f.description, "nightly_hours": f.nightly_hours,
@@ -188,6 +189,27 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
             log.info("skipped a %s: %s", f.kind, e)
             if not show:
                 listings.doubt_venue(conn, r.key)
+
+
+def _same_show(conn, place: int, event: dict, starts: dt.datetime, until: dt.date | None, assumed: bool, tz: str) -> dt.datetime:
+    """The start already on file, when pages differ only in how much of it they give: the opening hour, any time at all, or
+    (assumed) the first night of a run."""
+    midnight = starts.time() == dt.time()
+    same = conn.execute("""SELECT id, starts_at, (starts_at AT TIME ZONE %(tz)s)::time = '00:00' AS no_time,
+                                  (starts_at AT TIME ZONE %(tz)s)::date = %(day)s AS same_day
+                           FROM listings WHERE place_id = %(place)s AND event_id = %(event)s AND kind = 'public_show'
+                             AND runs_until IS NOT DISTINCT FROM %(until)s
+                             AND (%(assumed)s OR (starts_at AT TIME ZONE %(tz)s)::date = %(day)s)
+                             AND (%(until)s::date IS NOT NULL OR %(midnight)s OR (starts_at AT TIME ZONE %(tz)s)::time = '00:00')
+                           ORDER BY same_day DESC, id LIMIT 1""",
+                        {"tz": tz, "day": starts.date(), "place": place, "event": event["id"], "until": until,
+                         "assumed": assumed, "midnight": midnight}).fetchone()
+    if not same:
+        return starts
+    if same["no_time"] and same["same_day"] and not midnight:  # this page knows the time
+        conn.execute("UPDATE listings SET starts_at = %s WHERE id = %s", (starts, same["id"]))
+        return starts
+    return same["starts_at"]
 
 
 def _venue_only(f: Found, region: dict) -> listings.Resolved:

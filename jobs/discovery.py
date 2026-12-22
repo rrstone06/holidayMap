@@ -62,7 +62,25 @@ def queries(conn, region: dict, event: dict, limit: int) -> list[str]:
     return out[:limit]
 
 
-def discover(conn, run, region: dict, event: dict, todo: list[str], fetcher: Fetcher, client: httpx.Client) -> None:
+COUNTY_QUERIES = {
+    "christmas": ["{area} Christmas lights houses to see {year} addresses", "{area} holiday light show drive through {year}"],
+    "halloween": ["{area} decorated Halloween houses {year} addresses", "{area} haunted trail Halloween events {year}"],
+    "july4": ["{area} July 4th fireworks {year}"],
+}
+
+
+def county_queries(conn, county: dict, event: dict, limit: int) -> list[str]:
+    """The county itself, then its towns, largest first: small towns never reach a region's top cities."""
+    towns = [r["city"] for r in conn.execute(
+        """SELECT city FROM street_blocks WHERE county_fips = %s AND city <> %s GROUP BY city
+           ORDER BY count(*) DESC, city LIMIT %s""", (county["fips"], county["name"], limit))]
+    out = [q.format(area=f"{county['name']} {county['state']}", year=event["year"]) for q in COUNTY_QUERIES[event["season"]]]
+    out += [CITY_QUERIES[event["season"]].format(area=f"{t} {county['state']}", year=event["year"]) for t in towns]
+    return out[:limit]
+
+
+def discover(conn, run, region: dict, event: dict, todo: list[str], fetcher: Fetcher, client: httpx.Client,
+             county: dict | None = None) -> None:
     for query in todo:
         try:
             results = [r for r in search(run, query, client) if not domain_blocked(r["url"])]
@@ -75,12 +93,13 @@ def discover(conn, run, region: dict, event: dict, todo: list[str], fetcher: Fet
                                                 ([r["url"] for r in results],))}
         results = [r for r in results if r["url"] not in known]
         if results:
-            register(conn, run, region, event, query, results, fetcher)
+            register(conn, run, region, event, query, results, fetcher, county)
 
 
-def register(conn, run, region, event, query, results, fetcher) -> None:
+def register(conn, run, region, event, query, results, fetcher, county=None) -> None:
     listing = "\n\n".join(f"[{i}] {r['url']}\n{r['title']}\n{r['description']}" for i, r in enumerate(results))
-    prompt = (f"Area: {region['name']}, {region['state']}\nSeason: {SEASON_NAMES[event['season']]} {event['year']}\n\n"
+    prompt = (f"Area: {(county or region)['name']}, {region['state']}\n"
+              f"Season: {SEASON_NAMES[event['season']]} {event['year']}\n\n"
               f"<results>\n{listing}\n</results>")
     try:
         labels = llm.ask(run, SYSTEM, prompt, Labels).results
@@ -108,28 +127,42 @@ def register(conn, run, region, event, query, results, fetcher) -> None:
             fails = 1  # a candidate the admin sees marked as unreadable, after the readable ones
         row = conn.execute(
             """INSERT INTO source_registry (region_id, source, format, url, seasons, status, discovered_by,
-                                            discovery_query, robots_allowed, title, label_confidence, fail_count)
-               VALUES (%s, %s, %s, %s, %s::season_type[], %s, 'search', %s, %s, %s, %s, %s)
+                                            discovery_query, robots_allowed, title, label_confidence, fail_count,
+                                            county_fips)
+               VALUES (%s, %s, %s, %s, %s::season_type[], %s, 'search', %s, %s, %s, %s, %s, %s)
                ON CONFLICT (url) DO NOTHING RETURNING id""",
             (region["id"], label.source, fmt, result["url"], sorted({event["season"], *label.seasons}), status, query,
-             robots, result["title"][:300], min(max(label.confidence, 0), 1), fails)).fetchone()
+             robots, result["title"][:300], min(max(label.confidence, 0), 1), fails,
+             county and county["fips"])).fetchone()
         if row and status != "blocked":
             run.add(items_new=1)
+
+
+def _used(conn, region: dict, event: dict, county: str | None) -> int:
+    return conn.execute("""SELECT COALESCE(SUM(search_queries), 0)::int AS n FROM job_runs WHERE job = 'discovery'
+                           AND region_id = %s AND event_id = %s AND county_fips IS NOT DISTINCT FROM %s""",
+                        (region["id"], event["id"], county)).fetchone()["n"]
 
 
 def run(conn, fetcher: Fetcher | None = None, client: httpx.Client | None = None) -> None:
     fetcher = fetcher or Fetcher()
     client = client or httpx.Client(timeout=30)
     invocation: dict = {}
+    pairs = due_discovery(conn)
     limit = int(db.setting(conn, "discovery_queries_per_region_season"))
-    for event, region in due_discovery(conn):
-        used = conn.execute("""SELECT COALESCE(SUM(search_queries), 0)::int AS n FROM job_runs
-                               WHERE job = 'discovery' AND region_id = %s AND event_id = %s""",
-                            (region["id"], event["id"])).fetchone()["n"]
-        todo = queries(conn, region, event, limit)[used:]
+    for event, region in pairs:
+        todo = queries(conn, region, event, limit)[_used(conn, region, event, None):]
         if todo:
             with job_run(conn, "discovery", invocation, region["id"], event["id"]) as r:
                 discover(conn, r, region, event, todo, fetcher, client)
+    limit = int(db.setting(conn, "discovery_queries_per_county_season"))
+    for event, region in pairs:
+        for county in conn.execute("SELECT * FROM counties WHERE fips = ANY(%s) ORDER BY block_count DESC, fips",
+                                   (region["county_fips"],)).fetchall():
+            todo = county_queries(conn, county, event, limit)[_used(conn, region, event, county["fips"]):]
+            if todo:
+                with job_run(conn, "discovery", invocation, region["id"], event["id"], county["fips"]) as r:
+                    discover(conn, r, region, event, todo, fetcher, client, county)
     log_sources(conn)
 
 

@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from jobs import discovery, scrape, season_scheduler, show_status
-from shared import extract, listings, llm, runs, venues
+from shared import areas, extract, listings, llm, runs, venues
 from shared.fetch import NotAllowed, assert_public_host, domain_blocked
 
 PAGE = "https://news.example/lights"
@@ -42,7 +42,7 @@ def one(conn, sql, *args):
 
 def test_scheduler_creates_each_season_once(conn, monkeypatch):
     loads = []
-    monkeypatch.setattr(season_scheduler.tiger, "load_region", lambda c, region: loads.append(region) or 5)
+    monkeypatch.setattr(season_scheduler.areas, "load_pending", lambda c: loads.append(1))
     conn.execute("DELETE FROM events")
     for _ in range(3):
         season_scheduler.run(conn)
@@ -50,7 +50,7 @@ def test_scheduler_creates_each_season_once(conn, monkeypatch):
     rows = conn.execute("SELECT season, year FROM events").fetchall()
     assert sorted((r["season"], r["year"]) for r in rows) == sorted((s, y) for s in ("christmas", "halloween", "july4")
                                                                     for y in (year, year + 1))
-    assert loads == [1, 1, 1]  # active region without blocks; the stub never marks it loaded
+    assert loads == [1, 1, 1]
 
 
 # ---------- Task 5 ----------
@@ -79,7 +79,11 @@ def test_discovery_registers_sources_and_respects_robots_and_the_blocklist(conn,
     assert status[results[0]]["format"] == "rss"
     assert {r["status"] for r in status.values()} == {"candidate", "blocked"}  # R8: nothing goes live by itself
     queries = one(conn, "SELECT sum(search_queries) FROM job_runs")
-    assert 5 < queries <= 25
+    assert one(conn, "SELECT sum(search_queries) FROM job_runs WHERE county_fips IS NULL") <= 25
+    by_county = {r["county_fips"]: r["n"] for r in conn.execute(
+        "SELECT county_fips, sum(search_queries)::int AS n FROM job_runs WHERE county_fips IS NOT NULL GROUP BY 1")}
+    assert len(by_county) == 5 and by_county["37183"] == 6  # Wake: two for the county, one per town with streets
+    assert max(by_county.values()) <= 8
     discovery.run(conn, fetcher, client)  # the season's queries are used up
     assert one(conn, "SELECT sum(search_queries) FROM job_runs") == queries
 
@@ -248,10 +252,41 @@ def test_a_scrape_never_brings_back_a_hidden_listing(conn, claude, census, web, 
 def test_shows_need_a_permitted_event_a_date_in_season_and_a_venue(conn, claude, census, web, fetcher):
     add_source(conn)
     web.html(PAGE, "Christmas show 1412 Glenwood Ave")
-    claude.reply = reply(show(conn, permitted_public_event=False), show(conn, days=90), show(conn, starts_at="2026-12-24"),
+    claude.reply = reply(show(conn, permitted_public_event=False), show(conn, days=90), show(conn, starts_at=None),
                          show(conn, venue_name=None))
     scrape.run(conn, fetcher)
     assert one(conn, "SELECT count(*) FROM listings") == 0
+
+
+def test_a_show_with_dates_but_no_time_is_kept(conn, claude, census, web, fetcher):
+    add_source(conn)
+    web.html(PAGE, "Christmas show 1412 Glenwood Ave, 240 Oak Ridge Dr")
+    day, last = conn.execute("""SELECT local_today('America/New_York')::text AS a, (local_today('America/New_York') + 1)::text AS b""") \
+        .fetchone().values()
+    claude.reply = reply(show(conn, starts_at=day), show(conn, starts_at=None, runs_until=last, title="Drive-through",
+                                                         street_address="240 Oak Ridge Dr", city="Cary"))
+    scrape.run(conn, fetcher)
+    rows = conn.execute("SELECT to_char(starts_at AT TIME ZONE 'America/New_York', 'HH24:MI') AS t FROM public_shows").fetchall()
+    assert [r["t"] for r in rows] == ["00:00", "00:00"]  # the map shows midnight as a date without a time
+
+    # Another page knows the time: the same show gets it, and the first page read again doesn't add a copy.
+    for start in (f"{day}T18:30", day):
+        conn.execute("DELETE FROM fetched_docs")
+        claude.reply = reply(show(conn, starts_at=start))
+        scrape.run(conn, fetcher)
+        rows = conn.execute("""SELECT to_char(starts_at AT TIME ZONE 'America/New_York', 'HH24:MI') AS t FROM public_shows
+                               WHERE runs_until IS NULL""").fetchall()
+        assert [r["t"] for r in rows] == ["18:30"]
+
+
+def test_a_switched_off_county_is_neither_scraped_nor_starts_first(conn, claude, census, web, fetcher):
+    for path, county in (("/wake", "37183"), ("/durham", "37063"), ("/region", None)):
+        web.html(PAGE + path, "nothing")
+        conn.execute("UPDATE source_registry SET county_fips = %s WHERE id = %s", (county, add_source(conn, PAGE + path)))
+    conn.execute("UPDATE source_registry SET last_ok_at = now() WHERE county_fips = '37183'")
+    areas.switch(conn, ["37063"], False)
+    scrape.run(conn, fetcher)
+    assert [h for h in web.hits if "robots" not in h] == [PAGE + "/region", PAGE + "/wake"]
 
 
 def test_a_home_never_shows_its_address_as_a_public_show(conn, claude, census, web, fetcher):

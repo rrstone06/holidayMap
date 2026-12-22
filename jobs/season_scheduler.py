@@ -1,7 +1,7 @@
-"""Daily: create events, load blocks for new regions, finish delayed opt-outs, delete what the privacy policy says expires."""
+"""Daily: create events, load streets for new counties, finish delayed opt-outs, delete what the privacy policy says expires."""
 import logging
 
-from shared import config, retention, tiger
+from shared import areas, config, db, retention
 from shared.geocode import GeocoderDown
 from shared.listings import retry_opt_outs
 from shared.runs import due_discovery, job_main, job_run, live_events
@@ -26,19 +26,9 @@ def run(conn) -> None:
             log.info("deleted: %s", retention.purge(conn))
         except config.MissingConfig as e:
             r.note(f"photos not deleted: {e}")
-        pending = conn.execute("""SELECT id, name FROM regions WHERE blocks_loaded_at IS NULL
-                                  AND (is_active OR load_requested_at IS NOT NULL) ORDER BY id""").fetchall()
-    for region in pending:
-        load(conn, region["id"])
-
-
-def load(conn, region_id: int) -> None:
-    """One region per job_runs row; a failure is logged and the next region still loads."""
-    try:
-        with job_run(conn, "region_load", region_id=region_id) as r:
-            r.add(items_new=tiger.load_region(conn, region_id))
-    except Exception:
-        log.exception("region %s failed to load", region_id)
+    with db.advisory_lock(conn, "job:load_counties") as got:  # unless the admin page's own load is running
+        if got:
+            areas.load_pending(conn)
 
 
 if __name__ == "__main__":

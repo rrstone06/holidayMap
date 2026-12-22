@@ -51,9 +51,9 @@ class Run:
 
 
 @contextmanager
-def job_run(conn, job: str, invocation: dict | None = None, region_id=None, event_id=None):
-    row = conn.execute("INSERT INTO job_runs (job, region_id, event_id) VALUES (%s, %s, %s) RETURNING id",
-                       (job, region_id, event_id)).fetchone()
+def job_run(conn, job: str, invocation: dict | None = None, region_id=None, event_id=None, county=None):
+    row = conn.execute("INSERT INTO job_runs (job, region_id, event_id, county_fips) VALUES (%s, %s, %s, %s) RETURNING id",
+                       (job, region_id, event_id, county)).fetchone()
     run = Run(conn, row["id"], {} if invocation is None else invocation)
     error = None
     try:
@@ -67,7 +67,7 @@ def job_run(conn, job: str, invocation: dict | None = None, region_id=None, even
     finally:
         text = "; ".join(filter(None, [error, *run.notes]))[:4000] or None
         done = conn.execute("""UPDATE job_runs SET finished_at = now(), error = %s WHERE id = %s
-                               RETURNING region_id, items_found, items_new, items_blocked, llm_tokens, llm_cost_usd,
+                               RETURNING region_id, county_fips, items_found, items_new, items_blocked, llm_tokens, llm_cost_usd,
                                          search_queries, error""", (text, run.id)).fetchone()
         log.info("%s finished: %s", job, ", ".join(f"{k} {v}" for k, v in done.items() if v))
 

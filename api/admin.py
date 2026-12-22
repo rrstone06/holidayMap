@@ -2,10 +2,12 @@
 import logging
 import re
 import secrets
+import subprocess
+import sys
+from itertools import groupby
 from typing import Annotated, Literal
 from urllib.parse import urlencode
 from uuid import UUID
-from zoneinfo import available_timezones
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -14,8 +16,7 @@ from fastapi.routing import APIRoute
 from api.auth import on_login, start_login
 from api.deps import GoogleUser, write_limit
 from api.templating import message, templates
-from jobs.season_scheduler import load
-from shared import db, listings, storage
+from shared import areas, db, listings, storage
 from shared.geocode import GeocoderDown
 
 log = logging.getLogger("admin")
@@ -94,8 +95,8 @@ def logout(request: Request):
 # ---------- The page ----------
 
 QUEUES = {
-    "sources": """SELECT s.*, array_to_string(s.seasons, ', ') AS season_list, r.name AS region
-                  FROM source_registry s JOIN regions r ON r.id = s.region_id
+    "sources": """SELECT s.*, array_to_string(s.seasons, ', ') AS season_list, COALESCE(c.name, r.name) AS region
+                  FROM source_registry s JOIN regions r ON r.id = s.region_id LEFT JOIN counties c ON c.fips = s.county_fips
                   WHERE s.status IN ('candidate', 'broken')
                   ORDER BY s.status, s.fail_count > 0, s.label_confidence DESC NULLS LAST, s.id""",
     "listings": """SELECT l.*, l.starts_at AT TIME ZONE r.tz AS local_start,
@@ -135,25 +136,23 @@ QUEUES = {
 
 
 @router.get("", response_class=HTMLResponse)
-def page(request: Request, email: Admin, msg: str = ""):
+def page(request: Request, email: Admin, msg: str = "", state: str = ""):
     with db.connection() as conn:
         queues = {name: conn.execute(f"{sql} LIMIT {PAGE}").fetchall() for name, sql in QUEUES.items()}
         counts = {name: conn.execute(f"SELECT count(*) AS n FROM ({sql}) q").fetchone()["n"] for name, sql in QUEUES.items()}
-        regions = conn.execute("""SELECT r.*,
-                                  (SELECT count(*) FROM street_blocks b WHERE b.county_fips = ANY(r.county_fips)) AS blocks,
-                                  (SELECT count(*) FROM visible_listings v WHERE v.region_id = r.id) AS visible
-                                  FROM regions r ORDER BY r.name""").fetchall()
+        area_data = _areas(conn, state)
         seasons = conn.execute("""SELECT e.season, e.year, SUM(j.llm_tokens) AS tokens, SUM(j.llm_cost_usd) AS usd,
                                          SUM(j.search_queries) AS queries, SUM(j.items_blocked) AS blocked
                                   FROM job_runs j JOIN events e ON e.id = j.event_id
                                   GROUP BY e.id ORDER BY e.starts_on DESC LIMIT 6""").fetchall()
         month = conn.execute("SELECT * FROM monthly_spend WHERE month = date_trunc('month', now())").fetchone()
         settings = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings")}
-        runs = conn.execute("""SELECT j.*, r.name AS region FROM job_runs j LEFT JOIN regions r ON r.id = j.region_id
+        runs = conn.execute("""SELECT j.*, COALESCE(c.name, r.name) AS region FROM job_runs j
+                               LEFT JOIN regions r ON r.id = j.region_id LEFT JOIN counties c ON c.fips = j.county_fips
                                ORDER BY j.id DESC LIMIT 15""").fetchall()
     return templates.TemplateResponse(request, "admin.html", {
         "email": email, "msg": msg[:200], "csrf": request.session["csrf"], "queues": queues, "counts": counts,
-        "regions": regions, "seasons": seasons, "month": month, "settings": settings, "runs": runs},
+        **area_data, "seasons": seasons, "month": month, "settings": settings, "runs": runs},
         headers={"Cache-Control": "no-store"})
 
 
@@ -331,49 +330,69 @@ def review_report(listing_id: int, email: Admin, action: Annotated[Literal["keep
     return _back("Reports dismissed. The listing is visible.", "reports")
 
 
-# ---------- Regions ----------
+# ---------- States, areas and counties ----------
 
-def _load(region_id: int) -> None:
-    with db.connect() as conn:
-        load(conn, region_id)
-
-
-@router.post("/regions", dependencies=post_checks)
-def add_region(tasks: BackgroundTasks, name: Annotated[str, Form(min_length=2, max_length=80)],
-               state: Annotated[str, Form(pattern="^[A-Za-z]{2}$")], county_fips: Annotated[str, Form(max_length=400)],
-               tz: Annotated[str, Form()] = "America/New_York", min_pins: Annotated[int, Form(ge=1, le=1000)] = 25):
-    fips = sorted(set(re.split(r"[\s,]+", county_fips.strip())))
-    if not all(re.fullmatch(r"\d{5}", f) for f in fips):
-        return _back("County codes are 5 digits, such as 37183.", "regions")
-    if tz not in available_timezones():
-        return _back("Unknown time zone.", "regions")
+@router.post("/sources", dependencies=post_checks)
+def activate_sources():
+    """Every candidate that could be read. The ones that couldn't still need a look."""
     with db.connection() as conn:
-        clash = conn.execute("SELECT name FROM regions WHERE county_fips && %s AND NOT (name = %s AND state = %s)",
-                             (fips, name.strip(), state.upper())).fetchone()
-        if clash:
-            return _back(f"A county there already belongs to {clash['name']}.", "regions")
-        row = conn.execute("""INSERT INTO regions (name, state, county_fips, tz, min_pins, load_requested_at)
-                              VALUES (%s, %s, %s, %s, %s, now())
-                              ON CONFLICT (name, state) DO UPDATE SET county_fips = EXCLUDED.county_fips,
-                                  tz = EXCLUDED.tz, min_pins = EXCLUDED.min_pins,
-                                  load_requested_at = now(), blocks_loaded_at = NULL
-                              RETURNING id""", (name.strip(), state.upper(), fips, tz, min_pins)).fetchone()
-    tasks.add_task(_load, row["id"])
-    return _back("Loading street blocks. The region turns on when that finishes; reload in a few minutes.", "regions")
+        n = conn.execute("UPDATE source_registry SET status = 'active' WHERE status = 'candidate' AND fail_count = 0").rowcount
+    return _back(f"{n:,} sources activated.", "sources")
 
 
-@router.post("/regions/{region_id}", dependencies=post_checks)
-def switch_region(tasks: BackgroundTasks, region_id: int, action: Annotated[Literal["on", "off", "load"], Form()]):
+def _areas(conn, state: str = "") -> dict:
+    """Every state with something on, plus the one asked for, as states > areas > counties."""
+    rows = conn.execute(
+        """SELECT c.*, COALESCE(v.n, 0) AS listings, COALESCE(s.n, 0) AS sources, s.read_at
+           FROM counties c
+           LEFT JOIN (SELECT county, count(*) AS n FROM visible_listings GROUP BY 1) v ON v.county = c.fips
+           LEFT JOIN (SELECT county_fips, count(*) FILTER (WHERE status = 'active') AS n, max(last_ok_at) AS read_at
+                      FROM source_registry GROUP BY 1) s ON s.county_fips = c.fips
+           WHERE c.state = %s OR c.state IN (SELECT state FROM counties WHERE is_on)
+           ORDER BY c.state, c.area, c.name""", (state,)).fetchall()
+
+    def tally(counties):
+        return {"total": len(counties), "on": sum(c["is_on"] for c in counties), "listings": sum(c["listings"] for c in counties),
+                "loading": sum(c["is_on"] and not c["blocks_loaded_at"] and not c["load_error"] for c in counties),
+                "failed": sum(c["is_on"] and bool(c["load_error"]) for c in counties)}
+    states = []
+    for key, in_state in groupby(rows, key=lambda c: c["state"]):
+        in_state = list(in_state)
+        areas_ = [(name, list(cs)) for name, cs in groupby(in_state, key=lambda c: c["area"])]
+        states.append({"key": key, "n": tally(in_state),
+                       "areas": [{"name": name, "n": tally(cs), "counties": cs} for name, cs in areas_]})
+    shown = {s["key"] for s in states}
+    others = [r["state"] for r in conn.execute("SELECT DISTINCT state FROM counties ORDER BY state") if r["state"] not in shown]
+    return {"states": states, "other_states": others, "opened": state or (states[0]["key"] if len(states) == 1 else "")}
+
+
+@router.get("/areas", response_class=HTMLResponse, dependencies=[Depends(admin)])
+def areas_part(request: Request, state: str = ""):
     with db.connection() as conn:
-        if action == "off":
-            conn.execute("UPDATE regions SET is_active = FALSE, load_requested_at = NULL WHERE id = %s", (region_id,))
-            return _back("Region off. It is hidden from the map and its jobs stop.", "regions")
-        row = conn.execute("""UPDATE regions SET is_active = is_active OR (%s AND blocks_loaded_at IS NOT NULL)
-                              WHERE id = %s RETURNING is_active""", (action == "on", region_id)).fetchone()
-        if not row:
+        data = _areas(conn, state)
+    return templates.TemplateResponse(request, "areas.html", {**data, "csrf": request.session["csrf"]},
+                                      headers={"Cache-Control": "no-store"})
+
+
+def _load_streets() -> None:
+    """In its own process, so a long load doesn't slow the site. If a deploy stops it, the daily scheduler finishes it."""
+    subprocess.run([sys.executable, "-m", "jobs.load_counties"], check=False)
+
+
+@router.post("/areas", dependencies=post_checks)
+def switch_area(tasks: BackgroundTasks, level: Annotated[Literal["state", "area", "county"], Form()],
+                key: Annotated[str, Form(max_length=120)], action: Annotated[Literal["on", "off"], Form()]):
+    where = {"state": "state = %s", "area": "state || '|' || area = %s", "county": "fips = %s"}[level]
+    with db.connection() as conn:
+        fips = [r["fips"] for r in conn.execute(f"SELECT fips FROM counties WHERE {where}", (key,))]
+        if not fips:
             raise HTTPException(404)
-        if action == "on" and row["is_active"]:
-            return _back("Region on.", "regions")
-        conn.execute("UPDATE regions SET load_requested_at = now() WHERE id = %s", (region_id,))
-    tasks.add_task(_load, region_id)
-    return _back("Loading street blocks. The region turns on when that finishes.", "regions")
+        areas.switch(conn, fips, action == "on")
+        waiting = conn.execute("SELECT count(*) AS n FROM counties WHERE is_on AND blocks_loaded_at IS NULL").fetchone()["n"]
+    what = "1 county" if len(fips) == 1 else f"{len(fips)} counties"
+    if action == "off":
+        return _back(f"{what} off. Their places are off the map and their jobs stop.", "regions")
+    if waiting:
+        tasks.add_task(_load_streets)
+        return _back(f"{what} on. Loading streets for {waiting}; each one starts when its streets are in.", "regions")
+    return _back(f"{what} on.", "regions")

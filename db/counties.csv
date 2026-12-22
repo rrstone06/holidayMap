@@ -1,0 +1,3145 @@
+fips,state,name,area,tz
+01001,AL,Autauga County,Montgomery area,America/Chicago
+01003,AL,Baldwin County,Mobile area,America/Chicago
+01005,AL,Barbour County,Eufaula area,America/Chicago
+01007,AL,Bibb County,Birmingham area,America/Chicago
+01009,AL,Blount County,Birmingham area,America/Chicago
+01011,AL,Bullock County,Columbus area,America/Chicago
+01013,AL,Butler County,Montgomery area,America/Chicago
+01015,AL,Calhoun County,Anniston area,America/Chicago
+01017,AL,Chambers County,Atlanta area,America/Chicago
+01019,AL,Cherokee County,Gadsden area,America/Chicago
+01021,AL,Chilton County,Birmingham area,America/Chicago
+01023,AL,Choctaw County,Tuscaloosa area,America/Chicago
+01025,AL,Clarke County,Montgomery area,America/Chicago
+01027,AL,Clay County,Birmingham area,America/Chicago
+01029,AL,Cleburne County,Anniston area,America/Chicago
+01031,AL,Coffee County,Dothan area,America/Chicago
+01033,AL,Colbert County,Florence area,America/Chicago
+01035,AL,Conecuh County,Montgomery area,America/Chicago
+01037,AL,Coosa County,Birmingham area,America/Chicago
+01039,AL,Covington County,Dothan area,America/Chicago
+01041,AL,Crenshaw County,Troy area,America/Chicago
+01043,AL,Cullman County,Birmingham area,America/Chicago
+01045,AL,Dale County,Dothan area,America/Chicago
+01047,AL,Dallas County,Montgomery area,America/Chicago
+01049,AL,DeKalb County,Huntsville area,America/Chicago
+01051,AL,Elmore County,Montgomery area,America/Chicago
+01053,AL,Escambia County,Mobile area,America/Chicago
+01055,AL,Etowah County,Gadsden area,America/Chicago
+01057,AL,Fayette County,Birmingham area,America/Chicago
+01059,AL,Franklin County,Florence area,America/Chicago
+01061,AL,Geneva County,Dothan area,America/Chicago
+01063,AL,Greene County,Tuscaloosa area,America/Chicago
+01065,AL,Hale County,Tuscaloosa area,America/Chicago
+01067,AL,Henry County,Dothan area,America/Chicago
+01069,AL,Houston County,Dothan area,America/Chicago
+01071,AL,Jackson County,Chattanooga area,America/Chicago
+01073,AL,Jefferson County,Birmingham area,America/Chicago
+01075,AL,Lamar County,Tuscaloosa area,America/Chicago
+01077,AL,Lauderdale County,Florence area,America/Chicago
+01079,AL,Lawrence County,Huntsville area,America/Chicago
+01081,AL,Lee County,Columbus area,America/Chicago
+01083,AL,Limestone County,Huntsville area,America/Chicago
+01085,AL,Lowndes County,Montgomery area,America/Chicago
+01087,AL,Macon County,Columbus area,America/Chicago
+01089,AL,Madison County,Huntsville area,America/Chicago
+01091,AL,Marengo County,Tuscaloosa area,America/Chicago
+01093,AL,Marion County,Florence area,America/Chicago
+01095,AL,Marshall County,Huntsville area,America/Chicago
+01097,AL,Mobile County,Mobile area,America/Chicago
+01099,AL,Monroe County,Montgomery area,America/Chicago
+01101,AL,Montgomery County,Montgomery area,America/Chicago
+01103,AL,Morgan County,Huntsville area,America/Chicago
+01105,AL,Perry County,Tuscaloosa area,America/Chicago
+01107,AL,Pickens County,Tuscaloosa area,America/Chicago
+01109,AL,Pike County,Troy area,America/Chicago
+01111,AL,Randolph County,Atlanta area,America/Chicago
+01113,AL,Russell County,Columbus area,America/Chicago
+01115,AL,St. Clair County,Birmingham area,America/Chicago
+01117,AL,Shelby County,Birmingham area,America/Chicago
+01119,AL,Sumter County,Tuscaloosa area,America/Chicago
+01121,AL,Talladega County,Birmingham area,America/Chicago
+01123,AL,Tallapoosa County,Columbus area,America/Chicago
+01125,AL,Tuscaloosa County,Tuscaloosa area,America/Chicago
+01127,AL,Walker County,Birmingham area,America/Chicago
+01129,AL,Washington County,Mobile area,America/Chicago
+01131,AL,Wilcox County,Montgomery area,America/Chicago
+01133,AL,Winston County,Birmingham area,America/Chicago
+02013,AK,Aleutians East Borough,Anchorage area,America/Anchorage
+02016,AK,Aleutians West Census Area,Ketchikan area,America/Sitka
+02020,AK,Anchorage Municipality,Anchorage area,America/Anchorage
+02050,AK,Bethel Census Area,Anchorage area,America/Anchorage
+02060,AK,Bristol Bay Borough,Anchorage area,America/Anchorage
+02063,AK,Chugach Census Area,Anchorage area,America/Anchorage
+02066,AK,Copper River Census Area,Anchorage area,America/Anchorage
+02068,AK,Denali Borough,Anchorage area,America/Anchorage
+02070,AK,Dillingham Census Area,Anchorage area,America/Anchorage
+02090,AK,Fairbanks North Star Borough,Fairbanks area,America/Anchorage
+02100,AK,Haines Borough,Juneau area,America/Juneau
+02105,AK,Hoonah-Angoon Census Area,Juneau area,America/Juneau
+02110,AK,Juneau City and Borough,Juneau area,America/Juneau
+02122,AK,Kenai Peninsula Borough,Anchorage area,America/Anchorage
+02130,AK,Ketchikan Gateway Borough,Ketchikan area,America/Sitka
+02150,AK,Kodiak Island Borough,Anchorage area,America/Anchorage
+02158,AK,Kusilvak Census Area,Anchorage area,America/Anchorage
+02164,AK,Lake and Peninsula Borough,Anchorage area,America/Anchorage
+02170,AK,Matanuska-Susitna Borough,Anchorage area,America/Anchorage
+02180,AK,Nome Census Area,Anchorage area,America/Anchorage
+02185,AK,North Slope Borough,Fairbanks area,America/Anchorage
+02188,AK,Northwest Arctic Borough,Fairbanks area,America/Anchorage
+02195,AK,Petersburg Borough,Juneau area,America/Juneau
+02198,AK,Prince of Wales-Hyder Census Area,Ketchikan area,America/Sitka
+02220,AK,Sitka City and Borough,Juneau area,America/Juneau
+02230,AK,Skagway Municipality,Juneau area,America/Juneau
+02240,AK,Southeast Fairbanks Census Area,Fairbanks area,America/Anchorage
+02275,AK,Wrangell City and Borough,Ketchikan area,America/Sitka
+02282,AK,Yakutat City and Borough,Juneau area,America/Juneau
+02290,AK,Yukon-Koyukuk Census Area,Fairbanks area,America/Anchorage
+04001,AZ,Apache County,Show Low area,America/Denver
+04003,AZ,Cochise County,Sierra Vista area,America/Phoenix
+04005,AZ,Coconino County,Flagstaff area,America/Phoenix
+04007,AZ,Gila County,Phoenix area,America/Phoenix
+04009,AZ,Graham County,Safford area,America/Phoenix
+04011,AZ,Greenlee County,Safford area,America/Phoenix
+04012,AZ,La Paz County,Yuma area,America/Phoenix
+04013,AZ,Maricopa County,Phoenix area,America/Phoenix
+04015,AZ,Mohave County,Lake Havasu City area,America/Phoenix
+04017,AZ,Navajo County,Show Low area,America/Denver
+04019,AZ,Pima County,Tucson area,America/Phoenix
+04021,AZ,Pinal County,Phoenix area,America/Phoenix
+04023,AZ,Santa Cruz County,Tucson area,America/Phoenix
+04025,AZ,Yavapai County,Prescott Valley area,America/Phoenix
+04027,AZ,Yuma County,Yuma area,America/Phoenix
+05001,AR,Arkansas County,Little Rock area,America/Chicago
+05003,AR,Ashley County,El Dorado area,America/Chicago
+05005,AR,Baxter County,Mountain Home area,America/Chicago
+05007,AR,Benton County,Fayetteville area,America/Chicago
+05009,AR,Boone County,Harrison area,America/Chicago
+05011,AR,Bradley County,Camden area,America/Chicago
+05013,AR,Calhoun County,Camden area,America/Chicago
+05015,AR,Carroll County,Fayetteville area,America/Chicago
+05017,AR,Chicot County,Little Rock area,America/Chicago
+05019,AR,Clark County,Arkadelphia area,America/Chicago
+05021,AR,Clay County,Jonesboro area,America/Chicago
+05023,AR,Cleburne County,Batesville area,America/Chicago
+05025,AR,Cleveland County,Little Rock area,America/Chicago
+05027,AR,Columbia County,Magnolia area,America/Chicago
+05029,AR,Conway County,Little Rock area,America/Chicago
+05031,AR,Craighead County,Jonesboro area,America/Chicago
+05033,AR,Crawford County,Fort Smith area,America/Chicago
+05035,AR,Crittenden County,Memphis area,America/Chicago
+05037,AR,Cross County,Memphis area,America/Chicago
+05039,AR,Dallas County,Little Rock area,America/Chicago
+05041,AR,Desha County,Little Rock area,America/Chicago
+05043,AR,Drew County,Little Rock area,America/Chicago
+05045,AR,Faulkner County,Little Rock area,America/Chicago
+05047,AR,Franklin County,Fort Smith area,America/Chicago
+05049,AR,Fulton County,Mountain Home area,America/Chicago
+05051,AR,Garland County,Hot Springs area,America/Chicago
+05053,AR,Grant County,Little Rock area,America/Chicago
+05055,AR,Greene County,Jonesboro area,America/Chicago
+05057,AR,Hempstead County,Texarkana area,America/Chicago
+05059,AR,Hot Spring County,Hot Springs area,America/Chicago
+05061,AR,Howard County,Texarkana area,America/Chicago
+05063,AR,Independence County,Batesville area,America/Chicago
+05065,AR,Izard County,Mountain Home area,America/Chicago
+05067,AR,Jackson County,Batesville area,America/Chicago
+05069,AR,Jefferson County,Little Rock area,America/Chicago
+05071,AR,Johnson County,Russellville area,America/Chicago
+05073,AR,Lafayette County,Texarkana area,America/Chicago
+05075,AR,Lawrence County,Jonesboro area,America/Chicago
+05077,AR,Lee County,Memphis area,America/Chicago
+05079,AR,Lincoln County,Little Rock area,America/Chicago
+05081,AR,Little River County,Texarkana area,America/Chicago
+05083,AR,Logan County,Russellville area,America/Chicago
+05085,AR,Lonoke County,Little Rock area,America/Chicago
+05087,AR,Madison County,Fayetteville area,America/Chicago
+05089,AR,Marion County,Mountain Home area,America/Chicago
+05091,AR,Miller County,Texarkana area,America/Chicago
+05093,AR,Mississippi County,Blytheville area,America/Chicago
+05095,AR,Monroe County,Memphis area,America/Chicago
+05097,AR,Montgomery County,Hot Springs area,America/Chicago
+05099,AR,Nevada County,Camden area,America/Chicago
+05101,AR,Newton County,Harrison area,America/Chicago
+05103,AR,Ouachita County,Camden area,America/Chicago
+05105,AR,Perry County,Little Rock area,America/Chicago
+05107,AR,Phillips County,Memphis area,America/Chicago
+05109,AR,Pike County,Arkadelphia area,America/Chicago
+05111,AR,Poinsett County,Jonesboro area,America/Chicago
+05113,AR,Polk County,Fort Smith area,America/Chicago
+05115,AR,Pope County,Russellville area,America/Chicago
+05117,AR,Prairie County,Little Rock area,America/Chicago
+05119,AR,Pulaski County,Little Rock area,America/Chicago
+05121,AR,Randolph County,Jonesboro area,America/Chicago
+05123,AR,St. Francis County,Memphis area,America/Chicago
+05125,AR,Saline County,Little Rock area,America/Chicago
+05127,AR,Scott County,Fort Smith area,America/Chicago
+05129,AR,Searcy County,Harrison area,America/Chicago
+05131,AR,Sebastian County,Fort Smith area,America/Chicago
+05133,AR,Sevier County,Texarkana area,America/Chicago
+05135,AR,Sharp County,Batesville area,America/Chicago
+05137,AR,Stone County,Mountain Home area,America/Chicago
+05139,AR,Union County,El Dorado area,America/Chicago
+05141,AR,Van Buren County,Russellville area,America/Chicago
+05143,AR,Washington County,Fayetteville area,America/Chicago
+05145,AR,White County,Little Rock area,America/Chicago
+05147,AR,Woodruff County,Little Rock area,America/Chicago
+05149,AR,Yell County,Russellville area,America/Chicago
+06001,CA,Alameda County,San Jose area,America/Los_Angeles
+06003,CA,Alpine County,Reno area,America/Los_Angeles
+06005,CA,Amador County,Sacramento area,America/Los_Angeles
+06007,CA,Butte County,Chico area,America/Los_Angeles
+06009,CA,Calaveras County,Sonora area,America/Los_Angeles
+06011,CA,Colusa County,Clearlake area,America/Los_Angeles
+06013,CA,Contra Costa County,San Jose area,America/Los_Angeles
+06015,CA,Del Norte County,Brookings area,America/Los_Angeles
+06017,CA,El Dorado County,Sacramento area,America/Los_Angeles
+06019,CA,Fresno County,Fresno area,America/Los_Angeles
+06021,CA,Glenn County,Redding area,America/Los_Angeles
+06023,CA,Humboldt County,Eureka area,America/Los_Angeles
+06025,CA,Imperial County,El Centro area,America/Los_Angeles
+06027,CA,Inyo County,Bishop area,America/Los_Angeles
+06029,CA,Kern County,Bakersfield area,America/Los_Angeles
+06031,CA,Kings County,Fresno area,America/Los_Angeles
+06033,CA,Lake County,Clearlake area,America/Los_Angeles
+06035,CA,Lassen County,Susanville area,America/Los_Angeles
+06037,CA,Los Angeles County,Los Angeles area,America/Los_Angeles
+06039,CA,Madera County,Fresno area,America/Los_Angeles
+06041,CA,Marin County,San Jose area,America/Los_Angeles
+06043,CA,Mariposa County,Fresno area,America/Los_Angeles
+06045,CA,Mendocino County,Ukiah area,America/Los_Angeles
+06047,CA,Merced County,San Jose area,America/Los_Angeles
+06049,CA,Modoc County,Susanville area,America/Los_Angeles
+06051,CA,Mono County,Sonora area,America/Los_Angeles
+06053,CA,Monterey County,Salinas area,America/Los_Angeles
+06055,CA,Napa County,San Jose area,America/Los_Angeles
+06057,CA,Nevada County,Sacramento area,America/Los_Angeles
+06059,CA,Orange County,Los Angeles area,America/Los_Angeles
+06061,CA,Placer County,Sacramento area,America/Los_Angeles
+06063,CA,Plumas County,Chico area,America/Los_Angeles
+06065,CA,Riverside County,Los Angeles area,America/Los_Angeles
+06067,CA,Sacramento County,Sacramento area,America/Los_Angeles
+06069,CA,San Benito County,San Jose area,America/Los_Angeles
+06071,CA,San Bernardino County,Los Angeles area,America/Los_Angeles
+06073,CA,San Diego County,San Diego area,America/Los_Angeles
+06075,CA,San Francisco County,San Jose area,America/Los_Angeles
+06077,CA,San Joaquin County,San Jose area,America/Los_Angeles
+06079,CA,San Luis Obispo County,San Luis Obispo area,America/Los_Angeles
+06081,CA,San Mateo County,San Jose area,America/Los_Angeles
+06083,CA,Santa Barbara County,Santa Maria area,America/Los_Angeles
+06085,CA,Santa Clara County,San Jose area,America/Los_Angeles
+06087,CA,Santa Cruz County,San Jose area,America/Los_Angeles
+06089,CA,Shasta County,Redding area,America/Los_Angeles
+06091,CA,Sierra County,Sacramento area,America/Los_Angeles
+06093,CA,Siskiyou County,Redding area,America/Los_Angeles
+06095,CA,Solano County,San Jose area,America/Los_Angeles
+06097,CA,Sonoma County,Santa Rosa area,America/Los_Angeles
+06099,CA,Stanislaus County,San Jose area,America/Los_Angeles
+06101,CA,Sutter County,Sacramento area,America/Los_Angeles
+06103,CA,Tehama County,Redding area,America/Los_Angeles
+06105,CA,Trinity County,Eureka area,America/Los_Angeles
+06107,CA,Tulare County,Visalia area,America/Los_Angeles
+06109,CA,Tuolumne County,Sonora area,America/Los_Angeles
+06111,CA,Ventura County,Los Angeles area,America/Los_Angeles
+06113,CA,Yolo County,Sacramento area,America/Los_Angeles
+06115,CA,Yuba County,Sacramento area,America/Los_Angeles
+08001,CO,Adams County,Denver area,America/Denver
+08003,CO,Alamosa County,Alamosa area,America/Denver
+08005,CO,Arapahoe County,Denver area,America/Denver
+08007,CO,Archuleta County,Durango area,America/Denver
+08009,CO,Baca County,Pueblo area,America/Denver
+08011,CO,Bent County,Pueblo area,America/Denver
+08013,CO,Boulder County,Denver area,America/Denver
+08014,CO,Broomfield County,Denver area,America/Denver
+08015,CO,Chaffee County,Breckenridge area,America/Denver
+08017,CO,Cheyenne County,Denver area,America/Denver
+08019,CO,Clear Creek County,Denver area,America/Denver
+08021,CO,Conejos County,Alamosa area,America/Denver
+08023,CO,Costilla County,Alamosa area,America/Denver
+08025,CO,Crowley County,Pueblo area,America/Denver
+08027,CO,Custer County,Pueblo area,America/Denver
+08029,CO,Delta County,Grand Junction area,America/Denver
+08031,CO,Denver County,Denver area,America/Denver
+08033,CO,Dolores County,Durango area,America/Denver
+08035,CO,Douglas County,Denver area,America/Denver
+08037,CO,Eagle County,Edwards area,America/Denver
+08039,CO,Elbert County,Denver area,America/Denver
+08041,CO,El Paso County,Colorado Springs area,America/Denver
+08043,CO,Fremont County,Pueblo area,America/Denver
+08045,CO,Garfield County,Edwards area,America/Denver
+08047,CO,Gilpin County,Denver area,America/Denver
+08049,CO,Grand County,Breckenridge area,America/Denver
+08051,CO,Gunnison County,Edwards area,America/Denver
+08053,CO,Hinsdale County,Durango area,America/Denver
+08055,CO,Huerfano County,Alamosa area,America/Denver
+08057,CO,Jackson County,Steamboat Springs area,America/Denver
+08059,CO,Jefferson County,Denver area,America/Denver
+08061,CO,Kiowa County,Pueblo area,America/Denver
+08063,CO,Kit Carson County,Denver area,America/Denver
+08065,CO,Lake County,Breckenridge area,America/Denver
+08067,CO,La Plata County,Durango area,America/Denver
+08069,CO,Larimer County,Fort Collins area,America/Denver
+08071,CO,Las Animas County,Pueblo area,America/Denver
+08073,CO,Lincoln County,Denver area,America/Denver
+08075,CO,Logan County,Sterling area,America/Denver
+08077,CO,Mesa County,Grand Junction area,America/Denver
+08079,CO,Mineral County,Durango area,America/Denver
+08081,CO,Moffat County,Steamboat Springs area,America/Denver
+08083,CO,Montezuma County,Durango area,America/Denver
+08085,CO,Montrose County,Montrose area,America/Denver
+08087,CO,Morgan County,Fort Morgan area,America/Denver
+08089,CO,Otero County,Pueblo area,America/Denver
+08091,CO,Ouray County,Montrose area,America/Denver
+08093,CO,Park County,Denver area,America/Denver
+08095,CO,Phillips County,Sterling area,America/Denver
+08097,CO,Pitkin County,Edwards area,America/Denver
+08099,CO,Prowers County,Pueblo area,America/Denver
+08101,CO,Pueblo County,Pueblo area,America/Denver
+08103,CO,Rio Blanco County,Edwards area,America/Denver
+08105,CO,Rio Grande County,Alamosa area,America/Denver
+08107,CO,Routt County,Steamboat Springs area,America/Denver
+08109,CO,Saguache County,Alamosa area,America/Denver
+08111,CO,San Juan County,Durango area,America/Denver
+08113,CO,San Miguel County,Montrose area,America/Denver
+08115,CO,Sedgwick County,Sterling area,America/Denver
+08117,CO,Summit County,Breckenridge area,America/Denver
+08119,CO,Teller County,Colorado Springs area,America/Denver
+08121,CO,Washington County,Fort Morgan area,America/Denver
+08123,CO,Weld County,Denver area,America/Denver
+08125,CO,Yuma County,Sterling area,America/Denver
+09110,CT,Capitol Planning Region,New Haven area,America/New_York
+09120,CT,Greater Bridgeport Planning Region,New York area,America/New_York
+09130,CT,Lower Connecticut River Valley Planning Region,New Haven area,America/New_York
+09140,CT,Naugatuck Valley Planning Region,New Haven area,America/New_York
+09150,CT,Northeastern Connecticut Planning Region,New Haven area,America/New_York
+09160,CT,Northwest Hills Planning Region,New Haven area,America/New_York
+09170,CT,South Central Connecticut Planning Region,New Haven area,America/New_York
+09180,CT,Southeastern Connecticut Planning Region,New Haven area,America/New_York
+09190,CT,Western Connecticut Planning Region,New York area,America/New_York
+10001,DE,Kent County,Philadelphia area,America/New_York
+10003,DE,New Castle County,Philadelphia area,America/New_York
+10005,DE,Sussex County,Seaford area,America/New_York
+11001,DC,District of Columbia,Washington area,America/New_York
+12001,FL,Alachua County,Gainesville area,America/New_York
+12003,FL,Baker County,Jacksonville area,America/New_York
+12005,FL,Bay County,Panama City area,America/Chicago
+12007,FL,Bradford County,Jacksonville area,America/New_York
+12009,FL,Brevard County,Palm Bay area,America/New_York
+12011,FL,Broward County,Miami area,America/New_York
+12013,FL,Calhoun County,Panama City area,America/Chicago
+12015,FL,Charlotte County,North Port area,America/New_York
+12017,FL,Citrus County,Homosassa Springs area,America/New_York
+12019,FL,Clay County,Jacksonville area,America/New_York
+12021,FL,Collier County,Cape Coral area,America/New_York
+12023,FL,Columbia County,Gainesville area,America/New_York
+12027,FL,DeSoto County,North Port area,America/New_York
+12029,FL,Dixie County,Gainesville area,America/New_York
+12031,FL,Duval County,Jacksonville area,America/New_York
+12033,FL,Escambia County,Pensacola area,America/Chicago
+12035,FL,Flagler County,Orlando area,America/New_York
+12037,FL,Franklin County,Tallahassee area,America/New_York
+12039,FL,Gadsden County,Tallahassee area,America/New_York
+12041,FL,Gilchrist County,Gainesville area,America/New_York
+12043,FL,Glades County,Cape Coral area,America/New_York
+12045,FL,Gulf County,Panama City area,America/Chicago
+12047,FL,Hamilton County,Gainesville area,America/New_York
+12049,FL,Hardee County,North Port area,America/New_York
+12051,FL,Hendry County,Cape Coral area,America/New_York
+12053,FL,Hernando County,Tampa area,America/New_York
+12055,FL,Highlands County,Sebring area,America/New_York
+12057,FL,Hillsborough County,Tampa area,America/New_York
+12059,FL,Holmes County,Panama City area,America/Chicago
+12061,FL,Indian River County,Miami area,America/New_York
+12063,FL,Jackson County,Panama City area,America/Chicago
+12065,FL,Jefferson County,Tallahassee area,America/New_York
+12067,FL,Lafayette County,Gainesville area,America/New_York
+12069,FL,Lake County,Orlando area,America/New_York
+12071,FL,Lee County,Cape Coral area,America/New_York
+12073,FL,Leon County,Tallahassee area,America/New_York
+12075,FL,Levy County,Gainesville area,America/New_York
+12077,FL,Liberty County,Tallahassee area,America/New_York
+12079,FL,Madison County,Tallahassee area,America/New_York
+12081,FL,Manatee County,North Port area,America/New_York
+12083,FL,Marion County,Ocala area,America/New_York
+12085,FL,Martin County,Miami area,America/New_York
+12086,FL,Miami-Dade County,Miami area,America/New_York
+12087,FL,Monroe County,Miami area,America/New_York
+12089,FL,Nassau County,Jacksonville area,America/New_York
+12091,FL,Okaloosa County,Crestview area,America/Chicago
+12093,FL,Okeechobee County,Miami area,America/New_York
+12095,FL,Orange County,Orlando area,America/New_York
+12097,FL,Osceola County,Orlando area,America/New_York
+12099,FL,Palm Beach County,Miami area,America/New_York
+12101,FL,Pasco County,Tampa area,America/New_York
+12103,FL,Pinellas County,Tampa area,America/New_York
+12105,FL,Polk County,Orlando area,America/New_York
+12107,FL,Putnam County,Jacksonville area,America/New_York
+12109,FL,St. Johns County,Jacksonville area,America/New_York
+12111,FL,St. Lucie County,Miami area,America/New_York
+12113,FL,Santa Rosa County,Pensacola area,America/Chicago
+12115,FL,Sarasota County,North Port area,America/New_York
+12117,FL,Seminole County,Orlando area,America/New_York
+12119,FL,Sumter County,Orlando area,America/New_York
+12121,FL,Suwannee County,Gainesville area,America/New_York
+12123,FL,Taylor County,Tallahassee area,America/New_York
+12125,FL,Union County,Jacksonville area,America/New_York
+12127,FL,Volusia County,Orlando area,America/New_York
+12129,FL,Wakulla County,Tallahassee area,America/New_York
+12131,FL,Walton County,Crestview area,America/Chicago
+12133,FL,Washington County,Panama City area,America/Chicago
+13001,GA,Appling County,Savannah area,America/New_York
+13003,GA,Atkinson County,Douglas area,America/New_York
+13005,GA,Bacon County,Waycross area,America/New_York
+13007,GA,Baker County,Albany area,America/New_York
+13009,GA,Baldwin County,Milledgeville area,America/New_York
+13011,GA,Banks County,Atlanta area,America/New_York
+13013,GA,Barrow County,Atlanta area,America/New_York
+13015,GA,Bartow County,Atlanta area,America/New_York
+13017,GA,Ben Hill County,Fitzgerald area,America/New_York
+13019,GA,Berrien County,Valdosta area,America/New_York
+13021,GA,Bibb County,Macon area,America/New_York
+13023,GA,Bleckley County,Macon area,America/New_York
+13025,GA,Brantley County,Brunswick area,America/New_York
+13027,GA,Brooks County,Valdosta area,America/New_York
+13029,GA,Bryan County,Savannah area,America/New_York
+13031,GA,Bulloch County,Savannah area,America/New_York
+13033,GA,Burke County,Augusta area,America/New_York
+13035,GA,Butts County,Atlanta area,America/New_York
+13037,GA,Calhoun County,Albany area,America/New_York
+13039,GA,Camden County,Jacksonville area,America/New_York
+13043,GA,Candler County,Savannah area,America/New_York
+13045,GA,Carroll County,Atlanta area,America/New_York
+13047,GA,Catoosa County,Chattanooga area,America/New_York
+13049,GA,Charlton County,Waycross area,America/New_York
+13051,GA,Chatham County,Savannah area,America/New_York
+13053,GA,Chattahoochee County,Columbus area,America/New_York
+13055,GA,Chattooga County,Chattanooga area,America/New_York
+13057,GA,Cherokee County,Atlanta area,America/New_York
+13059,GA,Clarke County,Atlanta area,America/New_York
+13061,GA,Clay County,Eufaula area,America/New_York
+13063,GA,Clayton County,Atlanta area,America/New_York
+13065,GA,Clinch County,Valdosta area,America/New_York
+13067,GA,Cobb County,Atlanta area,America/New_York
+13069,GA,Coffee County,Douglas area,America/New_York
+13071,GA,Colquitt County,Moultrie area,America/New_York
+13073,GA,Columbia County,Augusta area,America/New_York
+13075,GA,Cook County,Moultrie area,America/New_York
+13077,GA,Coweta County,Atlanta area,America/New_York
+13079,GA,Crawford County,Macon area,America/New_York
+13081,GA,Crisp County,Cordele area,America/New_York
+13083,GA,Dade County,Chattanooga area,America/New_York
+13085,GA,Dawson County,Atlanta area,America/New_York
+13087,GA,Decatur County,Tallahassee area,America/New_York
+13089,GA,DeKalb County,Atlanta area,America/New_York
+13091,GA,Dodge County,Dublin area,America/New_York
+13093,GA,Dooly County,Cordele area,America/New_York
+13095,GA,Dougherty County,Albany area,America/New_York
+13097,GA,Douglas County,Atlanta area,America/New_York
+13099,GA,Early County,Tallahassee area,America/New_York
+13101,GA,Echols County,Valdosta area,America/New_York
+13103,GA,Effingham County,Savannah area,America/New_York
+13105,GA,Elbert County,Atlanta area,America/New_York
+13107,GA,Emanuel County,Dublin area,America/New_York
+13109,GA,Evans County,Savannah area,America/New_York
+13111,GA,Fannin County,Chattanooga area,America/New_York
+13113,GA,Fayette County,Atlanta area,America/New_York
+13115,GA,Floyd County,Atlanta area,America/New_York
+13117,GA,Forsyth County,Atlanta area,America/New_York
+13119,GA,Franklin County,Toccoa area,America/New_York
+13121,GA,Fulton County,Atlanta area,America/New_York
+13123,GA,Gilmer County,Atlanta area,America/New_York
+13125,GA,Glascock County,Augusta area,America/New_York
+13127,GA,Glynn County,Brunswick area,America/New_York
+13129,GA,Gordon County,Atlanta area,America/New_York
+13131,GA,Grady County,Thomasville area,America/New_York
+13133,GA,Greene County,Atlanta area,America/New_York
+13135,GA,Gwinnett County,Atlanta area,America/New_York
+13137,GA,Habersham County,Atlanta area,America/New_York
+13139,GA,Hall County,Atlanta area,America/New_York
+13141,GA,Hancock County,Milledgeville area,America/New_York
+13143,GA,Haralson County,Atlanta area,America/New_York
+13145,GA,Harris County,Columbus area,America/New_York
+13147,GA,Hart County,Atlanta area,America/New_York
+13149,GA,Heard County,Atlanta area,America/New_York
+13151,GA,Henry County,Atlanta area,America/New_York
+13153,GA,Houston County,Macon area,America/New_York
+13155,GA,Irwin County,Fitzgerald area,America/New_York
+13157,GA,Jackson County,Atlanta area,America/New_York
+13159,GA,Jasper County,Atlanta area,America/New_York
+13161,GA,Jeff Davis County,Douglas area,America/New_York
+13163,GA,Jefferson County,Augusta area,America/New_York
+13165,GA,Jenkins County,Augusta area,America/New_York
+13167,GA,Johnson County,Dublin area,America/New_York
+13169,GA,Jones County,Macon area,America/New_York
+13171,GA,Lamar County,Macon area,America/New_York
+13173,GA,Lanier County,Valdosta area,America/New_York
+13175,GA,Laurens County,Dublin area,America/New_York
+13177,GA,Lee County,Albany area,America/New_York
+13179,GA,Liberty County,Savannah area,America/New_York
+13181,GA,Lincoln County,Augusta area,America/New_York
+13183,GA,Long County,Savannah area,America/New_York
+13185,GA,Lowndes County,Valdosta area,America/New_York
+13187,GA,Lumpkin County,Atlanta area,America/New_York
+13189,GA,McDuffie County,Augusta area,America/New_York
+13191,GA,McIntosh County,Brunswick area,America/New_York
+13193,GA,Macon County,Americus area,America/New_York
+13195,GA,Madison County,Atlanta area,America/New_York
+13197,GA,Marion County,Columbus area,America/New_York
+13199,GA,Meriwether County,Atlanta area,America/New_York
+13201,GA,Miller County,Tallahassee area,America/New_York
+13205,GA,Mitchell County,Albany area,America/New_York
+13207,GA,Monroe County,Macon area,America/New_York
+13209,GA,Montgomery County,Vidalia area,America/New_York
+13211,GA,Morgan County,Atlanta area,America/New_York
+13213,GA,Murray County,Chattanooga area,America/New_York
+13215,GA,Muscogee County,Columbus area,America/New_York
+13217,GA,Newton County,Atlanta area,America/New_York
+13219,GA,Oconee County,Atlanta area,America/New_York
+13221,GA,Oglethorpe County,Atlanta area,America/New_York
+13223,GA,Paulding County,Atlanta area,America/New_York
+13225,GA,Peach County,Macon area,America/New_York
+13227,GA,Pickens County,Atlanta area,America/New_York
+13229,GA,Pierce County,Waycross area,America/New_York
+13231,GA,Pike County,Atlanta area,America/New_York
+13233,GA,Polk County,Atlanta area,America/New_York
+13235,GA,Pulaski County,Macon area,America/New_York
+13237,GA,Putnam County,Atlanta area,America/New_York
+13239,GA,Quitman County,Eufaula area,America/New_York
+13241,GA,Rabun County,Atlanta area,America/New_York
+13243,GA,Randolph County,Eufaula area,America/New_York
+13245,GA,Richmond County,Augusta area,America/New_York
+13247,GA,Rockdale County,Atlanta area,America/New_York
+13249,GA,Schley County,Americus area,America/New_York
+13251,GA,Screven County,Savannah area,America/New_York
+13253,GA,Seminole County,Tallahassee area,America/New_York
+13255,GA,Spalding County,Atlanta area,America/New_York
+13257,GA,Stephens County,Toccoa area,America/New_York
+13259,GA,Stewart County,Columbus area,America/New_York
+13261,GA,Sumter County,Americus area,America/New_York
+13263,GA,Talbot County,Columbus area,America/New_York
+13265,GA,Taliaferro County,Augusta area,America/New_York
+13267,GA,Tattnall County,Savannah area,America/New_York
+13269,GA,Taylor County,Macon area,America/New_York
+13271,GA,Telfair County,Fitzgerald area,America/New_York
+13273,GA,Terrell County,Albany area,America/New_York
+13275,GA,Thomas County,Thomasville area,America/New_York
+13277,GA,Tift County,Tifton area,America/New_York
+13279,GA,Toombs County,Vidalia area,America/New_York
+13281,GA,Towns County,Atlanta area,America/New_York
+13283,GA,Treutlen County,Vidalia area,America/New_York
+13285,GA,Troup County,Atlanta area,America/New_York
+13287,GA,Turner County,Tifton area,America/New_York
+13289,GA,Twiggs County,Macon area,America/New_York
+13291,GA,Union County,Atlanta area,America/New_York
+13293,GA,Upson County,Atlanta area,America/New_York
+13295,GA,Walker County,Chattanooga area,America/New_York
+13297,GA,Walton County,Atlanta area,America/New_York
+13299,GA,Ware County,Waycross area,America/New_York
+13301,GA,Warren County,Augusta area,America/New_York
+13303,GA,Washington County,Dublin area,America/New_York
+13305,GA,Wayne County,Savannah area,America/New_York
+13307,GA,Webster County,Columbus area,America/New_York
+13309,GA,Wheeler County,Vidalia area,America/New_York
+13311,GA,White County,Atlanta area,America/New_York
+13313,GA,Whitfield County,Chattanooga area,America/New_York
+13315,GA,Wilcox County,Cordele area,America/New_York
+13317,GA,Wilkes County,Augusta area,America/New_York
+13319,GA,Wilkinson County,Macon area,America/New_York
+13321,GA,Worth County,Albany area,America/New_York
+15001,HI,Hawaii County,Hilo area,Pacific/Honolulu
+15003,HI,Honolulu County,Urban Honolulu area,Pacific/Honolulu
+15005,HI,Kalawao County,Kahului area,Pacific/Honolulu
+15007,HI,Kauai County,Kapaa area,Pacific/Honolulu
+15009,HI,Maui County,Kahului area,Pacific/Honolulu
+16001,ID,Ada County,Boise City area,America/Boise
+16003,ID,Adams County,Boise City area,America/Boise
+16005,ID,Bannock County,Pocatello area,America/Boise
+16007,ID,Bear Lake County,Logan area,America/Boise
+16009,ID,Benewah County,Pullman area,America/Los_Angeles
+16011,ID,Bingham County,Idaho Falls area,America/Boise
+16013,ID,Blaine County,Hailey area,America/Boise
+16015,ID,Boise County,Boise City area,America/Boise
+16017,ID,Bonner County,Sandpoint area,America/Los_Angeles
+16019,ID,Bonneville County,Idaho Falls area,America/Boise
+16021,ID,Boundary County,Sandpoint area,America/Los_Angeles
+16023,ID,Butte County,Idaho Falls area,America/Boise
+16025,ID,Camas County,Hailey area,America/Boise
+16027,ID,Canyon County,Boise City area,America/Boise
+16029,ID,Caribou County,Pocatello area,America/Boise
+16031,ID,Cassia County,Burley area,America/Boise
+16033,ID,Clark County,Idaho Falls area,America/Boise
+16035,ID,Clearwater County,Pullman area,America/Los_Angeles
+16037,ID,Custer County,Hailey area,America/Boise
+16039,ID,Elmore County,Boise City area,America/Boise
+16041,ID,Franklin County,Logan area,America/Boise
+16043,ID,Fremont County,Idaho Falls area,America/Boise
+16045,ID,Gem County,Boise City area,America/Boise
+16047,ID,Gooding County,Hailey area,America/Boise
+16049,ID,Idaho County,Lewiston area,America/Los_Angeles
+16051,ID,Jefferson County,Idaho Falls area,America/Boise
+16053,ID,Jerome County,Twin Falls area,America/Boise
+16055,ID,Kootenai County,Spokane area,America/Los_Angeles
+16057,ID,Latah County,Pullman area,America/Los_Angeles
+16059,ID,Lemhi County,Idaho Falls area,America/Boise
+16061,ID,Lewis County,Lewiston area,America/Los_Angeles
+16063,ID,Lincoln County,Hailey area,America/Boise
+16065,ID,Madison County,Idaho Falls area,America/Boise
+16067,ID,Minidoka County,Burley area,America/Boise
+16069,ID,Nez Perce County,Lewiston area,America/Los_Angeles
+16071,ID,Oneida County,Salt Lake City area,America/Boise
+16073,ID,Owyhee County,Boise City area,America/Boise
+16075,ID,Payette County,Boise City area,America/Boise
+16077,ID,Power County,Pocatello area,America/Boise
+16079,ID,Shoshone County,Spokane area,America/Los_Angeles
+16081,ID,Teton County,Jackson area,America/Boise
+16083,ID,Twin Falls County,Twin Falls area,America/Boise
+16085,ID,Valley County,Boise City area,America/Boise
+16087,ID,Washington County,Boise City area,America/Boise
+17001,IL,Adams County,Quincy area,America/Chicago
+17003,IL,Alexander County,Cape Girardeau area,America/Chicago
+17005,IL,Bond County,St. Louis area,America/Chicago
+17007,IL,Boone County,Rockford area,America/Chicago
+17009,IL,Brown County,Quincy area,America/Chicago
+17011,IL,Bureau County,Chicago area,America/Chicago
+17013,IL,Calhoun County,St. Louis area,America/Chicago
+17015,IL,Carroll County,Dixon area,America/Chicago
+17017,IL,Cass County,Springfield area,America/Chicago
+17019,IL,Champaign County,Champaign area,America/Chicago
+17021,IL,Christian County,Springfield area,America/Chicago
+17023,IL,Clark County,Effingham area,America/Chicago
+17025,IL,Clay County,Effingham area,America/Chicago
+17027,IL,Clinton County,St. Louis area,America/Chicago
+17029,IL,Coles County,Charleston area,America/Chicago
+17031,IL,Cook County,Chicago area,America/Chicago
+17033,IL,Crawford County,Effingham area,America/Chicago
+17035,IL,Cumberland County,Effingham area,America/Chicago
+17037,IL,DeKalb County,Chicago area,America/Chicago
+17039,IL,De Witt County,Champaign area,America/Chicago
+17041,IL,Douglas County,Charleston area,America/Chicago
+17043,IL,DuPage County,Chicago area,America/Chicago
+17045,IL,Edgar County,Charleston area,America/Chicago
+17047,IL,Edwards County,Mount Vernon area,America/Chicago
+17049,IL,Effingham County,Effingham area,America/Chicago
+17051,IL,Fayette County,Effingham area,America/Chicago
+17053,IL,Ford County,Champaign area,America/Chicago
+17055,IL,Franklin County,Carbondale area,America/Chicago
+17057,IL,Fulton County,Peoria area,America/Chicago
+17059,IL,Gallatin County,Carbondale area,America/Chicago
+17061,IL,Greene County,St. Louis area,America/Chicago
+17063,IL,Grundy County,Chicago area,America/Chicago
+17065,IL,Hamilton County,Mount Vernon area,America/Chicago
+17067,IL,Hancock County,Macomb area,America/Chicago
+17069,IL,Hardin County,Paducah area,America/Chicago
+17071,IL,Henderson County,Burlington area,America/Chicago
+17073,IL,Henry County,Davenport area,America/Chicago
+17075,IL,Iroquois County,Champaign area,America/Chicago
+17077,IL,Jackson County,Carbondale area,America/Chicago
+17079,IL,Jasper County,Effingham area,America/Chicago
+17081,IL,Jefferson County,Mount Vernon area,America/Chicago
+17083,IL,Jersey County,St. Louis area,America/Chicago
+17085,IL,Jo Daviess County,Rockford area,America/Chicago
+17087,IL,Johnson County,Carbondale area,America/Chicago
+17089,IL,Kane County,Chicago area,America/Chicago
+17091,IL,Kankakee County,Chicago area,America/Chicago
+17093,IL,Kendall County,Chicago area,America/Chicago
+17095,IL,Knox County,Galesburg area,America/Chicago
+17097,IL,Lake County,Chicago area,America/Chicago
+17099,IL,LaSalle County,Chicago area,America/Chicago
+17101,IL,Lawrence County,Effingham area,America/Chicago
+17103,IL,Lee County,Dixon area,America/Chicago
+17105,IL,Livingston County,Bloomington area,America/Chicago
+17107,IL,Logan County,Springfield area,America/Chicago
+17109,IL,McDonough County,Macomb area,America/Chicago
+17111,IL,McHenry County,Chicago area,America/Chicago
+17113,IL,McLean County,Bloomington area,America/Chicago
+17115,IL,Macon County,Decatur area,America/Chicago
+17117,IL,Macoupin County,St. Louis area,America/Chicago
+17119,IL,Madison County,St. Louis area,America/Chicago
+17121,IL,Marion County,St. Louis area,America/Chicago
+17123,IL,Marshall County,Peoria area,America/Chicago
+17125,IL,Mason County,Springfield area,America/Chicago
+17127,IL,Massac County,Paducah area,America/Chicago
+17129,IL,Menard County,Springfield area,America/Chicago
+17131,IL,Mercer County,Davenport area,America/Chicago
+17133,IL,Monroe County,St. Louis area,America/Chicago
+17135,IL,Montgomery County,St. Louis area,America/Chicago
+17137,IL,Morgan County,Springfield area,America/Chicago
+17139,IL,Moultrie County,Charleston area,America/Chicago
+17141,IL,Ogle County,Rockford area,America/Chicago
+17143,IL,Peoria County,Peoria area,America/Chicago
+17145,IL,Perry County,Carbondale area,America/Chicago
+17147,IL,Piatt County,Champaign area,America/Chicago
+17149,IL,Pike County,Springfield area,America/Chicago
+17151,IL,Pope County,Paducah area,America/Chicago
+17153,IL,Pulaski County,Cape Girardeau area,America/Chicago
+17155,IL,Putnam County,Chicago area,America/Chicago
+17157,IL,Randolph County,St. Louis area,America/Chicago
+17159,IL,Richland County,Effingham area,America/Chicago
+17161,IL,Rock Island County,Davenport area,America/Chicago
+17163,IL,St. Clair County,St. Louis area,America/Chicago
+17165,IL,Saline County,Carbondale area,America/Chicago
+17167,IL,Sangamon County,Springfield area,America/Chicago
+17169,IL,Schuyler County,Macomb area,America/Chicago
+17171,IL,Scott County,Springfield area,America/Chicago
+17173,IL,Shelby County,Effingham area,America/Chicago
+17175,IL,Stark County,Peoria area,America/Chicago
+17177,IL,Stephenson County,Rockford area,America/Chicago
+17179,IL,Tazewell County,Peoria area,America/Chicago
+17181,IL,Union County,Cape Girardeau area,America/Chicago
+17183,IL,Vermilion County,Champaign area,America/Chicago
+17185,IL,Wabash County,Effingham area,America/Chicago
+17187,IL,Warren County,Burlington area,America/Chicago
+17189,IL,Washington County,St. Louis area,America/Chicago
+17191,IL,Wayne County,Mount Vernon area,America/Chicago
+17193,IL,White County,Mount Vernon area,America/Chicago
+17195,IL,Whiteside County,Dixon area,America/Chicago
+17197,IL,Will County,Chicago area,America/Chicago
+17199,IL,Williamson County,Carbondale area,America/Chicago
+17201,IL,Winnebago County,Rockford area,America/Chicago
+17203,IL,Woodford County,Peoria area,America/Chicago
+18001,IN,Adams County,Fort Wayne area,America/Indiana/Indianapolis
+18003,IN,Allen County,Fort Wayne area,America/Indiana/Indianapolis
+18005,IN,Bartholomew County,Indianapolis area,America/Indiana/Indianapolis
+18007,IN,Benton County,Lafayette area,America/Indiana/Indianapolis
+18009,IN,Blackford County,Indianapolis area,America/Indiana/Indianapolis
+18011,IN,Boone County,Indianapolis area,America/Indiana/Indianapolis
+18013,IN,Brown County,Indianapolis area,America/Indiana/Indianapolis
+18015,IN,Carroll County,Lafayette area,America/Indiana/Indianapolis
+18017,IN,Cass County,Logansport area,America/Indiana/Indianapolis
+18019,IN,Clark County,Louisville area,America/Kentucky/Louisville
+18021,IN,Clay County,Terre Haute area,America/Indiana/Indianapolis
+18023,IN,Clinton County,Lafayette area,America/Indiana/Indianapolis
+18025,IN,Crawford County,Louisville area,America/Kentucky/Louisville
+18027,IN,Daviess County,Washington area,America/Indiana/Vincennes
+18029,IN,Dearborn County,Cincinnati area,America/New_York
+18031,IN,Decatur County,Indianapolis area,America/Indiana/Indianapolis
+18033,IN,DeKalb County,Fort Wayne area,America/Indiana/Indianapolis
+18035,IN,Delaware County,Indianapolis area,America/Indiana/Indianapolis
+18037,IN,Dubois County,Jasper area,America/Indiana/Vincennes
+18039,IN,Elkhart County,South Bend area,America/Indiana/Indianapolis
+18041,IN,Fayette County,Richmond area,America/Indiana/Indianapolis
+18043,IN,Floyd County,Louisville area,America/Kentucky/Louisville
+18045,IN,Fountain County,Lafayette area,America/Indiana/Indianapolis
+18047,IN,Franklin County,Cincinnati area,America/New_York
+18049,IN,Fulton County,South Bend area,America/Indiana/Indianapolis
+18051,IN,Gibson County,Evansville area,America/Chicago
+18053,IN,Grant County,Marion area,America/Indiana/Indianapolis
+18055,IN,Greene County,Bloomington area,America/Indiana/Indianapolis
+18057,IN,Hamilton County,Indianapolis area,America/Indiana/Indianapolis
+18059,IN,Hancock County,Indianapolis area,America/Indiana/Indianapolis
+18061,IN,Harrison County,Louisville area,America/Kentucky/Louisville
+18063,IN,Hendricks County,Indianapolis area,America/Indiana/Indianapolis
+18065,IN,Henry County,Indianapolis area,America/Indiana/Indianapolis
+18067,IN,Howard County,Indianapolis area,America/Indiana/Indianapolis
+18069,IN,Huntington County,Fort Wayne area,America/Indiana/Indianapolis
+18071,IN,Jackson County,Indianapolis area,America/Indiana/Indianapolis
+18073,IN,Jasper County,Chicago area,America/Chicago
+18075,IN,Jay County,Fort Wayne area,America/Indiana/Indianapolis
+18077,IN,Jefferson County,Madison area,America/Indiana/Indianapolis
+18079,IN,Jennings County,Madison area,America/Indiana/Indianapolis
+18081,IN,Johnson County,Indianapolis area,America/Indiana/Indianapolis
+18083,IN,Knox County,Vincennes area,America/Indiana/Vincennes
+18085,IN,Kosciusko County,South Bend area,America/Indiana/Indianapolis
+18087,IN,LaGrange County,Fort Wayne area,America/Indiana/Indianapolis
+18089,IN,Lake County,Chicago area,America/Chicago
+18091,IN,LaPorte County,Chicago area,America/Chicago
+18093,IN,Lawrence County,Bloomington area,America/Indiana/Indianapolis
+18095,IN,Madison County,Indianapolis area,America/Indiana/Indianapolis
+18097,IN,Marion County,Indianapolis area,America/Indiana/Indianapolis
+18099,IN,Marshall County,South Bend area,America/Indiana/Indianapolis
+18101,IN,Martin County,Washington area,America/Indiana/Vincennes
+18103,IN,Miami County,Indianapolis area,America/Indiana/Indianapolis
+18105,IN,Monroe County,Bloomington area,America/Indiana/Indianapolis
+18107,IN,Montgomery County,Indianapolis area,America/Indiana/Indianapolis
+18109,IN,Morgan County,Indianapolis area,America/Indiana/Indianapolis
+18111,IN,Newton County,Chicago area,America/Chicago
+18113,IN,Noble County,Fort Wayne area,America/Indiana/Indianapolis
+18115,IN,Ohio County,Cincinnati area,America/New_York
+18117,IN,Orange County,Bloomington area,America/Indiana/Indianapolis
+18119,IN,Owen County,Bloomington area,America/Indiana/Indianapolis
+18121,IN,Parke County,Terre Haute area,America/Indiana/Indianapolis
+18123,IN,Perry County,Jasper area,America/Indiana/Vincennes
+18125,IN,Pike County,Jasper area,America/Indiana/Vincennes
+18127,IN,Porter County,Chicago area,America/Chicago
+18129,IN,Posey County,Evansville area,America/Chicago
+18131,IN,Pulaski County,Lafayette area,America/Indiana/Indianapolis
+18133,IN,Putnam County,Indianapolis area,America/Indiana/Indianapolis
+18135,IN,Randolph County,Richmond area,America/Indiana/Indianapolis
+18137,IN,Ripley County,Cincinnati area,America/New_York
+18139,IN,Rush County,Richmond area,America/Indiana/Indianapolis
+18141,IN,St. Joseph County,South Bend area,America/Indiana/Indianapolis
+18143,IN,Scott County,Louisville area,America/Kentucky/Louisville
+18145,IN,Shelby County,Indianapolis area,America/Indiana/Indianapolis
+18147,IN,Spencer County,Evansville area,America/Chicago
+18149,IN,Starke County,Chicago area,America/Chicago
+18151,IN,Steuben County,Fort Wayne area,America/Indiana/Indianapolis
+18153,IN,Sullivan County,Terre Haute area,America/Indiana/Indianapolis
+18155,IN,Switzerland County,Cincinnati area,America/New_York
+18157,IN,Tippecanoe County,Lafayette area,America/Indiana/Indianapolis
+18159,IN,Tipton County,Indianapolis area,America/Indiana/Indianapolis
+18161,IN,Union County,Richmond area,America/Indiana/Indianapolis
+18163,IN,Vanderburgh County,Evansville area,America/Chicago
+18165,IN,Vermillion County,Terre Haute area,America/Indiana/Indianapolis
+18167,IN,Vigo County,Terre Haute area,America/Indiana/Indianapolis
+18169,IN,Wabash County,Wabash area,America/Indiana/Indianapolis
+18171,IN,Warren County,Lafayette area,America/Indiana/Indianapolis
+18173,IN,Warrick County,Evansville area,America/Chicago
+18175,IN,Washington County,Louisville area,America/Kentucky/Louisville
+18177,IN,Wayne County,Richmond area,America/Indiana/Indianapolis
+18179,IN,Wells County,Fort Wayne area,America/Indiana/Indianapolis
+18181,IN,White County,Lafayette area,America/Indiana/Indianapolis
+18183,IN,Whitley County,Fort Wayne area,America/Indiana/Indianapolis
+19001,IA,Adair County,Des Moines area,America/Chicago
+19003,IA,Adams County,Des Moines area,America/Chicago
+19005,IA,Allamakee County,Waterloo area,America/Chicago
+19007,IA,Appanoose County,Ottumwa area,America/Chicago
+19009,IA,Audubon County,Des Moines area,America/Chicago
+19011,IA,Benton County,Cedar Rapids area,America/Chicago
+19013,IA,Black Hawk County,Waterloo area,America/Chicago
+19015,IA,Boone County,Des Moines area,America/Chicago
+19017,IA,Bremer County,Waterloo area,America/Chicago
+19019,IA,Buchanan County,Waterloo area,America/Chicago
+19021,IA,Buena Vista County,Storm Lake area,America/Chicago
+19023,IA,Butler County,Waterloo area,America/Chicago
+19025,IA,Calhoun County,Fort Dodge area,America/Chicago
+19027,IA,Carroll County,Carroll area,America/Chicago
+19029,IA,Cass County,Omaha area,America/Chicago
+19031,IA,Cedar County,Davenport area,America/Chicago
+19033,IA,Cerro Gordo County,Mason City area,America/Chicago
+19035,IA,Cherokee County,Storm Lake area,America/Chicago
+19037,IA,Chickasaw County,Waterloo area,America/Chicago
+19039,IA,Clarke County,Des Moines area,America/Chicago
+19041,IA,Clay County,Spencer area,America/Chicago
+19043,IA,Clayton County,Dubuque area,America/Chicago
+19045,IA,Clinton County,Davenport area,America/Chicago
+19047,IA,Crawford County,Carroll area,America/Chicago
+19049,IA,Dallas County,Des Moines area,America/Chicago
+19051,IA,Davis County,Ottumwa area,America/Chicago
+19053,IA,Decatur County,Des Moines area,America/Chicago
+19055,IA,Delaware County,Dubuque area,America/Chicago
+19057,IA,Des Moines County,Burlington area,America/Chicago
+19059,IA,Dickinson County,Spencer area,America/Chicago
+19061,IA,Dubuque County,Dubuque area,America/Chicago
+19063,IA,Emmet County,Spencer area,America/Chicago
+19065,IA,Fayette County,Waterloo area,America/Chicago
+19067,IA,Floyd County,Mason City area,America/Chicago
+19069,IA,Franklin County,Mason City area,America/Chicago
+19071,IA,Fremont County,Omaha area,America/Chicago
+19073,IA,Greene County,Des Moines area,America/Chicago
+19075,IA,Grundy County,Waterloo area,America/Chicago
+19077,IA,Guthrie County,Des Moines area,America/Chicago
+19079,IA,Hamilton County,Fort Dodge area,America/Chicago
+19081,IA,Hancock County,Mason City area,America/Chicago
+19083,IA,Hardin County,Waterloo area,America/Chicago
+19085,IA,Harrison County,Omaha area,America/Chicago
+19087,IA,Henry County,Burlington area,America/Chicago
+19089,IA,Howard County,Waterloo area,America/Chicago
+19091,IA,Humboldt County,Fort Dodge area,America/Chicago
+19093,IA,Ida County,Sioux City area,America/Chicago
+19095,IA,Iowa County,Cedar Rapids area,America/Chicago
+19097,IA,Jackson County,Davenport area,America/Chicago
+19099,IA,Jasper County,Des Moines area,America/Chicago
+19101,IA,Jefferson County,Ottumwa area,America/Chicago
+19103,IA,Johnson County,Cedar Rapids area,America/Chicago
+19105,IA,Jones County,Cedar Rapids area,America/Chicago
+19107,IA,Keokuk County,Cedar Rapids area,America/Chicago
+19109,IA,Kossuth County,Spencer area,America/Chicago
+19111,IA,Lee County,Burlington area,America/Chicago
+19113,IA,Linn County,Cedar Rapids area,America/Chicago
+19115,IA,Louisa County,Davenport area,America/Chicago
+19117,IA,Lucas County,Des Moines area,America/Chicago
+19119,IA,Lyon County,Sioux City area,America/Chicago
+19121,IA,Madison County,Des Moines area,America/Chicago
+19123,IA,Mahaska County,Des Moines area,America/Chicago
+19125,IA,Marion County,Des Moines area,America/Chicago
+19127,IA,Marshall County,Marshalltown area,America/Chicago
+19129,IA,Mills County,Omaha area,America/Chicago
+19131,IA,Mitchell County,Mason City area,America/Chicago
+19133,IA,Monona County,Sioux City area,America/Chicago
+19135,IA,Monroe County,Des Moines area,America/Chicago
+19137,IA,Montgomery County,Omaha area,America/Chicago
+19139,IA,Muscatine County,Davenport area,America/Chicago
+19141,IA,O'Brien County,Spencer area,America/Chicago
+19143,IA,Osceola County,Spencer area,America/Chicago
+19145,IA,Page County,Omaha area,America/Chicago
+19147,IA,Palo Alto County,Spencer area,America/Chicago
+19149,IA,Plymouth County,Sioux City area,America/Chicago
+19151,IA,Pocahontas County,Storm Lake area,America/Chicago
+19153,IA,Polk County,Des Moines area,America/Chicago
+19155,IA,Pottawattamie County,Omaha area,America/Chicago
+19157,IA,Poweshiek County,Des Moines area,America/Chicago
+19159,IA,Ringgold County,Des Moines area,America/Chicago
+19161,IA,Sac County,Storm Lake area,America/Chicago
+19163,IA,Scott County,Davenport area,America/Chicago
+19165,IA,Shelby County,Omaha area,America/Chicago
+19167,IA,Sioux County,Sioux City area,America/Chicago
+19169,IA,Story County,Des Moines area,America/Chicago
+19171,IA,Tama County,Marshalltown area,America/Chicago
+19173,IA,Taylor County,Omaha area,America/Chicago
+19175,IA,Union County,Des Moines area,America/Chicago
+19177,IA,Van Buren County,Burlington area,America/Chicago
+19179,IA,Wapello County,Ottumwa area,America/Chicago
+19181,IA,Warren County,Des Moines area,America/Chicago
+19183,IA,Washington County,Cedar Rapids area,America/Chicago
+19185,IA,Wayne County,Des Moines area,America/Chicago
+19187,IA,Webster County,Fort Dodge area,America/Chicago
+19189,IA,Winnebago County,Mason City area,America/Chicago
+19191,IA,Winneshiek County,Waterloo area,America/Chicago
+19193,IA,Woodbury County,Sioux City area,America/Chicago
+19195,IA,Worth County,Mason City area,America/Chicago
+19197,IA,Wright County,Fort Dodge area,America/Chicago
+20001,KS,Allen County,Kansas City area,America/Chicago
+20003,KS,Anderson County,Kansas City area,America/Chicago
+20005,KS,Atchison County,Kansas City area,America/Chicago
+20007,KS,Barber County,Hutchinson area,America/Chicago
+20009,KS,Barton County,Great Bend area,America/Chicago
+20011,KS,Bourbon County,Pittsburg area,America/Chicago
+20013,KS,Brown County,Kansas City area,America/Chicago
+20015,KS,Butler County,Wichita area,America/Chicago
+20017,KS,Chase County,Emporia area,America/Chicago
+20019,KS,Chautauqua County,Wichita area,America/Chicago
+20021,KS,Cherokee County,Joplin area,America/Chicago
+20023,KS,Cheyenne County,Garden City area,America/Chicago
+20025,KS,Clark County,Dodge City area,America/Chicago
+20027,KS,Clay County,Manhattan area,America/Chicago
+20029,KS,Cloud County,Salina area,America/Chicago
+20031,KS,Coffey County,Emporia area,America/Chicago
+20033,KS,Comanche County,Dodge City area,America/Chicago
+20035,KS,Cowley County,Wichita area,America/Chicago
+20037,KS,Crawford County,Pittsburg area,America/Chicago
+20039,KS,Decatur County,Hays area,America/Chicago
+20041,KS,Dickinson County,Manhattan area,America/Chicago
+20043,KS,Doniphan County,Kansas City area,America/Chicago
+20045,KS,Douglas County,Kansas City area,America/Chicago
+20047,KS,Edwards County,Dodge City area,America/Chicago
+20049,KS,Elk County,Wichita area,America/Chicago
+20051,KS,Ellis County,Hays area,America/Chicago
+20053,KS,Ellsworth County,Salina area,America/Chicago
+20055,KS,Finney County,Garden City area,America/Chicago
+20057,KS,Ford County,Dodge City area,America/Chicago
+20059,KS,Franklin County,Kansas City area,America/Chicago
+20061,KS,Geary County,Manhattan area,America/Chicago
+20063,KS,Gove County,Garden City area,America/Chicago
+20065,KS,Graham County,Hays area,America/Chicago
+20067,KS,Grant County,Liberal area,America/Chicago
+20069,KS,Gray County,Garden City area,America/Chicago
+20071,KS,Greeley County,Garden City area,America/Chicago
+20073,KS,Greenwood County,Wichita area,America/Chicago
+20075,KS,Hamilton County,Garden City area,America/Chicago
+20077,KS,Harper County,Wichita area,America/Chicago
+20079,KS,Harvey County,Wichita area,America/Chicago
+20081,KS,Haskell County,Liberal area,America/Chicago
+20083,KS,Hodgeman County,Dodge City area,America/Chicago
+20085,KS,Jackson County,Topeka area,America/Chicago
+20087,KS,Jefferson County,Topeka area,America/Chicago
+20089,KS,Jewell County,Salina area,America/Chicago
+20091,KS,Johnson County,Kansas City area,America/Chicago
+20093,KS,Kearny County,Garden City area,America/Chicago
+20095,KS,Kingman County,Hutchinson area,America/Chicago
+20097,KS,Kiowa County,Dodge City area,America/Chicago
+20099,KS,Labette County,Joplin area,America/Chicago
+20101,KS,Lane County,Garden City area,America/Chicago
+20103,KS,Leavenworth County,Kansas City area,America/Chicago
+20105,KS,Lincoln County,Salina area,America/Chicago
+20107,KS,Linn County,Kansas City area,America/Chicago
+20109,KS,Logan County,Garden City area,America/Chicago
+20111,KS,Lyon County,Emporia area,America/Chicago
+20113,KS,McPherson County,McPherson area,America/Chicago
+20115,KS,Marion County,Emporia area,America/Chicago
+20117,KS,Marshall County,Manhattan area,America/Chicago
+20119,KS,Meade County,Liberal area,America/Chicago
+20121,KS,Miami County,Kansas City area,America/Chicago
+20123,KS,Mitchell County,Salina area,America/Chicago
+20125,KS,Montgomery County,Joplin area,America/Chicago
+20127,KS,Morris County,Manhattan area,America/Chicago
+20129,KS,Morton County,Liberal area,America/Chicago
+20131,KS,Nemaha County,Topeka area,America/Chicago
+20133,KS,Neosho County,Pittsburg area,America/Chicago
+20135,KS,Ness County,Hays area,America/Chicago
+20137,KS,Norton County,Hays area,America/Chicago
+20139,KS,Osage County,Topeka area,America/Chicago
+20141,KS,Osborne County,Hays area,America/Chicago
+20143,KS,Ottawa County,Salina area,America/Chicago
+20145,KS,Pawnee County,Great Bend area,America/Chicago
+20147,KS,Phillips County,Hays area,America/Chicago
+20149,KS,Pottawatomie County,Manhattan area,America/Chicago
+20151,KS,Pratt County,Hutchinson area,America/Chicago
+20153,KS,Rawlins County,Hays area,America/Chicago
+20155,KS,Reno County,Hutchinson area,America/Chicago
+20157,KS,Republic County,Salina area,America/Chicago
+20159,KS,Rice County,Hutchinson area,America/Chicago
+20161,KS,Riley County,Manhattan area,America/Chicago
+20163,KS,Rooks County,Hays area,America/Chicago
+20165,KS,Rush County,Hays area,America/Chicago
+20167,KS,Russell County,Hays area,America/Chicago
+20169,KS,Saline County,Salina area,America/Chicago
+20171,KS,Scott County,Garden City area,America/Chicago
+20173,KS,Sedgwick County,Wichita area,America/Chicago
+20175,KS,Seward County,Liberal area,America/Chicago
+20177,KS,Shawnee County,Topeka area,America/Chicago
+20179,KS,Sheridan County,Hays area,America/Chicago
+20181,KS,Sherman County,Garden City area,America/Chicago
+20183,KS,Smith County,Hays area,America/Chicago
+20185,KS,Stafford County,Great Bend area,America/Chicago
+20187,KS,Stanton County,Liberal area,America/Chicago
+20189,KS,Stevens County,Liberal area,America/Chicago
+20191,KS,Sumner County,Wichita area,America/Chicago
+20193,KS,Thomas County,Garden City area,America/Chicago
+20195,KS,Trego County,Hays area,America/Chicago
+20197,KS,Wabaunsee County,Topeka area,America/Chicago
+20199,KS,Wallace County,Garden City area,America/Chicago
+20201,KS,Washington County,Manhattan area,America/Chicago
+20203,KS,Wichita County,Garden City area,America/Chicago
+20205,KS,Wilson County,Pittsburg area,America/Chicago
+20207,KS,Woodson County,Emporia area,America/Chicago
+20209,KS,Wyandotte County,Kansas City area,America/Chicago
+21001,KY,Adair County,Campbellsville area,America/Chicago
+21003,KY,Allen County,Bowling Green area,America/Chicago
+21005,KY,Anderson County,Lexington area,America/New_York
+21007,KY,Ballard County,Paducah area,America/Chicago
+21009,KY,Barren County,Bowling Green area,America/Chicago
+21011,KY,Bath County,Lexington area,America/New_York
+21013,KY,Bell County,Middlesborough area,America/New_York
+21015,KY,Boone County,Cincinnati area,America/New_York
+21017,KY,Bourbon County,Lexington area,America/New_York
+21019,KY,Boyd County,Charleston area,America/New_York
+21021,KY,Boyle County,Danville area,America/New_York
+21023,KY,Bracken County,Cincinnati area,America/New_York
+21025,KY,Breathitt County,Pikeville area,America/New_York
+21027,KY,Breckinridge County,Louisville area,America/New_York
+21029,KY,Bullitt County,Louisville area,America/New_York
+21031,KY,Butler County,Bowling Green area,America/Chicago
+21033,KY,Caldwell County,Madisonville area,America/Chicago
+21035,KY,Calloway County,Murray area,America/Chicago
+21037,KY,Campbell County,Cincinnati area,America/New_York
+21039,KY,Carlisle County,Paducah area,America/Chicago
+21041,KY,Carroll County,Louisville area,America/New_York
+21043,KY,Carter County,Charleston area,America/New_York
+21045,KY,Casey County,Danville area,America/New_York
+21047,KY,Christian County,Clarksville area,America/Chicago
+21049,KY,Clark County,Lexington area,America/New_York
+21051,KY,Clay County,Middlesborough area,America/New_York
+21053,KY,Clinton County,Bowling Green area,America/Chicago
+21055,KY,Crittenden County,Paducah area,America/Chicago
+21057,KY,Cumberland County,Bowling Green area,America/Chicago
+21059,KY,Daviess County,Owensboro area,America/Chicago
+21061,KY,Edmonson County,Bowling Green area,America/Chicago
+21063,KY,Elliott County,Charleston area,America/New_York
+21065,KY,Estill County,Lexington area,America/New_York
+21067,KY,Fayette County,Lexington area,America/New_York
+21069,KY,Fleming County,Lexington area,America/New_York
+21071,KY,Floyd County,Pikeville area,America/New_York
+21073,KY,Franklin County,Lexington area,America/New_York
+21075,KY,Fulton County,Paducah area,America/Chicago
+21077,KY,Gallatin County,Cincinnati area,America/New_York
+21079,KY,Garrard County,Danville area,America/New_York
+21081,KY,Grant County,Cincinnati area,America/New_York
+21083,KY,Graves County,Paducah area,America/Chicago
+21085,KY,Grayson County,Bowling Green area,America/Chicago
+21087,KY,Green County,Campbellsville area,America/Chicago
+21089,KY,Greenup County,Charleston area,America/New_York
+21091,KY,Hancock County,Owensboro area,America/Chicago
+21093,KY,Hardin County,Louisville area,America/New_York
+21095,KY,Harlan County,Middlesborough area,America/New_York
+21097,KY,Harrison County,Lexington area,America/New_York
+21099,KY,Hart County,Campbellsville area,America/Chicago
+21101,KY,Henderson County,Evansville area,America/Chicago
+21103,KY,Henry County,Louisville area,America/New_York
+21105,KY,Hickman County,Paducah area,America/Chicago
+21107,KY,Hopkins County,Madisonville area,America/Chicago
+21109,KY,Jackson County,Lexington area,America/New_York
+21111,KY,Jefferson County,Louisville area,America/New_York
+21113,KY,Jessamine County,Lexington area,America/New_York
+21115,KY,Johnson County,Charleston area,America/New_York
+21117,KY,Kenton County,Cincinnati area,America/New_York
+21119,KY,Knott County,Pikeville area,America/New_York
+21121,KY,Knox County,Middlesborough area,America/New_York
+21123,KY,Larue County,Louisville area,America/New_York
+21125,KY,Laurel County,Middlesborough area,America/New_York
+21127,KY,Lawrence County,Charleston area,America/New_York
+21129,KY,Lee County,Lexington area,America/New_York
+21131,KY,Leslie County,Middlesborough area,America/New_York
+21133,KY,Letcher County,Pikeville area,America/New_York
+21135,KY,Lewis County,Charleston area,America/New_York
+21137,KY,Lincoln County,Danville area,America/New_York
+21139,KY,Livingston County,Paducah area,America/Chicago
+21141,KY,Logan County,Bowling Green area,America/Chicago
+21143,KY,Lyon County,Clarksville area,America/Chicago
+21145,KY,McCracken County,Paducah area,America/Chicago
+21147,KY,McCreary County,Middlesborough area,America/New_York
+21149,KY,McLean County,Owensboro area,America/Chicago
+21151,KY,Madison County,Lexington area,America/New_York
+21153,KY,Magoffin County,Pikeville area,America/New_York
+21155,KY,Marion County,Campbellsville area,America/Chicago
+21157,KY,Marshall County,Murray area,America/Chicago
+21159,KY,Martin County,Pikeville area,America/New_York
+21161,KY,Mason County,Cincinnati area,America/New_York
+21163,KY,Meade County,Louisville area,America/New_York
+21165,KY,Menifee County,Lexington area,America/New_York
+21167,KY,Mercer County,Danville area,America/New_York
+21169,KY,Metcalfe County,Bowling Green area,America/Chicago
+21171,KY,Monroe County,Bowling Green area,America/Chicago
+21173,KY,Montgomery County,Lexington area,America/New_York
+21175,KY,Morgan County,Lexington area,America/New_York
+21177,KY,Muhlenberg County,Owensboro area,America/Chicago
+21179,KY,Nelson County,Louisville area,America/New_York
+21181,KY,Nicholas County,Lexington area,America/New_York
+21183,KY,Ohio County,Bowling Green area,America/Chicago
+21185,KY,Oldham County,Louisville area,America/New_York
+21187,KY,Owen County,Louisville area,America/New_York
+21189,KY,Owsley County,Middlesborough area,America/New_York
+21191,KY,Pendleton County,Cincinnati area,America/New_York
+21193,KY,Perry County,Middlesborough area,America/New_York
+21195,KY,Pike County,Pikeville area,America/New_York
+21197,KY,Powell County,Lexington area,America/New_York
+21199,KY,Pulaski County,Somerset area,America/New_York
+21201,KY,Robertson County,Cincinnati area,America/New_York
+21203,KY,Rockcastle County,Lexington area,America/New_York
+21205,KY,Rowan County,Lexington area,America/New_York
+21207,KY,Russell County,Somerset area,America/New_York
+21209,KY,Scott County,Lexington area,America/New_York
+21211,KY,Shelby County,Louisville area,America/New_York
+21213,KY,Simpson County,Bowling Green area,America/Chicago
+21215,KY,Spencer County,Louisville area,America/New_York
+21217,KY,Taylor County,Campbellsville area,America/Chicago
+21219,KY,Todd County,Clarksville area,America/Chicago
+21221,KY,Trigg County,Clarksville area,America/Chicago
+21223,KY,Trimble County,Louisville area,America/New_York
+21225,KY,Union County,Evansville area,America/Chicago
+21227,KY,Warren County,Bowling Green area,America/Chicago
+21229,KY,Washington County,Louisville area,America/New_York
+21231,KY,Wayne County,Somerset area,America/New_York
+21233,KY,Webster County,Evansville area,America/Chicago
+21235,KY,Whitley County,Middlesborough area,America/New_York
+21237,KY,Wolfe County,Lexington area,America/New_York
+21239,KY,Woodford County,Lexington area,America/New_York
+22001,LA,Acadia Parish,Lafayette area,America/Chicago
+22003,LA,Allen Parish,Lake Charles area,America/Chicago
+22005,LA,Ascension Parish,Baton Rouge area,America/Chicago
+22007,LA,Assumption Parish,Baton Rouge area,America/Chicago
+22009,LA,Avoyelles Parish,Alexandria area,America/Chicago
+22011,LA,Beauregard Parish,Lake Charles area,America/Chicago
+22013,LA,Bienville Parish,Monroe area,America/Chicago
+22015,LA,Bossier Parish,Shreveport area,America/Chicago
+22017,LA,Caddo Parish,Shreveport area,America/Chicago
+22019,LA,Calcasieu Parish,Lake Charles area,America/Chicago
+22021,LA,Caldwell Parish,Monroe area,America/Chicago
+22023,LA,Cameron Parish,Lake Charles area,America/Chicago
+22025,LA,Catahoula Parish,Natchez area,America/Chicago
+22027,LA,Claiborne Parish,Shreveport area,America/Chicago
+22029,LA,Concordia Parish,Natchez area,America/Chicago
+22031,LA,De Soto Parish,Shreveport area,America/Chicago
+22033,LA,East Baton Rouge Parish,Baton Rouge area,America/Chicago
+22035,LA,East Carroll Parish,Monroe area,America/Chicago
+22037,LA,East Feliciana Parish,Baton Rouge area,America/Chicago
+22039,LA,Evangeline Parish,Lafayette area,America/Chicago
+22041,LA,Franklin Parish,Monroe area,America/Chicago
+22043,LA,Grant Parish,Alexandria area,America/Chicago
+22045,LA,Iberia Parish,Lafayette area,America/Chicago
+22047,LA,Iberville Parish,Baton Rouge area,America/Chicago
+22049,LA,Jackson Parish,Monroe area,America/Chicago
+22051,LA,Jefferson Parish,New Orleans area,America/Chicago
+22053,LA,Jefferson Davis Parish,Lake Charles area,America/Chicago
+22055,LA,Lafayette Parish,Lafayette area,America/Chicago
+22057,LA,Lafourche Parish,Houma area,America/Chicago
+22059,LA,LaSalle Parish,Alexandria area,America/Chicago
+22061,LA,Lincoln Parish,Monroe area,America/Chicago
+22063,LA,Livingston Parish,Baton Rouge area,America/Chicago
+22065,LA,Madison Parish,Monroe area,America/Chicago
+22067,LA,Morehouse Parish,Monroe area,America/Chicago
+22069,LA,Natchitoches Parish,Natchitoches area,America/Chicago
+22071,LA,Orleans Parish,New Orleans area,America/Chicago
+22073,LA,Ouachita Parish,Monroe area,America/Chicago
+22075,LA,Plaquemines Parish,New Orleans area,America/Chicago
+22077,LA,Pointe Coupee Parish,Baton Rouge area,America/Chicago
+22079,LA,Rapides Parish,Alexandria area,America/Chicago
+22081,LA,Red River Parish,Shreveport area,America/Chicago
+22083,LA,Richland Parish,Monroe area,America/Chicago
+22085,LA,Sabine Parish,Natchitoches area,America/Chicago
+22087,LA,St. Bernard Parish,New Orleans area,America/Chicago
+22089,LA,St. Charles Parish,New Orleans area,America/Chicago
+22091,LA,St. Helena Parish,Baton Rouge area,America/Chicago
+22093,LA,St. James Parish,New Orleans area,America/Chicago
+22095,LA,St. John the Baptist Parish,New Orleans area,America/Chicago
+22097,LA,St. Landry Parish,Lafayette area,America/Chicago
+22099,LA,St. Martin Parish,Lafayette area,America/Chicago
+22101,LA,St. Mary Parish,Morgan City area,America/Chicago
+22103,LA,St. Tammany Parish,New Orleans area,America/Chicago
+22105,LA,Tangipahoa Parish,Baton Rouge area,America/Chicago
+22107,LA,Tensas Parish,Monroe area,America/Chicago
+22109,LA,Terrebonne Parish,Houma area,America/Chicago
+22111,LA,Union Parish,Monroe area,America/Chicago
+22113,LA,Vermilion Parish,Lafayette area,America/Chicago
+22115,LA,Vernon Parish,Lake Charles area,America/Chicago
+22117,LA,Washington Parish,New Orleans area,America/Chicago
+22119,LA,Webster Parish,Shreveport area,America/Chicago
+22121,LA,West Baton Rouge Parish,Baton Rouge area,America/Chicago
+22123,LA,West Carroll Parish,Monroe area,America/Chicago
+22125,LA,West Feliciana Parish,Baton Rouge area,America/Chicago
+22127,LA,Winn Parish,Alexandria area,America/Chicago
+23001,ME,Androscoggin County,Portland area,America/New_York
+23003,ME,Aroostook County,Bangor area,America/New_York
+23005,ME,Cumberland County,Portland area,America/New_York
+23007,ME,Franklin County,Augusta area,America/New_York
+23009,ME,Hancock County,Bangor area,America/New_York
+23011,ME,Kennebec County,Augusta area,America/New_York
+23013,ME,Knox County,Portland area,America/New_York
+23015,ME,Lincoln County,Portland area,America/New_York
+23017,ME,Oxford County,Portland area,America/New_York
+23019,ME,Penobscot County,Bangor area,America/New_York
+23021,ME,Piscataquis County,Bangor area,America/New_York
+23023,ME,Sagadahoc County,Portland area,America/New_York
+23025,ME,Somerset County,Bangor area,America/New_York
+23027,ME,Waldo County,Augusta area,America/New_York
+23029,ME,Washington County,Bangor area,America/New_York
+23031,ME,York County,Portland area,America/New_York
+24001,MD,Allegany County,Cumberland area,America/New_York
+24003,MD,Anne Arundel County,Washington area,America/New_York
+24005,MD,Baltimore County,Washington area,America/New_York
+24009,MD,Calvert County,Washington area,America/New_York
+24011,MD,Caroline County,Washington area,America/New_York
+24013,MD,Carroll County,Washington area,America/New_York
+24015,MD,Cecil County,Philadelphia area,America/New_York
+24017,MD,Charles County,Washington area,America/New_York
+24019,MD,Dorchester County,Washington area,America/New_York
+24021,MD,Frederick County,Washington area,America/New_York
+24023,MD,Garrett County,Cumberland area,America/New_York
+24025,MD,Harford County,Washington area,America/New_York
+24027,MD,Howard County,Washington area,America/New_York
+24029,MD,Kent County,Washington area,America/New_York
+24031,MD,Montgomery County,Washington area,America/New_York
+24033,MD,Prince George's County,Washington area,America/New_York
+24035,MD,Queen Anne's County,Washington area,America/New_York
+24037,MD,St. Mary's County,Washington area,America/New_York
+24039,MD,Somerset County,Salisbury area,America/New_York
+24041,MD,Talbot County,Washington area,America/New_York
+24043,MD,Washington County,Washington area,America/New_York
+24045,MD,Wicomico County,Salisbury area,America/New_York
+24047,MD,Worcester County,Salisbury area,America/New_York
+24510,MD,Baltimore city,Washington area,America/New_York
+25001,MA,Barnstable County,Boston area,America/New_York
+25003,MA,Berkshire County,Pittsfield area,America/New_York
+25005,MA,Bristol County,Boston area,America/New_York
+25007,MA,Dukes County,Vineyard Haven area,America/New_York
+25009,MA,Essex County,Boston area,America/New_York
+25011,MA,Franklin County,Springfield area,America/New_York
+25013,MA,Hampden County,Springfield area,America/New_York
+25015,MA,Hampshire County,Springfield area,America/New_York
+25017,MA,Middlesex County,Boston area,America/New_York
+25019,MA,Nantucket County,Nantucket area,America/New_York
+25021,MA,Norfolk County,Boston area,America/New_York
+25023,MA,Plymouth County,Boston area,America/New_York
+25025,MA,Suffolk County,Boston area,America/New_York
+25027,MA,Worcester County,Boston area,America/New_York
+26001,MI,Alcona County,Alpena area,America/Detroit
+26003,MI,Alger County,Marquette area,America/Detroit
+26005,MI,Allegan County,Grand Rapids area,America/Detroit
+26007,MI,Alpena County,Alpena area,America/Detroit
+26009,MI,Antrim County,Traverse City area,America/Detroit
+26011,MI,Arenac County,Saginaw area,America/Detroit
+26013,MI,Baraga County,Houghton area,America/Detroit
+26015,MI,Barry County,Grand Rapids area,America/Detroit
+26017,MI,Bay County,Saginaw area,America/Detroit
+26019,MI,Benzie County,Traverse City area,America/Detroit
+26021,MI,Berrien County,South Bend area,America/Detroit
+26023,MI,Branch County,Coldwater area,America/Detroit
+26025,MI,Calhoun County,Kalamazoo area,America/Detroit
+26027,MI,Cass County,South Bend area,America/Detroit
+26029,MI,Charlevoix County,Petoskey area,America/Detroit
+26031,MI,Cheboygan County,Petoskey area,America/Detroit
+26033,MI,Chippewa County,Sault Ste. Marie area,America/Detroit
+26035,MI,Clare County,Mount Pleasant area,America/Detroit
+26037,MI,Clinton County,Lansing area,America/Detroit
+26039,MI,Crawford County,Traverse City area,America/Detroit
+26041,MI,Delta County,Escanaba area,America/Detroit
+26043,MI,Dickinson County,Marinette area,America/Menominee
+26045,MI,Eaton County,Lansing area,America/Detroit
+26047,MI,Emmet County,Petoskey area,America/Detroit
+26049,MI,Genesee County,Detroit area,America/Detroit
+26051,MI,Gladwin County,Saginaw area,America/Detroit
+26053,MI,Gogebic County,Houghton area,America/Detroit
+26055,MI,Grand Traverse County,Traverse City area,America/Detroit
+26057,MI,Gratiot County,Mount Pleasant area,America/Detroit
+26059,MI,Hillsdale County,Hillsdale area,America/Detroit
+26061,MI,Houghton County,Houghton area,America/Detroit
+26063,MI,Huron County,Saginaw area,America/Detroit
+26065,MI,Ingham County,Lansing area,America/Detroit
+26067,MI,Ionia County,Grand Rapids area,America/Detroit
+26069,MI,Iosco County,Alpena area,America/Detroit
+26071,MI,Iron County,Marinette area,America/Menominee
+26073,MI,Isabella County,Mount Pleasant area,America/Detroit
+26075,MI,Jackson County,Jackson area,America/Detroit
+26077,MI,Kalamazoo County,Kalamazoo area,America/Detroit
+26079,MI,Kalkaska County,Traverse City area,America/Detroit
+26081,MI,Kent County,Grand Rapids area,America/Detroit
+26083,MI,Keweenaw County,Houghton area,America/Detroit
+26085,MI,Lake County,Cadillac area,America/Detroit
+26087,MI,Lapeer County,Detroit area,America/Detroit
+26089,MI,Leelanau County,Traverse City area,America/Detroit
+26091,MI,Lenawee County,Detroit area,America/Detroit
+26093,MI,Livingston County,Detroit area,America/Detroit
+26095,MI,Luce County,Sault Ste. Marie area,America/Detroit
+26097,MI,Mackinac County,Sault Ste. Marie area,America/Detroit
+26099,MI,Macomb County,Detroit area,America/Detroit
+26101,MI,Manistee County,Ludington area,America/Detroit
+26103,MI,Marquette County,Marquette area,America/Detroit
+26105,MI,Mason County,Ludington area,America/Detroit
+26107,MI,Mecosta County,Grand Rapids area,America/Detroit
+26109,MI,Menominee County,Marinette area,America/Menominee
+26111,MI,Midland County,Saginaw area,America/Detroit
+26113,MI,Missaukee County,Cadillac area,America/Detroit
+26115,MI,Monroe County,Detroit area,America/Detroit
+26117,MI,Montcalm County,Grand Rapids area,America/Detroit
+26119,MI,Montmorency County,Alpena area,America/Detroit
+26121,MI,Muskegon County,Grand Rapids area,America/Detroit
+26123,MI,Newaygo County,Grand Rapids area,America/Detroit
+26125,MI,Oakland County,Detroit area,America/Detroit
+26127,MI,Oceana County,Grand Rapids area,America/Detroit
+26129,MI,Ogemaw County,Saginaw area,America/Detroit
+26131,MI,Ontonagon County,Houghton area,America/Detroit
+26133,MI,Osceola County,Grand Rapids area,America/Detroit
+26135,MI,Oscoda County,Alpena area,America/Detroit
+26137,MI,Otsego County,Traverse City area,America/Detroit
+26139,MI,Ottawa County,Grand Rapids area,America/Detroit
+26141,MI,Presque Isle County,Alpena area,America/Detroit
+26143,MI,Roscommon County,Cadillac area,America/Detroit
+26145,MI,Saginaw County,Saginaw area,America/Detroit
+26147,MI,St. Clair County,Detroit area,America/Detroit
+26149,MI,St. Joseph County,Kalamazoo area,America/Detroit
+26151,MI,Sanilac County,Detroit area,America/Detroit
+26153,MI,Schoolcraft County,Escanaba area,America/Detroit
+26155,MI,Shiawassee County,Lansing area,America/Detroit
+26157,MI,Tuscola County,Detroit area,America/Detroit
+26159,MI,Van Buren County,Grand Rapids area,America/Detroit
+26161,MI,Washtenaw County,Detroit area,America/Detroit
+26163,MI,Wayne County,Detroit area,America/Detroit
+26165,MI,Wexford County,Cadillac area,America/Detroit
+27001,MN,Aitkin County,Brainerd area,America/Chicago
+27003,MN,Anoka County,Minneapolis area,America/Chicago
+27005,MN,Becker County,Detroit Lakes area,America/Chicago
+27007,MN,Beltrami County,Bemidji area,America/Chicago
+27009,MN,Benton County,Minneapolis area,America/Chicago
+27011,MN,Big Stone County,Alexandria area,America/Chicago
+27013,MN,Blue Earth County,Mankato area,America/Chicago
+27015,MN,Brown County,Mankato area,America/Chicago
+27017,MN,Carlton County,Duluth area,America/Chicago
+27019,MN,Carver County,Minneapolis area,America/Chicago
+27021,MN,Cass County,Brainerd area,America/Chicago
+27023,MN,Chippewa County,Willmar area,America/Chicago
+27025,MN,Chisago County,Minneapolis area,America/Chicago
+27027,MN,Clay County,Fargo area,America/Chicago
+27029,MN,Clearwater County,Bemidji area,America/Chicago
+27031,MN,Cook County,Duluth area,America/Chicago
+27033,MN,Cottonwood County,Mankato area,America/Chicago
+27035,MN,Crow Wing County,Brainerd area,America/Chicago
+27037,MN,Dakota County,Minneapolis area,America/Chicago
+27039,MN,Dodge County,Rochester area,America/Chicago
+27041,MN,Douglas County,Alexandria area,America/Chicago
+27043,MN,Faribault County,Mankato area,America/Chicago
+27045,MN,Fillmore County,Rochester area,America/Chicago
+27047,MN,Freeborn County,Albert Lea area,America/Chicago
+27049,MN,Goodhue County,Minneapolis area,America/Chicago
+27051,MN,Grant County,Alexandria area,America/Chicago
+27053,MN,Hennepin County,Minneapolis area,America/Chicago
+27055,MN,Houston County,La Crosse area,America/Chicago
+27057,MN,Hubbard County,Brainerd area,America/Chicago
+27059,MN,Isanti County,Minneapolis area,America/Chicago
+27061,MN,Itasca County,Duluth area,America/Chicago
+27063,MN,Jackson County,Fairmont area,America/Chicago
+27065,MN,Kanabec County,Minneapolis area,America/Chicago
+27067,MN,Kandiyohi County,Willmar area,America/Chicago
+27069,MN,Kittson County,Grand Forks area,America/Chicago
+27071,MN,Koochiching County,Duluth area,America/Chicago
+27073,MN,Lac qui Parle County,Marshall area,America/Chicago
+27075,MN,Lake County,Duluth area,America/Chicago
+27077,MN,Lake of the Woods County,Bemidji area,America/Chicago
+27079,MN,Le Sueur County,Minneapolis area,America/Chicago
+27081,MN,Lincoln County,Marshall area,America/Chicago
+27083,MN,Lyon County,Marshall area,America/Chicago
+27085,MN,McLeod County,Minneapolis area,America/Chicago
+27087,MN,Mahnomen County,Detroit Lakes area,America/Chicago
+27089,MN,Marshall County,Grand Forks area,America/Chicago
+27091,MN,Martin County,Fairmont area,America/Chicago
+27093,MN,Meeker County,Willmar area,America/Chicago
+27095,MN,Mille Lacs County,Minneapolis area,America/Chicago
+27097,MN,Morrison County,Minneapolis area,America/Chicago
+27099,MN,Mower County,Rochester area,America/Chicago
+27101,MN,Murray County,Worthington area,America/Chicago
+27103,MN,Nicollet County,Mankato area,America/Chicago
+27105,MN,Nobles County,Worthington area,America/Chicago
+27107,MN,Norman County,Fargo area,America/Chicago
+27109,MN,Olmsted County,Rochester area,America/Chicago
+27111,MN,Otter Tail County,Fergus Falls area,America/Chicago
+27113,MN,Pennington County,Grand Forks area,America/Chicago
+27115,MN,Pine County,Duluth area,America/Chicago
+27117,MN,Pipestone County,Sioux Falls area,America/Chicago
+27119,MN,Polk County,Grand Forks area,America/Chicago
+27121,MN,Pope County,Alexandria area,America/Chicago
+27123,MN,Ramsey County,Minneapolis area,America/Chicago
+27125,MN,Red Lake County,Grand Forks area,America/Chicago
+27127,MN,Redwood County,Mankato area,America/Chicago
+27129,MN,Renville County,Willmar area,America/Chicago
+27131,MN,Rice County,Minneapolis area,America/Chicago
+27133,MN,Rock County,Sioux Falls area,America/Chicago
+27135,MN,Roseau County,Bemidji area,America/Chicago
+27137,MN,St. Louis County,Duluth area,America/Chicago
+27139,MN,Scott County,Minneapolis area,America/Chicago
+27141,MN,Sherburne County,Minneapolis area,America/Chicago
+27143,MN,Sibley County,Mankato area,America/Chicago
+27145,MN,Stearns County,Minneapolis area,America/Chicago
+27147,MN,Steele County,Minneapolis area,America/Chicago
+27149,MN,Stevens County,Alexandria area,America/Chicago
+27151,MN,Swift County,Willmar area,America/Chicago
+27153,MN,Todd County,Alexandria area,America/Chicago
+27155,MN,Traverse County,Fargo area,America/Chicago
+27157,MN,Wabasha County,Rochester area,America/Chicago
+27159,MN,Wadena County,Fergus Falls area,America/Chicago
+27161,MN,Waseca County,Minneapolis area,America/Chicago
+27163,MN,Washington County,Minneapolis area,America/Chicago
+27165,MN,Watonwan County,Mankato area,America/Chicago
+27167,MN,Wilkin County,Fargo area,America/Chicago
+27169,MN,Winona County,Rochester area,America/Chicago
+27171,MN,Wright County,Minneapolis area,America/Chicago
+27173,MN,Yellow Medicine County,Marshall area,America/Chicago
+28001,MS,Adams County,Natchez area,America/Chicago
+28003,MS,Alcorn County,Tupelo area,America/Chicago
+28005,MS,Amite County,McComb area,America/Chicago
+28007,MS,Attala County,Grenada area,America/Chicago
+28009,MS,Benton County,Memphis area,America/Chicago
+28011,MS,Bolivar County,Cleveland area,America/Chicago
+28013,MS,Calhoun County,Oxford area,America/Chicago
+28015,MS,Carroll County,Greenwood area,America/Chicago
+28017,MS,Chickasaw County,Tupelo area,America/Chicago
+28019,MS,Choctaw County,Starkville area,America/Chicago
+28021,MS,Claiborne County,Natchez area,America/Chicago
+28023,MS,Clarke County,Meridian area,America/Chicago
+28025,MS,Clay County,Starkville area,America/Chicago
+28027,MS,Coahoma County,Memphis area,America/Chicago
+28029,MS,Copiah County,Jackson area,America/Chicago
+28031,MS,Covington County,Hattiesburg area,America/Chicago
+28033,MS,DeSoto County,Memphis area,America/Chicago
+28035,MS,Forrest County,Hattiesburg area,America/Chicago
+28037,MS,Franklin County,Natchez area,America/Chicago
+28039,MS,George County,Gulfport area,America/Chicago
+28041,MS,Greene County,Hattiesburg area,America/Chicago
+28043,MS,Grenada County,Grenada area,America/Chicago
+28045,MS,Hancock County,Gulfport area,America/Chicago
+28047,MS,Harrison County,Gulfport area,America/Chicago
+28049,MS,Hinds County,Jackson area,America/Chicago
+28051,MS,Holmes County,Jackson area,America/Chicago
+28053,MS,Humphreys County,Jackson area,America/Chicago
+28055,MS,Issaquena County,Jackson area,America/Chicago
+28057,MS,Itawamba County,Tupelo area,America/Chicago
+28059,MS,Jackson County,Gulfport area,America/Chicago
+28061,MS,Jasper County,Hattiesburg area,America/Chicago
+28063,MS,Jefferson County,Natchez area,America/Chicago
+28065,MS,Jefferson Davis County,Jackson area,America/Chicago
+28067,MS,Jones County,Hattiesburg area,America/Chicago
+28069,MS,Kemper County,Meridian area,America/Chicago
+28071,MS,Lafayette County,Oxford area,America/Chicago
+28073,MS,Lamar County,Hattiesburg area,America/Chicago
+28075,MS,Lauderdale County,Meridian area,America/Chicago
+28077,MS,Lawrence County,Jackson area,America/Chicago
+28079,MS,Leake County,Jackson area,America/Chicago
+28081,MS,Lee County,Tupelo area,America/Chicago
+28083,MS,Leflore County,Greenwood area,America/Chicago
+28085,MS,Lincoln County,Jackson area,America/Chicago
+28087,MS,Lowndes County,Starkville area,America/Chicago
+28089,MS,Madison County,Jackson area,America/Chicago
+28091,MS,Marion County,McComb area,America/Chicago
+28093,MS,Marshall County,Memphis area,America/Chicago
+28095,MS,Monroe County,Tupelo area,America/Chicago
+28097,MS,Montgomery County,Grenada area,America/Chicago
+28099,MS,Neshoba County,Jackson area,America/Chicago
+28101,MS,Newton County,Jackson area,America/Chicago
+28103,MS,Noxubee County,Starkville area,America/Chicago
+28105,MS,Oktibbeha County,Starkville area,America/Chicago
+28107,MS,Panola County,Memphis area,America/Chicago
+28109,MS,Pearl River County,New Orleans area,America/Chicago
+28111,MS,Perry County,Hattiesburg area,America/Chicago
+28113,MS,Pike County,McComb area,America/Chicago
+28115,MS,Pontotoc County,Tupelo area,America/Chicago
+28117,MS,Prentiss County,Tupelo area,America/Chicago
+28119,MS,Quitman County,Memphis area,America/Chicago
+28121,MS,Rankin County,Jackson area,America/Chicago
+28123,MS,Scott County,Jackson area,America/Chicago
+28125,MS,Sharkey County,Jackson area,America/Chicago
+28127,MS,Simpson County,Jackson area,America/Chicago
+28129,MS,Smith County,Hattiesburg area,America/Chicago
+28131,MS,Stone County,Gulfport area,America/Chicago
+28133,MS,Sunflower County,Greenwood area,America/Chicago
+28135,MS,Tallahatchie County,Grenada area,America/Chicago
+28137,MS,Tate County,Memphis area,America/Chicago
+28139,MS,Tippah County,Memphis area,America/Chicago
+28141,MS,Tishomingo County,Tupelo area,America/Chicago
+28143,MS,Tunica County,Memphis area,America/Chicago
+28145,MS,Union County,Tupelo area,America/Chicago
+28147,MS,Walthall County,McComb area,America/Chicago
+28149,MS,Warren County,Jackson area,America/Chicago
+28151,MS,Washington County,Greenville area,America/Chicago
+28153,MS,Wayne County,Meridian area,America/Chicago
+28155,MS,Webster County,Starkville area,America/Chicago
+28157,MS,Wilkinson County,Natchez area,America/Chicago
+28159,MS,Winston County,Starkville area,America/Chicago
+28161,MS,Yalobusha County,Oxford area,America/Chicago
+28163,MS,Yazoo County,Jackson area,America/Chicago
+29001,MO,Adair County,Kirksville area,America/Chicago
+29003,MO,Andrew County,Kansas City area,America/Chicago
+29005,MO,Atchison County,Maryville area,America/Chicago
+29007,MO,Audrain County,Columbia area,America/Chicago
+29009,MO,Barry County,Joplin area,America/Chicago
+29011,MO,Barton County,Joplin area,America/Chicago
+29013,MO,Bates County,Kansas City area,America/Chicago
+29015,MO,Benton County,Sedalia area,America/Chicago
+29017,MO,Bollinger County,Cape Girardeau area,America/Chicago
+29019,MO,Boone County,Columbia area,America/Chicago
+29021,MO,Buchanan County,Kansas City area,America/Chicago
+29023,MO,Butler County,Poplar Bluff area,America/Chicago
+29025,MO,Caldwell County,Kansas City area,America/Chicago
+29027,MO,Callaway County,Columbia area,America/Chicago
+29029,MO,Camden County,Lebanon area,America/Chicago
+29031,MO,Cape Girardeau County,Cape Girardeau area,America/Chicago
+29033,MO,Carroll County,Marshall area,America/Chicago
+29035,MO,Carter County,Poplar Bluff area,America/Chicago
+29037,MO,Cass County,Kansas City area,America/Chicago
+29039,MO,Cedar County,Springfield area,America/Chicago
+29041,MO,Chariton County,Columbia area,America/Chicago
+29043,MO,Christian County,Springfield area,America/Chicago
+29045,MO,Clark County,Quincy area,America/Chicago
+29047,MO,Clay County,Kansas City area,America/Chicago
+29049,MO,Clinton County,Kansas City area,America/Chicago
+29051,MO,Cole County,Columbia area,America/Chicago
+29053,MO,Cooper County,Columbia area,America/Chicago
+29055,MO,Crawford County,Rolla area,America/Chicago
+29057,MO,Dade County,Springfield area,America/Chicago
+29059,MO,Dallas County,Springfield area,America/Chicago
+29061,MO,Daviess County,Kansas City area,America/Chicago
+29063,MO,DeKalb County,Kansas City area,America/Chicago
+29065,MO,Dent County,Rolla area,America/Chicago
+29067,MO,Douglas County,Springfield area,America/Chicago
+29069,MO,Dunklin County,Kennett area,America/Chicago
+29071,MO,Franklin County,St. Louis area,America/Chicago
+29073,MO,Gasconade County,Columbia area,America/Chicago
+29075,MO,Gentry County,Kansas City area,America/Chicago
+29077,MO,Greene County,Springfield area,America/Chicago
+29079,MO,Grundy County,Kansas City area,America/Chicago
+29081,MO,Harrison County,Kansas City area,America/Chicago
+29083,MO,Henry County,Kansas City area,America/Chicago
+29085,MO,Hickory County,Springfield area,America/Chicago
+29087,MO,Holt County,Kansas City area,America/Chicago
+29089,MO,Howard County,Columbia area,America/Chicago
+29091,MO,Howell County,West Plains area,America/Chicago
+29093,MO,Iron County,St. Louis area,America/Chicago
+29095,MO,Jackson County,Kansas City area,America/Chicago
+29097,MO,Jasper County,Joplin area,America/Chicago
+29099,MO,Jefferson County,St. Louis area,America/Chicago
+29101,MO,Johnson County,Kansas City area,America/Chicago
+29103,MO,Knox County,Quincy area,America/Chicago
+29105,MO,Laclede County,Lebanon area,America/Chicago
+29107,MO,Lafayette County,Kansas City area,America/Chicago
+29109,MO,Lawrence County,Joplin area,America/Chicago
+29111,MO,Lewis County,Quincy area,America/Chicago
+29113,MO,Lincoln County,St. Louis area,America/Chicago
+29115,MO,Linn County,Kirksville area,America/Chicago
+29117,MO,Livingston County,Kansas City area,America/Chicago
+29119,MO,McDonald County,Joplin area,America/Chicago
+29121,MO,Macon County,Kirksville area,America/Chicago
+29123,MO,Madison County,Cape Girardeau area,America/Chicago
+29125,MO,Maries County,Columbia area,America/Chicago
+29127,MO,Marion County,Quincy area,America/Chicago
+29129,MO,Mercer County,Kirksville area,America/Chicago
+29131,MO,Miller County,Columbia area,America/Chicago
+29133,MO,Mississippi County,Cape Girardeau area,America/Chicago
+29135,MO,Moniteau County,Columbia area,America/Chicago
+29137,MO,Monroe County,Columbia area,America/Chicago
+29139,MO,Montgomery County,St. Louis area,America/Chicago
+29141,MO,Morgan County,Columbia area,America/Chicago
+29143,MO,New Madrid County,Cape Girardeau area,America/Chicago
+29145,MO,Newton County,Joplin area,America/Chicago
+29147,MO,Nodaway County,Maryville area,America/Chicago
+29149,MO,Oregon County,West Plains area,America/Chicago
+29151,MO,Osage County,Columbia area,America/Chicago
+29153,MO,Ozark County,Branson area,America/Chicago
+29155,MO,Pemiscot County,Kennett area,America/Chicago
+29157,MO,Perry County,Cape Girardeau area,America/Chicago
+29159,MO,Pettis County,Sedalia area,America/Chicago
+29161,MO,Phelps County,Rolla area,America/Chicago
+29163,MO,Pike County,St. Louis area,America/Chicago
+29165,MO,Platte County,Kansas City area,America/Chicago
+29167,MO,Polk County,Springfield area,America/Chicago
+29169,MO,Pulaski County,Fort Leonard Wood area,America/Chicago
+29171,MO,Putnam County,Kirksville area,America/Chicago
+29173,MO,Ralls County,Quincy area,America/Chicago
+29175,MO,Randolph County,Columbia area,America/Chicago
+29177,MO,Ray County,Kansas City area,America/Chicago
+29179,MO,Reynolds County,St. Louis area,America/Chicago
+29181,MO,Ripley County,Poplar Bluff area,America/Chicago
+29183,MO,St. Charles County,St. Louis area,America/Chicago
+29185,MO,St. Clair County,Kansas City area,America/Chicago
+29186,MO,Ste. Genevieve County,St. Louis area,America/Chicago
+29187,MO,St. Francois County,St. Louis area,America/Chicago
+29189,MO,St. Louis County,St. Louis area,America/Chicago
+29195,MO,Saline County,Marshall area,America/Chicago
+29197,MO,Schuyler County,Kirksville area,America/Chicago
+29199,MO,Scotland County,Kirksville area,America/Chicago
+29201,MO,Scott County,Cape Girardeau area,America/Chicago
+29203,MO,Shannon County,West Plains area,America/Chicago
+29205,MO,Shelby County,Quincy area,America/Chicago
+29207,MO,Stoddard County,Cape Girardeau area,America/Chicago
+29209,MO,Stone County,Springfield area,America/Chicago
+29211,MO,Sullivan County,Kirksville area,America/Chicago
+29213,MO,Taney County,Branson area,America/Chicago
+29215,MO,Texas County,West Plains area,America/Chicago
+29217,MO,Vernon County,Kansas City area,America/Chicago
+29219,MO,Warren County,St. Louis area,America/Chicago
+29221,MO,Washington County,St. Louis area,America/Chicago
+29223,MO,Wayne County,Poplar Bluff area,America/Chicago
+29225,MO,Webster County,Springfield area,America/Chicago
+29227,MO,Worth County,Maryville area,America/Chicago
+29229,MO,Wright County,Springfield area,America/Chicago
+29510,MO,St. Louis city,St. Louis area,America/Chicago
+30001,MT,Beaverhead County,Butte area,America/Denver
+30003,MT,Big Horn County,Billings area,America/Denver
+30005,MT,Blaine County,Great Falls area,America/Denver
+30007,MT,Broadwater County,Helena area,America/Denver
+30009,MT,Carbon County,Billings area,America/Denver
+30011,MT,Carter County,Billings area,America/Denver
+30013,MT,Cascade County,Great Falls area,America/Denver
+30015,MT,Chouteau County,Great Falls area,America/Denver
+30017,MT,Custer County,Billings area,America/Denver
+30019,MT,Daniels County,Billings area,America/Denver
+30021,MT,Dawson County,Billings area,America/Denver
+30023,MT,Deer Lodge County,Butte area,America/Denver
+30025,MT,Fallon County,Billings area,America/Denver
+30027,MT,Fergus County,Billings area,America/Denver
+30029,MT,Flathead County,Kalispell area,America/Denver
+30031,MT,Gallatin County,Bozeman area,America/Denver
+30033,MT,Garfield County,Billings area,America/Denver
+30035,MT,Glacier County,Kalispell area,America/Denver
+30037,MT,Golden Valley County,Billings area,America/Denver
+30039,MT,Granite County,Missoula area,America/Denver
+30041,MT,Hill County,Great Falls area,America/Denver
+30043,MT,Jefferson County,Helena area,America/Denver
+30045,MT,Judith Basin County,Great Falls area,America/Denver
+30047,MT,Lake County,Missoula area,America/Denver
+30049,MT,Lewis and Clark County,Helena area,America/Denver
+30051,MT,Liberty County,Great Falls area,America/Denver
+30053,MT,Lincoln County,Kalispell area,America/Denver
+30055,MT,McCone County,Billings area,America/Denver
+30057,MT,Madison County,Bozeman area,America/Denver
+30059,MT,Meagher County,Helena area,America/Denver
+30061,MT,Mineral County,Missoula area,America/Denver
+30063,MT,Missoula County,Missoula area,America/Denver
+30065,MT,Musselshell County,Billings area,America/Denver
+30067,MT,Park County,Bozeman area,America/Denver
+30069,MT,Petroleum County,Billings area,America/Denver
+30071,MT,Phillips County,Billings area,America/Denver
+30073,MT,Pondera County,Great Falls area,America/Denver
+30075,MT,Powder River County,Billings area,America/Denver
+30077,MT,Powell County,Helena area,America/Denver
+30079,MT,Prairie County,Billings area,America/Denver
+30081,MT,Ravalli County,Missoula area,America/Denver
+30083,MT,Richland County,Billings area,America/Denver
+30085,MT,Roosevelt County,Billings area,America/Denver
+30087,MT,Rosebud County,Billings area,America/Denver
+30089,MT,Sanders County,Missoula area,America/Denver
+30091,MT,Sheridan County,Billings area,America/Denver
+30093,MT,Silver Bow County,Butte area,America/Denver
+30095,MT,Stillwater County,Billings area,America/Denver
+30097,MT,Sweet Grass County,Billings area,America/Denver
+30099,MT,Teton County,Helena area,America/Denver
+30101,MT,Toole County,Great Falls area,America/Denver
+30103,MT,Treasure County,Billings area,America/Denver
+30105,MT,Valley County,Billings area,America/Denver
+30107,MT,Wheatland County,Billings area,America/Denver
+30109,MT,Wibaux County,Billings area,America/Denver
+30111,MT,Yellowstone County,Billings area,America/Denver
+31001,NE,Adams County,Hastings area,America/Chicago
+31003,NE,Antelope County,Norfolk area,America/Chicago
+31005,NE,Arthur County,North Platte area,America/Chicago
+31007,NE,Banner County,Scottsbluff area,America/Denver
+31009,NE,Blaine County,North Platte area,America/Chicago
+31011,NE,Boone County,Norfolk area,America/Chicago
+31013,NE,Box Butte County,Scottsbluff area,America/Denver
+31015,NE,Boyd County,Norfolk area,America/Chicago
+31017,NE,Brown County,North Platte area,America/Chicago
+31019,NE,Buffalo County,Kearney area,America/Chicago
+31021,NE,Burt County,Omaha area,America/Chicago
+31023,NE,Butler County,Columbus area,America/Chicago
+31025,NE,Cass County,Omaha area,America/Chicago
+31027,NE,Cedar County,Norfolk area,America/Chicago
+31029,NE,Chase County,North Platte area,America/Chicago
+31031,NE,Cherry County,North Platte area,America/Chicago
+31033,NE,Cheyenne County,Scottsbluff area,America/Denver
+31035,NE,Clay County,Hastings area,America/Chicago
+31037,NE,Colfax County,Columbus area,America/Chicago
+31039,NE,Cuming County,Norfolk area,America/Chicago
+31041,NE,Custer County,Lexington area,America/Chicago
+31043,NE,Dakota County,Sioux City area,America/Chicago
+31045,NE,Dawes County,Scottsbluff area,America/Denver
+31047,NE,Dawson County,Lexington area,America/Chicago
+31049,NE,Deuel County,Scottsbluff area,America/Denver
+31051,NE,Dixon County,Sioux City area,America/Chicago
+31053,NE,Dodge County,Omaha area,America/Chicago
+31055,NE,Douglas County,Omaha area,America/Chicago
+31057,NE,Dundy County,North Platte area,America/Chicago
+31059,NE,Fillmore County,Hastings area,America/Chicago
+31061,NE,Franklin County,Kearney area,America/Chicago
+31063,NE,Frontier County,Lexington area,America/Chicago
+31065,NE,Furnas County,Lexington area,America/Chicago
+31067,NE,Gage County,Lincoln area,America/Chicago
+31069,NE,Garden County,Scottsbluff area,America/Denver
+31071,NE,Garfield County,Grand Island area,America/Chicago
+31073,NE,Gosper County,Lexington area,America/Chicago
+31075,NE,Grant County,North Platte area,America/Chicago
+31077,NE,Greeley County,Grand Island area,America/Chicago
+31079,NE,Hall County,Grand Island area,America/Chicago
+31081,NE,Hamilton County,Grand Island area,America/Chicago
+31083,NE,Harlan County,Lexington area,America/Chicago
+31085,NE,Hayes County,North Platte area,America/Chicago
+31087,NE,Hitchcock County,North Platte area,America/Chicago
+31089,NE,Holt County,Norfolk area,America/Chicago
+31091,NE,Hooker County,North Platte area,America/Chicago
+31093,NE,Howard County,Grand Island area,America/Chicago
+31095,NE,Jefferson County,Lincoln area,America/Chicago
+31097,NE,Johnson County,Lincoln area,America/Chicago
+31099,NE,Kearney County,Kearney area,America/Chicago
+31101,NE,Keith County,North Platte area,America/Chicago
+31103,NE,Keya Paha County,North Platte area,America/Chicago
+31105,NE,Kimball County,Scottsbluff area,America/Denver
+31107,NE,Knox County,Norfolk area,America/Chicago
+31109,NE,Lancaster County,Lincoln area,America/Chicago
+31111,NE,Lincoln County,North Platte area,America/Chicago
+31113,NE,Logan County,North Platte area,America/Chicago
+31115,NE,Loup County,North Platte area,America/Chicago
+31117,NE,McPherson County,North Platte area,America/Chicago
+31119,NE,Madison County,Norfolk area,America/Chicago
+31121,NE,Merrick County,Grand Island area,America/Chicago
+31123,NE,Morrill County,Scottsbluff area,America/Denver
+31125,NE,Nance County,Grand Island area,America/Chicago
+31127,NE,Nemaha County,Omaha area,America/Chicago
+31129,NE,Nuckolls County,Hastings area,America/Chicago
+31131,NE,Otoe County,Omaha area,America/Chicago
+31133,NE,Pawnee County,Lincoln area,America/Chicago
+31135,NE,Perkins County,North Platte area,America/Chicago
+31137,NE,Phelps County,Lexington area,America/Chicago
+31139,NE,Pierce County,Norfolk area,America/Chicago
+31141,NE,Platte County,Columbus area,America/Chicago
+31143,NE,Polk County,Grand Island area,America/Chicago
+31145,NE,Red Willow County,Lexington area,America/Chicago
+31147,NE,Richardson County,Lincoln area,America/Chicago
+31149,NE,Rock County,North Platte area,America/Chicago
+31151,NE,Saline County,Lincoln area,America/Chicago
+31153,NE,Sarpy County,Omaha area,America/Chicago
+31155,NE,Saunders County,Omaha area,America/Chicago
+31157,NE,Scotts Bluff County,Scottsbluff area,America/Denver
+31159,NE,Seward County,Lincoln area,America/Chicago
+31161,NE,Sheridan County,Scottsbluff area,America/Denver
+31163,NE,Sherman County,Grand Island area,America/Chicago
+31165,NE,Sioux County,Scottsbluff area,America/Denver
+31167,NE,Stanton County,Norfolk area,America/Chicago
+31169,NE,Thayer County,Hastings area,America/Chicago
+31171,NE,Thomas County,North Platte area,America/Chicago
+31173,NE,Thurston County,Sioux City area,America/Chicago
+31175,NE,Valley County,Grand Island area,America/Chicago
+31177,NE,Washington County,Omaha area,America/Chicago
+31179,NE,Wayne County,Norfolk area,America/Chicago
+31181,NE,Webster County,Hastings area,America/Chicago
+31183,NE,Wheeler County,Norfolk area,America/Chicago
+31185,NE,York County,Lincoln area,America/Chicago
+32001,NV,Churchill County,Reno area,America/Los_Angeles
+32003,NV,Clark County,Las Vegas area,America/Los_Angeles
+32005,NV,Douglas County,Reno area,America/Los_Angeles
+32007,NV,Elko County,Elko area,America/Los_Angeles
+32009,NV,Esmeralda County,Las Vegas area,America/Los_Angeles
+32011,NV,Eureka County,Elko area,America/Los_Angeles
+32013,NV,Humboldt County,Winnemucca area,America/Los_Angeles
+32015,NV,Lander County,Elko area,America/Los_Angeles
+32017,NV,Lincoln County,Las Vegas area,America/Los_Angeles
+32019,NV,Lyon County,Reno area,America/Los_Angeles
+32021,NV,Mineral County,Reno area,America/Los_Angeles
+32023,NV,Nye County,Las Vegas area,America/Los_Angeles
+32027,NV,Pershing County,Reno area,America/Los_Angeles
+32029,NV,Storey County,Reno area,America/Los_Angeles
+32031,NV,Washoe County,Reno area,America/Los_Angeles
+32033,NV,White Pine County,Elko area,America/Los_Angeles
+32510,NV,Carson City,Reno area,America/Los_Angeles
+33001,NH,Belknap County,Boston area,America/New_York
+33003,NH,Carroll County,Boston area,America/New_York
+33005,NH,Cheshire County,Keene area,America/New_York
+33007,NH,Coos County,Lebanon area,America/New_York
+33009,NH,Grafton County,Lebanon area,America/New_York
+33011,NH,Hillsborough County,Boston area,America/New_York
+33013,NH,Merrimack County,Boston area,America/New_York
+33015,NH,Rockingham County,Boston area,America/New_York
+33017,NH,Strafford County,Boston area,America/New_York
+33019,NH,Sullivan County,Lebanon area,America/New_York
+34001,NJ,Atlantic County,Philadelphia area,America/New_York
+34003,NJ,Bergen County,New York area,America/New_York
+34005,NJ,Burlington County,Philadelphia area,America/New_York
+34007,NJ,Camden County,Philadelphia area,America/New_York
+34009,NJ,Cape May County,Philadelphia area,America/New_York
+34011,NJ,Cumberland County,Philadelphia area,America/New_York
+34013,NJ,Essex County,New York area,America/New_York
+34015,NJ,Gloucester County,Philadelphia area,America/New_York
+34017,NJ,Hudson County,New York area,America/New_York
+34019,NJ,Hunterdon County,New York area,America/New_York
+34021,NJ,Mercer County,New York area,America/New_York
+34023,NJ,Middlesex County,New York area,America/New_York
+34025,NJ,Monmouth County,New York area,America/New_York
+34027,NJ,Morris County,New York area,America/New_York
+34029,NJ,Ocean County,New York area,America/New_York
+34031,NJ,Passaic County,New York area,America/New_York
+34033,NJ,Salem County,Philadelphia area,America/New_York
+34035,NJ,Somerset County,New York area,America/New_York
+34037,NJ,Sussex County,New York area,America/New_York
+34039,NJ,Union County,New York area,America/New_York
+34041,NJ,Warren County,Allentown area,America/New_York
+35001,NM,Bernalillo County,Albuquerque area,America/Denver
+35003,NM,Catron County,Silver City area,America/Denver
+35005,NM,Chaves County,Roswell area,America/Denver
+35006,NM,Cibola County,Gallup area,America/Denver
+35007,NM,Colfax County,Albuquerque area,America/Denver
+35009,NM,Curry County,Clovis area,America/Denver
+35011,NM,De Baca County,Clovis area,America/Denver
+35013,NM,Doña Ana County,El Paso area,America/Denver
+35015,NM,Eddy County,Carlsbad area,America/Denver
+35017,NM,Grant County,Silver City area,America/Denver
+35019,NM,Guadalupe County,Albuquerque area,America/Denver
+35021,NM,Harding County,Albuquerque area,America/Denver
+35023,NM,Hidalgo County,Silver City area,America/Denver
+35025,NM,Lea County,Hobbs area,America/Denver
+35027,NM,Lincoln County,Ruidoso area,America/Denver
+35028,NM,Los Alamos County,Albuquerque area,America/Denver
+35029,NM,Luna County,Deming area,America/Denver
+35031,NM,McKinley County,Gallup area,America/Denver
+35033,NM,Mora County,Albuquerque area,America/Denver
+35035,NM,Otero County,Alamogordo area,America/Denver
+35037,NM,Quay County,Clovis area,America/Denver
+35039,NM,Rio Arriba County,Albuquerque area,America/Denver
+35041,NM,Roosevelt County,Clovis area,America/Denver
+35043,NM,Sandoval County,Albuquerque area,America/Denver
+35045,NM,San Juan County,Farmington area,America/Denver
+35047,NM,San Miguel County,Albuquerque area,America/Denver
+35049,NM,Santa Fe County,Albuquerque area,America/Denver
+35051,NM,Sierra County,El Paso area,America/Denver
+35053,NM,Socorro County,Albuquerque area,America/Denver
+35055,NM,Taos County,Taos area,America/Denver
+35057,NM,Torrance County,Albuquerque area,America/Denver
+35059,NM,Union County,Albuquerque area,America/Denver
+35061,NM,Valencia County,Albuquerque area,America/Denver
+36001,NY,Albany County,Albany area,America/New_York
+36003,NY,Allegany County,Buffalo area,America/New_York
+36005,NY,Bronx County,New York area,America/New_York
+36007,NY,Broome County,Binghamton area,America/New_York
+36009,NY,Cattaraugus County,Buffalo area,America/New_York
+36011,NY,Cayuga County,Syracuse area,America/New_York
+36013,NY,Chautauqua County,Jamestown area,America/New_York
+36015,NY,Chemung County,Elmira area,America/New_York
+36017,NY,Chenango County,Binghamton area,America/New_York
+36019,NY,Clinton County,Plattsburgh area,America/New_York
+36021,NY,Columbia County,Albany area,America/New_York
+36023,NY,Cortland County,Ithaca area,America/New_York
+36025,NY,Delaware County,Oneonta area,America/New_York
+36027,NY,Dutchess County,New York area,America/New_York
+36029,NY,Erie County,Buffalo area,America/New_York
+36031,NY,Essex County,Albany area,America/New_York
+36033,NY,Franklin County,Plattsburgh area,America/New_York
+36035,NY,Fulton County,Albany area,America/New_York
+36037,NY,Genesee County,Rochester area,America/New_York
+36039,NY,Greene County,Albany area,America/New_York
+36041,NY,Hamilton County,Utica area,America/New_York
+36043,NY,Herkimer County,Utica area,America/New_York
+36045,NY,Jefferson County,Watertown area,America/New_York
+36047,NY,Kings County,New York area,America/New_York
+36049,NY,Lewis County,Utica area,America/New_York
+36051,NY,Livingston County,Rochester area,America/New_York
+36053,NY,Madison County,Syracuse area,America/New_York
+36055,NY,Monroe County,Rochester area,America/New_York
+36057,NY,Montgomery County,Albany area,America/New_York
+36059,NY,Nassau County,New York area,America/New_York
+36061,NY,New York County,New York area,America/New_York
+36063,NY,Niagara County,Buffalo area,America/New_York
+36065,NY,Oneida County,Utica area,America/New_York
+36067,NY,Onondaga County,Syracuse area,America/New_York
+36069,NY,Ontario County,Rochester area,America/New_York
+36071,NY,Orange County,New York area,America/New_York
+36073,NY,Orleans County,Rochester area,America/New_York
+36075,NY,Oswego County,Syracuse area,America/New_York
+36077,NY,Otsego County,Oneonta area,America/New_York
+36079,NY,Putnam County,New York area,America/New_York
+36081,NY,Queens County,New York area,America/New_York
+36083,NY,Rensselaer County,Albany area,America/New_York
+36085,NY,Richmond County,New York area,America/New_York
+36087,NY,Rockland County,New York area,America/New_York
+36089,NY,St. Lawrence County,Massena area,America/New_York
+36091,NY,Saratoga County,Albany area,America/New_York
+36093,NY,Schenectady County,Albany area,America/New_York
+36095,NY,Schoharie County,Albany area,America/New_York
+36097,NY,Schuyler County,Elmira area,America/New_York
+36099,NY,Seneca County,Rochester area,America/New_York
+36101,NY,Steuben County,Elmira area,America/New_York
+36103,NY,Suffolk County,New York area,America/New_York
+36105,NY,Sullivan County,New York area,America/New_York
+36107,NY,Tioga County,Binghamton area,America/New_York
+36109,NY,Tompkins County,Ithaca area,America/New_York
+36111,NY,Ulster County,New York area,America/New_York
+36113,NY,Warren County,Albany area,America/New_York
+36115,NY,Washington County,Albany area,America/New_York
+36117,NY,Wayne County,Rochester area,America/New_York
+36119,NY,Westchester County,New York area,America/New_York
+36121,NY,Wyoming County,Rochester area,America/New_York
+36123,NY,Yates County,Rochester area,America/New_York
+37001,NC,Alamance County,Triad,America/New_York
+37003,NC,Alexander County,High Country and Foothills,America/New_York
+37005,NC,Alleghany County,High Country and Foothills,America/New_York
+37007,NC,Anson County,Charlotte,America/New_York
+37009,NC,Ashe County,High Country and Foothills,America/New_York
+37011,NC,Avery County,High Country and Foothills,America/New_York
+37013,NC,Beaufort County,Eastern,America/New_York
+37015,NC,Bertie County,Outer Banks and Northeast,America/New_York
+37017,NC,Bladen County,Wilmington and Southeast,America/New_York
+37019,NC,Brunswick County,Wilmington and Southeast,America/New_York
+37021,NC,Buncombe County,Asheville and Mountains,America/New_York
+37023,NC,Burke County,High Country and Foothills,America/New_York
+37025,NC,Cabarrus County,Charlotte,America/New_York
+37027,NC,Caldwell County,High Country and Foothills,America/New_York
+37029,NC,Camden County,Outer Banks and Northeast,America/New_York
+37031,NC,Carteret County,Eastern,America/New_York
+37033,NC,Caswell County,Triad,America/New_York
+37035,NC,Catawba County,High Country and Foothills,America/New_York
+37037,NC,Chatham County,Triangle,America/New_York
+37039,NC,Cherokee County,Asheville and Mountains,America/New_York
+37041,NC,Chowan County,Outer Banks and Northeast,America/New_York
+37043,NC,Clay County,Asheville and Mountains,America/New_York
+37045,NC,Cleveland County,Charlotte,America/New_York
+37047,NC,Columbus County,Wilmington and Southeast,America/New_York
+37049,NC,Craven County,Eastern,America/New_York
+37051,NC,Cumberland County,Sandhills,America/New_York
+37053,NC,Currituck County,Outer Banks and Northeast,America/New_York
+37055,NC,Dare County,Outer Banks and Northeast,America/New_York
+37057,NC,Davidson County,Triad,America/New_York
+37059,NC,Davie County,Triad,America/New_York
+37061,NC,Duplin County,Wilmington and Southeast,America/New_York
+37063,NC,Durham County,Triangle,America/New_York
+37065,NC,Edgecombe County,Eastern,America/New_York
+37067,NC,Forsyth County,Triad,America/New_York
+37069,NC,Franklin County,Triangle,America/New_York
+37071,NC,Gaston County,Charlotte,America/New_York
+37073,NC,Gates County,Outer Banks and Northeast,America/New_York
+37075,NC,Graham County,Asheville and Mountains,America/New_York
+37077,NC,Granville County,Triangle,America/New_York
+37079,NC,Greene County,Eastern,America/New_York
+37081,NC,Guilford County,Triad,America/New_York
+37083,NC,Halifax County,Eastern,America/New_York
+37085,NC,Harnett County,Triangle,America/New_York
+37087,NC,Haywood County,Asheville and Mountains,America/New_York
+37089,NC,Henderson County,Asheville and Mountains,America/New_York
+37091,NC,Hertford County,Outer Banks and Northeast,America/New_York
+37093,NC,Hoke County,Sandhills,America/New_York
+37095,NC,Hyde County,Outer Banks and Northeast,America/New_York
+37097,NC,Iredell County,Charlotte,America/New_York
+37099,NC,Jackson County,Asheville and Mountains,America/New_York
+37101,NC,Johnston County,Triangle,America/New_York
+37103,NC,Jones County,Eastern,America/New_York
+37105,NC,Lee County,Triangle,America/New_York
+37107,NC,Lenoir County,Eastern,America/New_York
+37109,NC,Lincoln County,Charlotte,America/New_York
+37111,NC,McDowell County,Asheville and Mountains,America/New_York
+37113,NC,Macon County,Asheville and Mountains,America/New_York
+37115,NC,Madison County,Asheville and Mountains,America/New_York
+37117,NC,Martin County,Outer Banks and Northeast,America/New_York
+37119,NC,Mecklenburg County,Charlotte,America/New_York
+37121,NC,Mitchell County,Asheville and Mountains,America/New_York
+37123,NC,Montgomery County,Sandhills,America/New_York
+37125,NC,Moore County,Sandhills,America/New_York
+37127,NC,Nash County,Eastern,America/New_York
+37129,NC,New Hanover County,Wilmington and Southeast,America/New_York
+37131,NC,Northampton County,Eastern,America/New_York
+37133,NC,Onslow County,Wilmington and Southeast,America/New_York
+37135,NC,Orange County,Triangle,America/New_York
+37137,NC,Pamlico County,Eastern,America/New_York
+37139,NC,Pasquotank County,Outer Banks and Northeast,America/New_York
+37141,NC,Pender County,Wilmington and Southeast,America/New_York
+37143,NC,Perquimans County,Outer Banks and Northeast,America/New_York
+37145,NC,Person County,Triangle,America/New_York
+37147,NC,Pitt County,Eastern,America/New_York
+37149,NC,Polk County,Asheville and Mountains,America/New_York
+37151,NC,Randolph County,Triad,America/New_York
+37153,NC,Richmond County,Sandhills,America/New_York
+37155,NC,Robeson County,Sandhills,America/New_York
+37157,NC,Rockingham County,Triad,America/New_York
+37159,NC,Rowan County,Charlotte,America/New_York
+37161,NC,Rutherford County,Asheville and Mountains,America/New_York
+37163,NC,Sampson County,Sandhills,America/New_York
+37165,NC,Scotland County,Sandhills,America/New_York
+37167,NC,Stanly County,Charlotte,America/New_York
+37169,NC,Stokes County,Triad,America/New_York
+37171,NC,Surry County,Triad,America/New_York
+37173,NC,Swain County,Asheville and Mountains,America/New_York
+37175,NC,Transylvania County,Asheville and Mountains,America/New_York
+37177,NC,Tyrrell County,Outer Banks and Northeast,America/New_York
+37179,NC,Union County,Charlotte,America/New_York
+37181,NC,Vance County,Triangle,America/New_York
+37183,NC,Wake County,Triangle,America/New_York
+37185,NC,Warren County,Triangle,America/New_York
+37187,NC,Washington County,Outer Banks and Northeast,America/New_York
+37189,NC,Watauga County,High Country and Foothills,America/New_York
+37191,NC,Wayne County,Eastern,America/New_York
+37193,NC,Wilkes County,High Country and Foothills,America/New_York
+37195,NC,Wilson County,Eastern,America/New_York
+37197,NC,Yadkin County,Triad,America/New_York
+37199,NC,Yancey County,Asheville and Mountains,America/New_York
+38001,ND,Adams County,Dickinson area,America/Denver
+38003,ND,Barnes County,Fargo area,America/Chicago
+38005,ND,Benson County,Minot area,America/Chicago
+38007,ND,Billings County,Dickinson area,America/Denver
+38009,ND,Bottineau County,Minot area,America/Chicago
+38011,ND,Bowman County,Dickinson area,America/Denver
+38013,ND,Burke County,Minot area,America/Chicago
+38015,ND,Burleigh County,Bismarck area,America/Chicago
+38017,ND,Cass County,Fargo area,America/Chicago
+38019,ND,Cavalier County,Grand Forks area,America/Chicago
+38021,ND,Dickey County,Jamestown area,America/Chicago
+38023,ND,Divide County,Williston area,America/Chicago
+38025,ND,Dunn County,Dickinson area,America/Denver
+38027,ND,Eddy County,Jamestown area,America/Chicago
+38029,ND,Emmons County,Bismarck area,America/Chicago
+38031,ND,Foster County,Jamestown area,America/Chicago
+38033,ND,Golden Valley County,Dickinson area,America/Denver
+38035,ND,Grand Forks County,Grand Forks area,America/Chicago
+38037,ND,Grant County,Bismarck area,America/Chicago
+38039,ND,Griggs County,Jamestown area,America/Chicago
+38041,ND,Hettinger County,Dickinson area,America/Denver
+38043,ND,Kidder County,Bismarck area,America/Chicago
+38045,ND,LaMoure County,Jamestown area,America/Chicago
+38047,ND,Logan County,Jamestown area,America/Chicago
+38049,ND,McHenry County,Minot area,America/Chicago
+38051,ND,McIntosh County,Jamestown area,America/Chicago
+38053,ND,McKenzie County,Williston area,America/Chicago
+38055,ND,McLean County,Bismarck area,America/Chicago
+38057,ND,Mercer County,Bismarck area,America/Chicago
+38059,ND,Morton County,Bismarck area,America/Chicago
+38061,ND,Mountrail County,Minot area,America/Chicago
+38063,ND,Nelson County,Grand Forks area,America/Chicago
+38065,ND,Oliver County,Bismarck area,America/Chicago
+38067,ND,Pembina County,Grand Forks area,America/Chicago
+38069,ND,Pierce County,Minot area,America/Chicago
+38071,ND,Ramsey County,Grand Forks area,America/Chicago
+38073,ND,Ransom County,Fargo area,America/Chicago
+38075,ND,Renville County,Minot area,America/Chicago
+38077,ND,Richland County,Fargo area,America/Chicago
+38079,ND,Rolette County,Minot area,America/Chicago
+38081,ND,Sargent County,Fargo area,America/Chicago
+38083,ND,Sheridan County,Bismarck area,America/Chicago
+38085,ND,Sioux County,Bismarck area,America/Chicago
+38087,ND,Slope County,Dickinson area,America/Denver
+38089,ND,Stark County,Dickinson area,America/Denver
+38091,ND,Steele County,Grand Forks area,America/Chicago
+38093,ND,Stutsman County,Jamestown area,America/Chicago
+38095,ND,Towner County,Minot area,America/Chicago
+38097,ND,Traill County,Grand Forks area,America/Chicago
+38099,ND,Walsh County,Grand Forks area,America/Chicago
+38101,ND,Ward County,Minot area,America/Chicago
+38103,ND,Wells County,Jamestown area,America/Chicago
+38105,ND,Williams County,Williston area,America/Chicago
+39001,OH,Adams County,Cincinnati area,America/New_York
+39003,OH,Allen County,Lima area,America/New_York
+39005,OH,Ashland County,Mansfield area,America/New_York
+39007,OH,Ashtabula County,Cleveland area,America/New_York
+39009,OH,Athens County,Columbus area,America/New_York
+39011,OH,Auglaize County,Lima area,America/New_York
+39013,OH,Belmont County,Wheeling area,America/New_York
+39015,OH,Brown County,Cincinnati area,America/New_York
+39017,OH,Butler County,Cincinnati area,America/New_York
+39019,OH,Carroll County,Cleveland area,America/New_York
+39021,OH,Champaign County,Dayton area,America/New_York
+39023,OH,Clark County,Dayton area,America/New_York
+39025,OH,Clermont County,Cincinnati area,America/New_York
+39027,OH,Clinton County,Cincinnati area,America/New_York
+39029,OH,Columbiana County,Youngstown area,America/New_York
+39031,OH,Coshocton County,Cleveland area,America/New_York
+39033,OH,Crawford County,Mansfield area,America/New_York
+39035,OH,Cuyahoga County,Cleveland area,America/New_York
+39037,OH,Darke County,Dayton area,America/New_York
+39039,OH,Defiance County,Defiance area,America/New_York
+39041,OH,Delaware County,Columbus area,America/New_York
+39043,OH,Erie County,Cleveland area,America/New_York
+39045,OH,Fairfield County,Columbus area,America/New_York
+39047,OH,Fayette County,Columbus area,America/New_York
+39049,OH,Franklin County,Columbus area,America/New_York
+39051,OH,Fulton County,Toledo area,America/New_York
+39053,OH,Gallia County,Gallipolis area,America/New_York
+39055,OH,Geauga County,Cleveland area,America/New_York
+39057,OH,Greene County,Dayton area,America/New_York
+39059,OH,Guernsey County,Columbus area,America/New_York
+39061,OH,Hamilton County,Cincinnati area,America/New_York
+39063,OH,Hancock County,Findlay area,America/New_York
+39065,OH,Hardin County,Columbus area,America/New_York
+39067,OH,Harrison County,Pittsburgh area,America/New_York
+39069,OH,Henry County,Toledo area,America/New_York
+39071,OH,Highland County,Cincinnati area,America/New_York
+39073,OH,Hocking County,Columbus area,America/New_York
+39075,OH,Holmes County,Cleveland area,America/New_York
+39077,OH,Huron County,Cleveland area,America/New_York
+39079,OH,Jackson County,Gallipolis area,America/New_York
+39081,OH,Jefferson County,Pittsburgh area,America/New_York
+39083,OH,Knox County,Columbus area,America/New_York
+39085,OH,Lake County,Cleveland area,America/New_York
+39087,OH,Lawrence County,Charleston area,America/New_York
+39089,OH,Licking County,Columbus area,America/New_York
+39091,OH,Logan County,Columbus area,America/New_York
+39093,OH,Lorain County,Cleveland area,America/New_York
+39095,OH,Lucas County,Toledo area,America/New_York
+39097,OH,Madison County,Columbus area,America/New_York
+39099,OH,Mahoning County,Youngstown area,America/New_York
+39101,OH,Marion County,Columbus area,America/New_York
+39103,OH,Medina County,Cleveland area,America/New_York
+39105,OH,Meigs County,Columbus area,America/New_York
+39107,OH,Mercer County,Lima area,America/New_York
+39109,OH,Miami County,Dayton area,America/New_York
+39111,OH,Monroe County,Wheeling area,America/New_York
+39113,OH,Montgomery County,Dayton area,America/New_York
+39115,OH,Morgan County,Columbus area,America/New_York
+39117,OH,Morrow County,Columbus area,America/New_York
+39119,OH,Muskingum County,Columbus area,America/New_York
+39121,OH,Noble County,Columbus area,America/New_York
+39123,OH,Ottawa County,Cleveland area,America/New_York
+39125,OH,Paulding County,Defiance area,America/New_York
+39127,OH,Perry County,Columbus area,America/New_York
+39129,OH,Pickaway County,Columbus area,America/New_York
+39131,OH,Pike County,Columbus area,America/New_York
+39133,OH,Portage County,Cleveland area,America/New_York
+39135,OH,Preble County,Dayton area,America/New_York
+39137,OH,Putnam County,Lima area,America/New_York
+39139,OH,Richland County,Mansfield area,America/New_York
+39141,OH,Ross County,Columbus area,America/New_York
+39143,OH,Sandusky County,Cleveland area,America/New_York
+39145,OH,Scioto County,Charleston area,America/New_York
+39147,OH,Seneca County,Findlay area,America/New_York
+39149,OH,Shelby County,Dayton area,America/New_York
+39151,OH,Stark County,Cleveland area,America/New_York
+39153,OH,Summit County,Cleveland area,America/New_York
+39155,OH,Trumbull County,Youngstown area,America/New_York
+39157,OH,Tuscarawas County,Cleveland area,America/New_York
+39159,OH,Union County,Columbus area,America/New_York
+39161,OH,Van Wert County,Lima area,America/New_York
+39163,OH,Vinton County,Columbus area,America/New_York
+39165,OH,Warren County,Cincinnati area,America/New_York
+39167,OH,Washington County,Parkersburg area,America/New_York
+39169,OH,Wayne County,Cleveland area,America/New_York
+39171,OH,Williams County,Defiance area,America/New_York
+39173,OH,Wood County,Toledo area,America/New_York
+39175,OH,Wyandot County,Columbus area,America/New_York
+40001,OK,Adair County,Tahlequah area,America/Chicago
+40003,OK,Alfalfa County,Enid area,America/Chicago
+40005,OK,Atoka County,Dallas area,America/Chicago
+40007,OK,Beaver County,Guymon area,America/Chicago
+40009,OK,Beckham County,Weatherford area,America/Chicago
+40011,OK,Blaine County,Oklahoma City area,America/Chicago
+40013,OK,Bryan County,Dallas area,America/Chicago
+40015,OK,Caddo County,Oklahoma City area,America/Chicago
+40017,OK,Canadian County,Oklahoma City area,America/Chicago
+40019,OK,Carter County,Ardmore area,America/Chicago
+40021,OK,Cherokee County,Tahlequah area,America/Chicago
+40023,OK,Choctaw County,Dallas area,America/Chicago
+40025,OK,Cimarron County,Guymon area,America/Chicago
+40027,OK,Cleveland County,Oklahoma City area,America/Chicago
+40029,OK,Coal County,Ada area,America/Chicago
+40031,OK,Comanche County,Lawton area,America/Chicago
+40033,OK,Cotton County,Lawton area,America/Chicago
+40035,OK,Craig County,Joplin area,America/Chicago
+40037,OK,Creek County,Tulsa area,America/Chicago
+40039,OK,Custer County,Weatherford area,America/Chicago
+40041,OK,Delaware County,Joplin area,America/Chicago
+40043,OK,Dewey County,Weatherford area,America/Chicago
+40045,OK,Ellis County,Woodward area,America/Chicago
+40047,OK,Garfield County,Enid area,America/Chicago
+40049,OK,Garvin County,Oklahoma City area,America/Chicago
+40051,OK,Grady County,Oklahoma City area,America/Chicago
+40053,OK,Grant County,Enid area,America/Chicago
+40055,OK,Greer County,Weatherford area,America/Chicago
+40057,OK,Harmon County,Altus area,America/Chicago
+40059,OK,Harper County,Woodward area,America/Chicago
+40061,OK,Haskell County,Fort Smith area,America/Chicago
+40063,OK,Hughes County,McAlester area,America/Chicago
+40065,OK,Jackson County,Altus area,America/Chicago
+40067,OK,Jefferson County,Lawton area,America/Chicago
+40069,OK,Johnston County,Ada area,America/Chicago
+40071,OK,Kay County,Ponca City area,America/Chicago
+40073,OK,Kingfisher County,Oklahoma City area,America/Chicago
+40075,OK,Kiowa County,Weatherford area,America/Chicago
+40077,OK,Latimer County,McAlester area,America/Chicago
+40079,OK,Le Flore County,Fort Smith area,America/Chicago
+40081,OK,Lincoln County,Oklahoma City area,America/Chicago
+40083,OK,Logan County,Oklahoma City area,America/Chicago
+40085,OK,Love County,Ardmore area,America/Chicago
+40087,OK,McClain County,Oklahoma City area,America/Chicago
+40089,OK,McCurtain County,McAlester area,America/Chicago
+40091,OK,McIntosh County,Tulsa area,America/Chicago
+40093,OK,Major County,Woodward area,America/Chicago
+40095,OK,Marshall County,Dallas area,America/Chicago
+40097,OK,Mayes County,Tulsa area,America/Chicago
+40099,OK,Murray County,Ardmore area,America/Chicago
+40101,OK,Muskogee County,Tulsa area,America/Chicago
+40103,OK,Noble County,Stillwater area,America/Chicago
+40105,OK,Nowata County,Tulsa area,America/Chicago
+40107,OK,Okfuskee County,Tulsa area,America/Chicago
+40109,OK,Oklahoma County,Oklahoma City area,America/Chicago
+40111,OK,Okmulgee County,Tulsa area,America/Chicago
+40113,OK,Osage County,Tulsa area,America/Chicago
+40115,OK,Ottawa County,Joplin area,America/Chicago
+40117,OK,Pawnee County,Tulsa area,America/Chicago
+40119,OK,Payne County,Stillwater area,America/Chicago
+40121,OK,Pittsburg County,McAlester area,America/Chicago
+40123,OK,Pontotoc County,Ada area,America/Chicago
+40125,OK,Pottawatomie County,Oklahoma City area,America/Chicago
+40127,OK,Pushmataha County,McAlester area,America/Chicago
+40129,OK,Roger Mills County,Weatherford area,America/Chicago
+40131,OK,Rogers County,Tulsa area,America/Chicago
+40133,OK,Seminole County,Oklahoma City area,America/Chicago
+40135,OK,Sequoyah County,Fort Smith area,America/Chicago
+40137,OK,Stephens County,Lawton area,America/Chicago
+40139,OK,Texas County,Guymon area,America/Chicago
+40141,OK,Tillman County,Altus area,America/Chicago
+40143,OK,Tulsa County,Tulsa area,America/Chicago
+40145,OK,Wagoner County,Tulsa area,America/Chicago
+40147,OK,Washington County,Tulsa area,America/Chicago
+40149,OK,Washita County,Weatherford area,America/Chicago
+40151,OK,Woods County,Woodward area,America/Chicago
+40153,OK,Woodward County,Woodward area,America/Chicago
+41001,OR,Baker County,Baker City area,America/Los_Angeles
+41003,OR,Benton County,Portland area,America/Los_Angeles
+41005,OR,Clackamas County,Portland area,America/Los_Angeles
+41007,OR,Clatsop County,Astoria area,America/Los_Angeles
+41009,OR,Columbia County,Portland area,America/Los_Angeles
+41011,OR,Coos County,Coos Bay area,America/Los_Angeles
+41013,OR,Crook County,Bend area,America/Los_Angeles
+41015,OR,Curry County,Brookings area,America/Los_Angeles
+41017,OR,Deschutes County,Bend area,America/Los_Angeles
+41019,OR,Douglas County,Roseburg area,America/Los_Angeles
+41021,OR,Gilliam County,Hermiston area,America/Los_Angeles
+41023,OR,Grant County,Baker City area,America/Los_Angeles
+41025,OR,Harney County,Boise City area,America/Los_Angeles
+41027,OR,Hood River County,Hood River area,America/Los_Angeles
+41029,OR,Jackson County,Medford area,America/Los_Angeles
+41031,OR,Jefferson County,Bend area,America/Los_Angeles
+41033,OR,Josephine County,Medford area,America/Los_Angeles
+41035,OR,Klamath County,Klamath Falls area,America/Los_Angeles
+41037,OR,Lake County,Klamath Falls area,America/Los_Angeles
+41039,OR,Lane County,Eugene area,America/Los_Angeles
+41041,OR,Lincoln County,Newport area,America/Los_Angeles
+41043,OR,Linn County,Portland area,America/Los_Angeles
+41045,OR,Malheur County,Boise City area,America/Los_Angeles
+41047,OR,Marion County,Portland area,America/Los_Angeles
+41049,OR,Morrow County,Hermiston area,America/Los_Angeles
+41051,OR,Multnomah County,Portland area,America/Los_Angeles
+41053,OR,Polk County,Portland area,America/Los_Angeles
+41055,OR,Sherman County,The Dalles area,America/Los_Angeles
+41057,OR,Tillamook County,Portland area,America/Los_Angeles
+41059,OR,Umatilla County,Hermiston area,America/Los_Angeles
+41061,OR,Union County,La Grande area,America/Los_Angeles
+41063,OR,Wallowa County,La Grande area,America/Los_Angeles
+41065,OR,Wasco County,The Dalles area,America/Los_Angeles
+41067,OR,Washington County,Portland area,America/Los_Angeles
+41069,OR,Wheeler County,Bend area,America/Los_Angeles
+41071,OR,Yamhill County,Portland area,America/Los_Angeles
+42001,PA,Adams County,Harrisburg area,America/New_York
+42003,PA,Allegheny County,Pittsburgh area,America/New_York
+42005,PA,Armstrong County,Pittsburgh area,America/New_York
+42007,PA,Beaver County,Pittsburgh area,America/New_York
+42009,PA,Bedford County,Johnstown area,America/New_York
+42011,PA,Berks County,Philadelphia area,America/New_York
+42013,PA,Blair County,Altoona area,America/New_York
+42015,PA,Bradford County,Sayre area,America/New_York
+42017,PA,Bucks County,Philadelphia area,America/New_York
+42019,PA,Butler County,Pittsburgh area,America/New_York
+42021,PA,Cambria County,Johnstown area,America/New_York
+42023,PA,Cameron County,St. Marys area,America/New_York
+42025,PA,Carbon County,Allentown area,America/New_York
+42027,PA,Centre County,State College area,America/New_York
+42029,PA,Chester County,Philadelphia area,America/New_York
+42031,PA,Clarion County,Oil City area,America/New_York
+42033,PA,Clearfield County,State College area,America/New_York
+42035,PA,Clinton County,Williamsport area,America/New_York
+42037,PA,Columbia County,Bloomsburg area,America/New_York
+42039,PA,Crawford County,Erie area,America/New_York
+42041,PA,Cumberland County,Harrisburg area,America/New_York
+42043,PA,Dauphin County,Harrisburg area,America/New_York
+42045,PA,Delaware County,Philadelphia area,America/New_York
+42047,PA,Elk County,St. Marys area,America/New_York
+42049,PA,Erie County,Erie area,America/New_York
+42051,PA,Fayette County,Pittsburgh area,America/New_York
+42053,PA,Forest County,Warren area,America/New_York
+42055,PA,Franklin County,Washington area,America/New_York
+42057,PA,Fulton County,Washington area,America/New_York
+42059,PA,Greene County,Pittsburgh area,America/New_York
+42061,PA,Huntingdon County,Altoona area,America/New_York
+42063,PA,Indiana County,Pittsburgh area,America/New_York
+42065,PA,Jefferson County,St. Marys area,America/New_York
+42067,PA,Juniata County,Harrisburg area,America/New_York
+42069,PA,Lackawanna County,Scranton area,America/New_York
+42071,PA,Lancaster County,Lancaster area,America/New_York
+42073,PA,Lawrence County,Pittsburgh area,America/New_York
+42075,PA,Lebanon County,Harrisburg area,America/New_York
+42077,PA,Lehigh County,Allentown area,America/New_York
+42079,PA,Luzerne County,Scranton area,America/New_York
+42081,PA,Lycoming County,Williamsport area,America/New_York
+42083,PA,McKean County,Bradford area,America/New_York
+42085,PA,Mercer County,Pittsburgh area,America/New_York
+42087,PA,Mifflin County,Lewistown area,America/New_York
+42089,PA,Monroe County,Allentown area,America/New_York
+42091,PA,Montgomery County,Philadelphia area,America/New_York
+42093,PA,Montour County,Bloomsburg area,America/New_York
+42095,PA,Northampton County,Allentown area,America/New_York
+42097,PA,Northumberland County,Bloomsburg area,America/New_York
+42099,PA,Perry County,Harrisburg area,America/New_York
+42101,PA,Philadelphia County,Philadelphia area,America/New_York
+42103,PA,Pike County,New York area,America/New_York
+42105,PA,Potter County,Bradford area,America/New_York
+42107,PA,Schuylkill County,Pottsville area,America/New_York
+42109,PA,Snyder County,Bloomsburg area,America/New_York
+42111,PA,Somerset County,Johnstown area,America/New_York
+42113,PA,Sullivan County,Sayre area,America/New_York
+42115,PA,Susquehanna County,Scranton area,America/New_York
+42117,PA,Tioga County,Williamsport area,America/New_York
+42119,PA,Union County,Bloomsburg area,America/New_York
+42121,PA,Venango County,Oil City area,America/New_York
+42123,PA,Warren County,Warren area,America/New_York
+42125,PA,Washington County,Pittsburgh area,America/New_York
+42127,PA,Wayne County,Scranton area,America/New_York
+42129,PA,Westmoreland County,Pittsburgh area,America/New_York
+42131,PA,Wyoming County,Scranton area,America/New_York
+42133,PA,York County,Harrisburg area,America/New_York
+44001,RI,Bristol County,Boston area,America/New_York
+44003,RI,Kent County,Boston area,America/New_York
+44005,RI,Newport County,Boston area,America/New_York
+44007,RI,Providence County,Boston area,America/New_York
+44009,RI,Washington County,Boston area,America/New_York
+45001,SC,Abbeville County,Greenville area,America/New_York
+45003,SC,Aiken County,Augusta area,America/New_York
+45005,SC,Allendale County,Augusta area,America/New_York
+45007,SC,Anderson County,Greenville area,America/New_York
+45009,SC,Bamberg County,Columbia area,America/New_York
+45011,SC,Barnwell County,Augusta area,America/New_York
+45013,SC,Beaufort County,Hilton Head Island area,America/New_York
+45015,SC,Berkeley County,Charleston area,America/New_York
+45017,SC,Calhoun County,Columbia area,America/New_York
+45019,SC,Charleston County,Charleston area,America/New_York
+45021,SC,Cherokee County,Greenville area,America/New_York
+45023,SC,Chester County,Charlotte area,America/New_York
+45025,SC,Chesterfield County,Florence area,America/New_York
+45027,SC,Clarendon County,Columbia area,America/New_York
+45029,SC,Colleton County,Charleston area,America/New_York
+45031,SC,Darlington County,Florence area,America/New_York
+45033,SC,Dillon County,Florence area,America/New_York
+45035,SC,Dorchester County,Charleston area,America/New_York
+45037,SC,Edgefield County,Augusta area,America/New_York
+45039,SC,Fairfield County,Columbia area,America/New_York
+45041,SC,Florence County,Florence area,America/New_York
+45043,SC,Georgetown County,Myrtle Beach area,America/New_York
+45045,SC,Greenville County,Greenville area,America/New_York
+45047,SC,Greenwood County,Greenville area,America/New_York
+45049,SC,Hampton County,Hilton Head Island area,America/New_York
+45051,SC,Horry County,Myrtle Beach area,America/New_York
+45053,SC,Jasper County,Hilton Head Island area,America/New_York
+45055,SC,Kershaw County,Columbia area,America/New_York
+45057,SC,Lancaster County,Charlotte area,America/New_York
+45059,SC,Laurens County,Greenville area,America/New_York
+45061,SC,Lee County,Columbia area,America/New_York
+45063,SC,Lexington County,Columbia area,America/New_York
+45065,SC,McCormick County,Greenville area,America/New_York
+45067,SC,Marion County,Florence area,America/New_York
+45069,SC,Marlboro County,Florence area,America/New_York
+45071,SC,Newberry County,Columbia area,America/New_York
+45073,SC,Oconee County,Greenville area,America/New_York
+45075,SC,Orangeburg County,Columbia area,America/New_York
+45077,SC,Pickens County,Greenville area,America/New_York
+45079,SC,Richland County,Columbia area,America/New_York
+45081,SC,Saluda County,Columbia area,America/New_York
+45083,SC,Spartanburg County,Greenville area,America/New_York
+45085,SC,Sumter County,Columbia area,America/New_York
+45087,SC,Union County,Greenville area,America/New_York
+45089,SC,Williamsburg County,Florence area,America/New_York
+45091,SC,York County,Charlotte area,America/New_York
+46003,SD,Aurora County,Mitchell area,America/Chicago
+46005,SD,Beadle County,Huron area,America/Chicago
+46007,SD,Bennett County,Rapid City area,America/Denver
+46009,SD,Bon Homme County,Yankton area,America/Chicago
+46011,SD,Brookings County,Brookings area,America/Chicago
+46013,SD,Brown County,Aberdeen area,America/Chicago
+46015,SD,Brule County,Mitchell area,America/Chicago
+46017,SD,Buffalo County,Pierre area,America/Chicago
+46019,SD,Butte County,Rapid City area,America/Denver
+46021,SD,Campbell County,Aberdeen area,America/Chicago
+46023,SD,Charles Mix County,Mitchell area,America/Chicago
+46025,SD,Clark County,Watertown area,America/Chicago
+46027,SD,Clay County,Vermillion area,America/Chicago
+46029,SD,Codington County,Watertown area,America/Chicago
+46031,SD,Corson County,Pierre area,America/Chicago
+46033,SD,Custer County,Rapid City area,America/Denver
+46035,SD,Davison County,Mitchell area,America/Chicago
+46037,SD,Day County,Watertown area,America/Chicago
+46039,SD,Deuel County,Brookings area,America/Chicago
+46041,SD,Dewey County,Pierre area,America/Chicago
+46043,SD,Douglas County,Mitchell area,America/Chicago
+46045,SD,Edmunds County,Aberdeen area,America/Chicago
+46047,SD,Fall River County,Rapid City area,America/Denver
+46049,SD,Faulk County,Aberdeen area,America/Chicago
+46051,SD,Grant County,Watertown area,America/Chicago
+46053,SD,Gregory County,Mitchell area,America/Chicago
+46055,SD,Haakon County,Pierre area,America/Chicago
+46057,SD,Hamlin County,Watertown area,America/Chicago
+46059,SD,Hand County,Huron area,America/Chicago
+46061,SD,Hanson County,Mitchell area,America/Chicago
+46063,SD,Harding County,Rapid City area,America/Denver
+46065,SD,Hughes County,Pierre area,America/Chicago
+46067,SD,Hutchinson County,Mitchell area,America/Chicago
+46069,SD,Hyde County,Pierre area,America/Chicago
+46071,SD,Jackson County,Rapid City area,America/Denver
+46073,SD,Jerauld County,Mitchell area,America/Chicago
+46075,SD,Jones County,Pierre area,America/Chicago
+46077,SD,Kingsbury County,Brookings area,America/Chicago
+46079,SD,Lake County,Sioux Falls area,America/Chicago
+46081,SD,Lawrence County,Rapid City area,America/Denver
+46083,SD,Lincoln County,Sioux Falls area,America/Chicago
+46085,SD,Lyman County,Pierre area,America/Chicago
+46087,SD,McCook County,Sioux Falls area,America/Chicago
+46089,SD,McPherson County,Aberdeen area,America/Chicago
+46091,SD,Marshall County,Aberdeen area,America/Chicago
+46093,SD,Meade County,Rapid City area,America/Denver
+46095,SD,Mellette County,Pierre area,America/Chicago
+46097,SD,Miner County,Mitchell area,America/Chicago
+46099,SD,Minnehaha County,Sioux Falls area,America/Chicago
+46101,SD,Moody County,Sioux Falls area,America/Chicago
+46102,SD,Oglala Lakota County,Rapid City area,America/Denver
+46103,SD,Pennington County,Rapid City area,America/Denver
+46105,SD,Perkins County,Rapid City area,America/Denver
+46107,SD,Potter County,Aberdeen area,America/Chicago
+46109,SD,Roberts County,Watertown area,America/Chicago
+46111,SD,Sanborn County,Mitchell area,America/Chicago
+46115,SD,Spink County,Huron area,America/Chicago
+46117,SD,Stanley County,Pierre area,America/Chicago
+46119,SD,Sully County,Pierre area,America/Chicago
+46121,SD,Todd County,Pierre area,America/Chicago
+46123,SD,Tripp County,Pierre area,America/Chicago
+46125,SD,Turner County,Sioux Falls area,America/Chicago
+46127,SD,Union County,Sioux City area,America/Chicago
+46129,SD,Walworth County,Aberdeen area,America/Chicago
+46135,SD,Yankton County,Yankton area,America/Chicago
+46137,SD,Ziebach County,Rapid City area,America/Denver
+47001,TN,Anderson County,Knoxville area,America/New_York
+47003,TN,Bedford County,Nashville area,America/Chicago
+47005,TN,Benton County,Paris area,America/Chicago
+47007,TN,Bledsoe County,Chattanooga area,America/New_York
+47009,TN,Blount County,Knoxville area,America/New_York
+47011,TN,Bradley County,Chattanooga area,America/New_York
+47013,TN,Campbell County,Knoxville area,America/New_York
+47015,TN,Cannon County,Nashville area,America/Chicago
+47017,TN,Carroll County,Paris area,America/Chicago
+47019,TN,Carter County,Johnson City area,America/New_York
+47021,TN,Cheatham County,Nashville area,America/Chicago
+47023,TN,Chester County,Jackson area,America/Chicago
+47025,TN,Claiborne County,Knoxville area,America/New_York
+47027,TN,Clay County,Cookeville area,America/Chicago
+47029,TN,Cocke County,Knoxville area,America/New_York
+47031,TN,Coffee County,Nashville area,America/Chicago
+47033,TN,Crockett County,Jackson area,America/Chicago
+47035,TN,Cumberland County,Crossville area,America/Chicago
+47037,TN,Davidson County,Nashville area,America/Chicago
+47039,TN,Decatur County,Jackson area,America/Chicago
+47041,TN,DeKalb County,Nashville area,America/Chicago
+47043,TN,Dickson County,Nashville area,America/Chicago
+47045,TN,Dyer County,Dyersburg area,America/Chicago
+47047,TN,Fayette County,Memphis area,America/Chicago
+47049,TN,Fentress County,Cookeville area,America/Chicago
+47051,TN,Franklin County,Nashville area,America/Chicago
+47053,TN,Gibson County,Jackson area,America/Chicago
+47055,TN,Giles County,Nashville area,America/Chicago
+47057,TN,Grainger County,Knoxville area,America/New_York
+47059,TN,Greene County,Johnson City area,America/New_York
+47061,TN,Grundy County,Chattanooga area,America/New_York
+47063,TN,Hamblen County,Knoxville area,America/New_York
+47065,TN,Hamilton County,Chattanooga area,America/New_York
+47067,TN,Hancock County,Johnson City area,America/New_York
+47069,TN,Hardeman County,Memphis area,America/Chicago
+47071,TN,Hardin County,Jackson area,America/Chicago
+47073,TN,Hawkins County,Johnson City area,America/New_York
+47075,TN,Haywood County,Jackson area,America/Chicago
+47077,TN,Henderson County,Jackson area,America/Chicago
+47079,TN,Henry County,Paris area,America/Chicago
+47081,TN,Hickman County,Nashville area,America/Chicago
+47083,TN,Houston County,Clarksville area,America/Chicago
+47085,TN,Humphreys County,Nashville area,America/Chicago
+47087,TN,Jackson County,Cookeville area,America/Chicago
+47089,TN,Jefferson County,Knoxville area,America/New_York
+47091,TN,Johnson County,Johnson City area,America/New_York
+47093,TN,Knox County,Knoxville area,America/New_York
+47095,TN,Lake County,Union City area,America/Chicago
+47097,TN,Lauderdale County,Memphis area,America/Chicago
+47099,TN,Lawrence County,Nashville area,America/Chicago
+47101,TN,Lewis County,Nashville area,America/Chicago
+47103,TN,Lincoln County,Huntsville area,America/Chicago
+47105,TN,Loudon County,Knoxville area,America/New_York
+47107,TN,McMinn County,Chattanooga area,America/New_York
+47109,TN,McNairy County,Jackson area,America/Chicago
+47111,TN,Macon County,Nashville area,America/Chicago
+47113,TN,Madison County,Jackson area,America/Chicago
+47115,TN,Marion County,Chattanooga area,America/New_York
+47117,TN,Marshall County,Nashville area,America/Chicago
+47119,TN,Maury County,Nashville area,America/Chicago
+47121,TN,Meigs County,Chattanooga area,America/New_York
+47123,TN,Monroe County,Knoxville area,America/New_York
+47125,TN,Montgomery County,Clarksville area,America/Chicago
+47127,TN,Moore County,Nashville area,America/Chicago
+47129,TN,Morgan County,Knoxville area,America/New_York
+47131,TN,Obion County,Union City area,America/Chicago
+47133,TN,Overton County,Cookeville area,America/Chicago
+47135,TN,Perry County,Nashville area,America/Chicago
+47137,TN,Pickett County,Cookeville area,America/Chicago
+47139,TN,Polk County,Chattanooga area,America/New_York
+47141,TN,Putnam County,Cookeville area,America/Chicago
+47143,TN,Rhea County,Chattanooga area,America/New_York
+47145,TN,Roane County,Knoxville area,America/New_York
+47147,TN,Robertson County,Nashville area,America/Chicago
+47149,TN,Rutherford County,Nashville area,America/Chicago
+47151,TN,Scott County,Knoxville area,America/New_York
+47153,TN,Sequatchie County,Chattanooga area,America/New_York
+47155,TN,Sevier County,Knoxville area,America/New_York
+47157,TN,Shelby County,Memphis area,America/Chicago
+47159,TN,Smith County,Nashville area,America/Chicago
+47161,TN,Stewart County,Clarksville area,America/Chicago
+47163,TN,Sullivan County,Johnson City area,America/New_York
+47165,TN,Sumner County,Nashville area,America/Chicago
+47167,TN,Tipton County,Memphis area,America/Chicago
+47169,TN,Trousdale County,Nashville area,America/Chicago
+47171,TN,Unicoi County,Johnson City area,America/New_York
+47173,TN,Union County,Knoxville area,America/New_York
+47175,TN,Van Buren County,Cookeville area,America/Chicago
+47177,TN,Warren County,McMinnville area,America/Chicago
+47179,TN,Washington County,Johnson City area,America/New_York
+47181,TN,Wayne County,Nashville area,America/Chicago
+47183,TN,Weakley County,Union City area,America/Chicago
+47185,TN,White County,Cookeville area,America/Chicago
+47187,TN,Williamson County,Nashville area,America/Chicago
+47189,TN,Wilson County,Nashville area,America/Chicago
+48001,TX,Anderson County,Palestine area,America/Chicago
+48003,TX,Andrews County,Midland area,America/Chicago
+48005,TX,Angelina County,Lufkin area,America/Chicago
+48007,TX,Aransas County,Corpus Christi area,America/Chicago
+48009,TX,Archer County,Wichita Falls area,America/Chicago
+48011,TX,Armstrong County,Amarillo area,America/Chicago
+48013,TX,Atascosa County,San Antonio area,America/Chicago
+48015,TX,Austin County,Houston area,America/Chicago
+48017,TX,Bailey County,Lubbock area,America/Chicago
+48019,TX,Bandera County,San Antonio area,America/Chicago
+48021,TX,Bastrop County,Austin area,America/Chicago
+48023,TX,Baylor County,Wichita Falls area,America/Chicago
+48025,TX,Bee County,Beeville area,America/Chicago
+48027,TX,Bell County,Killeen area,America/Chicago
+48029,TX,Bexar County,San Antonio area,America/Chicago
+48031,TX,Blanco County,Austin area,America/Chicago
+48033,TX,Borden County,Big Spring area,America/Chicago
+48035,TX,Bosque County,Waco area,America/Chicago
+48037,TX,Bowie County,Texarkana area,America/Chicago
+48039,TX,Brazoria County,Houston area,America/Chicago
+48041,TX,Brazos County,College Station area,America/Chicago
+48043,TX,Brewster County,Town of Pecos area,America/Chicago
+48045,TX,Briscoe County,Amarillo area,America/Chicago
+48047,TX,Brooks County,Corpus Christi area,America/Chicago
+48049,TX,Brown County,Brownwood area,America/Chicago
+48051,TX,Burleson County,College Station area,America/Chicago
+48053,TX,Burnet County,Killeen area,America/Chicago
+48055,TX,Caldwell County,Austin area,America/Chicago
+48057,TX,Calhoun County,Victoria area,America/Chicago
+48059,TX,Callahan County,Abilene area,America/Chicago
+48061,TX,Cameron County,Brownsville area,America/Chicago
+48063,TX,Camp County,Mount Pleasant area,America/Chicago
+48065,TX,Carson County,Amarillo area,America/Chicago
+48067,TX,Cass County,Mount Pleasant area,America/Chicago
+48069,TX,Castro County,Hereford area,America/Chicago
+48071,TX,Chambers County,Houston area,America/Chicago
+48073,TX,Cherokee County,Tyler area,America/Chicago
+48075,TX,Childress County,Vernon area,America/Chicago
+48077,TX,Clay County,Wichita Falls area,America/Chicago
+48079,TX,Cochran County,Lubbock area,America/Chicago
+48081,TX,Coke County,Abilene area,America/Chicago
+48083,TX,Coleman County,Brownwood area,America/Chicago
+48085,TX,Collin County,Dallas area,America/Chicago
+48087,TX,Collingsworth County,Pampa area,America/Chicago
+48089,TX,Colorado County,Houston area,America/Chicago
+48091,TX,Comal County,San Antonio area,America/Chicago
+48093,TX,Comanche County,Stephenville area,America/Chicago
+48095,TX,Concho County,San Angelo area,America/Chicago
+48097,TX,Cooke County,Dallas area,America/Chicago
+48099,TX,Coryell County,Killeen area,America/Chicago
+48101,TX,Cottle County,Lubbock area,America/Chicago
+48103,TX,Crane County,Midland area,America/Chicago
+48105,TX,Crockett County,San Angelo area,America/Chicago
+48107,TX,Crosby County,Lubbock area,America/Chicago
+48109,TX,Culberson County,Town of Pecos area,America/Chicago
+48111,TX,Dallam County,Dumas area,America/Chicago
+48113,TX,Dallas County,Dallas area,America/Chicago
+48115,TX,Dawson County,Midland area,America/Chicago
+48117,TX,Deaf Smith County,Hereford area,America/Chicago
+48119,TX,Delta County,Dallas area,America/Chicago
+48121,TX,Denton County,Dallas area,America/Chicago
+48123,TX,DeWitt County,Victoria area,America/Chicago
+48125,TX,Dickens County,Lubbock area,America/Chicago
+48127,TX,Dimmit County,Eagle Pass area,America/Chicago
+48129,TX,Donley County,Amarillo area,America/Chicago
+48131,TX,Duval County,Corpus Christi area,America/Chicago
+48133,TX,Eastland County,Abilene area,America/Chicago
+48135,TX,Ector County,Midland area,America/Chicago
+48137,TX,Edwards County,Del Rio area,America/Chicago
+48139,TX,Ellis County,Dallas area,America/Chicago
+48141,TX,El Paso County,El Paso area,America/Denver
+48143,TX,Erath County,Stephenville area,America/Chicago
+48145,TX,Falls County,Waco area,America/Chicago
+48147,TX,Fannin County,Dallas area,America/Chicago
+48149,TX,Fayette County,Austin area,America/Chicago
+48151,TX,Fisher County,Abilene area,America/Chicago
+48153,TX,Floyd County,Lubbock area,America/Chicago
+48155,TX,Foard County,Vernon area,America/Chicago
+48157,TX,Fort Bend County,Houston area,America/Chicago
+48159,TX,Franklin County,Mount Pleasant area,America/Chicago
+48161,TX,Freestone County,Palestine area,America/Chicago
+48163,TX,Frio County,San Antonio area,America/Chicago
+48165,TX,Gaines County,Midland area,America/Chicago
+48167,TX,Galveston County,Houston area,America/Chicago
+48169,TX,Garza County,Lubbock area,America/Chicago
+48171,TX,Gillespie County,San Antonio area,America/Chicago
+48173,TX,Glasscock County,Midland area,America/Chicago
+48175,TX,Goliad County,Victoria area,America/Chicago
+48177,TX,Gonzales County,Austin area,America/Chicago
+48179,TX,Gray County,Pampa area,America/Chicago
+48181,TX,Grayson County,Dallas area,America/Chicago
+48183,TX,Gregg County,Longview area,America/Chicago
+48185,TX,Grimes County,College Station area,America/Chicago
+48187,TX,Guadalupe County,San Antonio area,America/Chicago
+48189,TX,Hale County,Lubbock area,America/Chicago
+48191,TX,Hall County,Lubbock area,America/Chicago
+48193,TX,Hamilton County,Killeen area,America/Chicago
+48195,TX,Hansford County,Amarillo area,America/Chicago
+48197,TX,Hardeman County,Vernon area,America/Chicago
+48199,TX,Hardin County,Beaumont area,America/Chicago
+48201,TX,Harris County,Houston area,America/Chicago
+48203,TX,Harrison County,Longview area,America/Chicago
+48205,TX,Hartley County,Amarillo area,America/Chicago
+48207,TX,Haskell County,Abilene area,America/Chicago
+48209,TX,Hays County,Austin area,America/Chicago
+48211,TX,Hemphill County,Pampa area,America/Chicago
+48213,TX,Henderson County,Dallas area,America/Chicago
+48215,TX,Hidalgo County,McAllen area,America/Chicago
+48217,TX,Hill County,Waco area,America/Chicago
+48219,TX,Hockley County,Lubbock area,America/Chicago
+48221,TX,Hood County,Dallas area,America/Chicago
+48223,TX,Hopkins County,Dallas area,America/Chicago
+48225,TX,Houston County,Palestine area,America/Chicago
+48227,TX,Howard County,Big Spring area,America/Chicago
+48229,TX,Hudspeth County,El Paso area,America/Denver
+48231,TX,Hunt County,Dallas area,America/Chicago
+48233,TX,Hutchinson County,Amarillo area,America/Chicago
+48235,TX,Irion County,San Angelo area,America/Chicago
+48237,TX,Jack County,Dallas area,America/Chicago
+48239,TX,Jackson County,Victoria area,America/Chicago
+48241,TX,Jasper County,Beaumont area,America/Chicago
+48243,TX,Jeff Davis County,Town of Pecos area,America/Chicago
+48245,TX,Jefferson County,Beaumont area,America/Chicago
+48247,TX,Jim Hogg County,Zapata area,America/Chicago
+48249,TX,Jim Wells County,Corpus Christi area,America/Chicago
+48251,TX,Johnson County,Dallas area,America/Chicago
+48253,TX,Jones County,Abilene area,America/Chicago
+48255,TX,Karnes County,San Antonio area,America/Chicago
+48257,TX,Kaufman County,Dallas area,America/Chicago
+48259,TX,Kendall County,San Antonio area,America/Chicago
+48261,TX,Kenedy County,Brownsville area,America/Chicago
+48263,TX,Kent County,Lubbock area,America/Chicago
+48265,TX,Kerr County,San Antonio area,America/Chicago
+48267,TX,Kimble County,San Antonio area,America/Chicago
+48269,TX,King County,Lubbock area,America/Chicago
+48271,TX,Kinney County,Uvalde area,America/Chicago
+48273,TX,Kleberg County,Corpus Christi area,America/Chicago
+48275,TX,Knox County,Vernon area,America/Chicago
+48277,TX,Lamar County,Paris area,America/Chicago
+48279,TX,Lamb County,Lubbock area,America/Chicago
+48281,TX,Lampasas County,Killeen area,America/Chicago
+48283,TX,La Salle County,Laredo area,America/Chicago
+48285,TX,Lavaca County,Victoria area,America/Chicago
+48287,TX,Lee County,College Station area,America/Chicago
+48289,TX,Leon County,College Station area,America/Chicago
+48291,TX,Liberty County,Houston area,America/Chicago
+48293,TX,Limestone County,Waco area,America/Chicago
+48295,TX,Lipscomb County,Pampa area,America/Chicago
+48297,TX,Live Oak County,Beeville area,America/Chicago
+48299,TX,Llano County,San Antonio area,America/Chicago
+48301,TX,Loving County,Town of Pecos area,America/Chicago
+48303,TX,Lubbock County,Lubbock area,America/Chicago
+48305,TX,Lynn County,Lubbock area,America/Chicago
+48307,TX,McCulloch County,Brownwood area,America/Chicago
+48309,TX,McLennan County,Waco area,America/Chicago
+48311,TX,McMullen County,San Antonio area,America/Chicago
+48313,TX,Madison County,Houston area,America/Chicago
+48315,TX,Marion County,Longview area,America/Chicago
+48317,TX,Martin County,Midland area,America/Chicago
+48319,TX,Mason County,San Antonio area,America/Chicago
+48321,TX,Matagorda County,Houston area,America/Chicago
+48323,TX,Maverick County,Eagle Pass area,America/Chicago
+48325,TX,Medina County,San Antonio area,America/Chicago
+48327,TX,Menard County,San Angelo area,America/Chicago
+48329,TX,Midland County,Midland area,America/Chicago
+48331,TX,Milam County,College Station area,America/Chicago
+48333,TX,Mills County,Killeen area,America/Chicago
+48335,TX,Mitchell County,Abilene area,America/Chicago
+48337,TX,Montague County,Wichita Falls area,America/Chicago
+48339,TX,Montgomery County,Houston area,America/Chicago
+48341,TX,Moore County,Dumas area,America/Chicago
+48343,TX,Morris County,Mount Pleasant area,America/Chicago
+48345,TX,Motley County,Lubbock area,America/Chicago
+48347,TX,Nacogdoches County,Nacogdoches area,America/Chicago
+48349,TX,Navarro County,Dallas area,America/Chicago
+48351,TX,Newton County,Beaumont area,America/Chicago
+48353,TX,Nolan County,Abilene area,America/Chicago
+48355,TX,Nueces County,Corpus Christi area,America/Chicago
+48357,TX,Ochiltree County,Pampa area,America/Chicago
+48359,TX,Oldham County,Amarillo area,America/Chicago
+48361,TX,Orange County,Beaumont area,America/Chicago
+48363,TX,Palo Pinto County,Dallas area,America/Chicago
+48365,TX,Panola County,Longview area,America/Chicago
+48367,TX,Parker County,Dallas area,America/Chicago
+48369,TX,Parmer County,Hereford area,America/Chicago
+48371,TX,Pecos County,Town of Pecos area,America/Chicago
+48373,TX,Polk County,Houston area,America/Chicago
+48375,TX,Potter County,Amarillo area,America/Chicago
+48377,TX,Presidio County,Town of Pecos area,America/Chicago
+48379,TX,Rains County,Dallas area,America/Chicago
+48381,TX,Randall County,Amarillo area,America/Chicago
+48383,TX,Reagan County,San Angelo area,America/Chicago
+48385,TX,Real County,San Antonio area,America/Chicago
+48387,TX,Red River County,Paris area,America/Chicago
+48389,TX,Reeves County,Town of Pecos area,America/Chicago
+48391,TX,Refugio County,Corpus Christi area,America/Chicago
+48393,TX,Roberts County,Pampa area,America/Chicago
+48395,TX,Robertson County,College Station area,America/Chicago
+48397,TX,Rockwall County,Dallas area,America/Chicago
+48399,TX,Runnels County,Abilene area,America/Chicago
+48401,TX,Rusk County,Longview area,America/Chicago
+48403,TX,Sabine County,Lufkin area,America/Chicago
+48405,TX,San Augustine County,Lufkin area,America/Chicago
+48407,TX,San Jacinto County,Houston area,America/Chicago
+48409,TX,San Patricio County,Corpus Christi area,America/Chicago
+48411,TX,San Saba County,Killeen area,America/Chicago
+48413,TX,Schleicher County,San Angelo area,America/Chicago
+48415,TX,Scurry County,Snyder area,America/Chicago
+48417,TX,Shackelford County,Abilene area,America/Chicago
+48419,TX,Shelby County,Nacogdoches area,America/Chicago
+48421,TX,Sherman County,Dumas area,America/Chicago
+48423,TX,Smith County,Tyler area,America/Chicago
+48425,TX,Somervell County,Dallas area,America/Chicago
+48427,TX,Starr County,McAllen area,America/Chicago
+48429,TX,Stephens County,Dallas area,America/Chicago
+48431,TX,Sterling County,San Angelo area,America/Chicago
+48433,TX,Stonewall County,Abilene area,America/Chicago
+48435,TX,Sutton County,Del Rio area,America/Chicago
+48437,TX,Swisher County,Amarillo area,America/Chicago
+48439,TX,Tarrant County,Dallas area,America/Chicago
+48441,TX,Taylor County,Abilene area,America/Chicago
+48443,TX,Terrell County,Del Rio area,America/Chicago
+48445,TX,Terry County,Lubbock area,America/Chicago
+48447,TX,Throckmorton County,Wichita Falls area,America/Chicago
+48449,TX,Titus County,Mount Pleasant area,America/Chicago
+48451,TX,Tom Green County,San Angelo area,America/Chicago
+48453,TX,Travis County,Austin area,America/Chicago
+48455,TX,Trinity County,Lufkin area,America/Chicago
+48457,TX,Tyler County,Beaumont area,America/Chicago
+48459,TX,Upshur County,Longview area,America/Chicago
+48461,TX,Upton County,Midland area,America/Chicago
+48463,TX,Uvalde County,Uvalde area,America/Chicago
+48465,TX,Val Verde County,Del Rio area,America/Chicago
+48467,TX,Van Zandt County,Dallas area,America/Chicago
+48469,TX,Victoria County,Victoria area,America/Chicago
+48471,TX,Walker County,Houston area,America/Chicago
+48473,TX,Waller County,Houston area,America/Chicago
+48475,TX,Ward County,Town of Pecos area,America/Chicago
+48477,TX,Washington County,Houston area,America/Chicago
+48479,TX,Webb County,Laredo area,America/Chicago
+48481,TX,Wharton County,Houston area,America/Chicago
+48483,TX,Wheeler County,Pampa area,America/Chicago
+48485,TX,Wichita County,Wichita Falls area,America/Chicago
+48487,TX,Wilbarger County,Vernon area,America/Chicago
+48489,TX,Willacy County,Brownsville area,America/Chicago
+48491,TX,Williamson County,Austin area,America/Chicago
+48493,TX,Wilson County,San Antonio area,America/Chicago
+48495,TX,Winkler County,Midland area,America/Chicago
+48497,TX,Wise County,Dallas area,America/Chicago
+48499,TX,Wood County,Longview area,America/Chicago
+48501,TX,Yoakum County,Lubbock area,America/Chicago
+48503,TX,Young County,Wichita Falls area,America/Chicago
+48505,TX,Zapata County,Zapata area,America/Chicago
+48507,TX,Zavala County,Uvalde area,America/Chicago
+49001,UT,Beaver County,Cedar City area,America/Denver
+49003,UT,Box Elder County,Salt Lake City area,America/Denver
+49005,UT,Cache County,Logan area,America/Denver
+49007,UT,Carbon County,Price area,America/Denver
+49009,UT,Daggett County,Vernal area,America/Denver
+49011,UT,Davis County,Salt Lake City area,America/Denver
+49013,UT,Duchesne County,Salt Lake City area,America/Denver
+49015,UT,Emery County,Price area,America/Denver
+49017,UT,Garfield County,Cedar City area,America/Denver
+49019,UT,Grand County,Price area,America/Denver
+49021,UT,Iron County,Cedar City area,America/Denver
+49023,UT,Juab County,Salt Lake City area,America/Denver
+49025,UT,Kane County,St. George area,America/Denver
+49027,UT,Millard County,Salt Lake City area,America/Denver
+49029,UT,Morgan County,Salt Lake City area,America/Denver
+49031,UT,Piute County,Cedar City area,America/Denver
+49033,UT,Rich County,Evanston area,America/Denver
+49035,UT,Salt Lake County,Salt Lake City area,America/Denver
+49037,UT,San Juan County,Price area,America/Denver
+49039,UT,Sanpete County,Salt Lake City area,America/Denver
+49041,UT,Sevier County,Salt Lake City area,America/Denver
+49043,UT,Summit County,Salt Lake City area,America/Denver
+49045,UT,Tooele County,Salt Lake City area,America/Denver
+49047,UT,Uintah County,Vernal area,America/Denver
+49049,UT,Utah County,Salt Lake City area,America/Denver
+49051,UT,Wasatch County,Salt Lake City area,America/Denver
+49053,UT,Washington County,St. George area,America/Denver
+49055,UT,Wayne County,Price area,America/Denver
+49057,UT,Weber County,Salt Lake City area,America/Denver
+50001,VT,Addison County,Rutland area,America/New_York
+50003,VT,Bennington County,Bennington area,America/New_York
+50005,VT,Caledonia County,Burlington area,America/New_York
+50007,VT,Chittenden County,Burlington area,America/New_York
+50009,VT,Essex County,Burlington area,America/New_York
+50011,VT,Franklin County,Burlington area,America/New_York
+50013,VT,Grand Isle County,Burlington area,America/New_York
+50015,VT,Lamoille County,Burlington area,America/New_York
+50017,VT,Orange County,Lebanon area,America/New_York
+50019,VT,Orleans County,Burlington area,America/New_York
+50021,VT,Rutland County,Rutland area,America/New_York
+50023,VT,Washington County,Burlington area,America/New_York
+50025,VT,Windham County,Keene area,America/New_York
+50027,VT,Windsor County,Lebanon area,America/New_York
+51001,VA,Accomack County,Virginia Beach area,America/New_York
+51003,VA,Albemarle County,Charlottesville area,America/New_York
+51005,VA,Alleghany County,Roanoke area,America/New_York
+51007,VA,Amelia County,Richmond area,America/New_York
+51009,VA,Amherst County,Lynchburg area,America/New_York
+51011,VA,Appomattox County,Lynchburg area,America/New_York
+51013,VA,Arlington County,Washington area,America/New_York
+51015,VA,Augusta County,Harrisonburg area,America/New_York
+51017,VA,Bath County,Harrisonburg area,America/New_York
+51019,VA,Bedford County,Lynchburg area,America/New_York
+51021,VA,Bland County,Blacksburg area,America/New_York
+51023,VA,Botetourt County,Roanoke area,America/New_York
+51025,VA,Brunswick County,Richmond area,America/New_York
+51027,VA,Buchanan County,Bluefield area,America/New_York
+51029,VA,Buckingham County,Lynchburg area,America/New_York
+51031,VA,Campbell County,Lynchburg area,America/New_York
+51033,VA,Caroline County,Washington area,America/New_York
+51035,VA,Carroll County,Blacksburg area,America/New_York
+51036,VA,Charles City County,Richmond area,America/New_York
+51037,VA,Charlotte County,Lynchburg area,America/New_York
+51041,VA,Chesterfield County,Richmond area,America/New_York
+51043,VA,Clarke County,Washington area,America/New_York
+51045,VA,Craig County,Roanoke area,America/New_York
+51047,VA,Culpeper County,Washington area,America/New_York
+51049,VA,Cumberland County,Richmond area,America/New_York
+51051,VA,Dickenson County,Johnson City area,America/New_York
+51053,VA,Dinwiddie County,Richmond area,America/New_York
+51057,VA,Essex County,Richmond area,America/New_York
+51059,VA,Fairfax County,Washington area,America/New_York
+51061,VA,Fauquier County,Washington area,America/New_York
+51063,VA,Floyd County,Blacksburg area,America/New_York
+51065,VA,Fluvanna County,Charlottesville area,America/New_York
+51067,VA,Franklin County,Roanoke area,America/New_York
+51069,VA,Frederick County,Washington area,America/New_York
+51071,VA,Giles County,Blacksburg area,America/New_York
+51073,VA,Gloucester County,Virginia Beach area,America/New_York
+51075,VA,Goochland County,Richmond area,America/New_York
+51077,VA,Grayson County,Bluefield area,America/New_York
+51079,VA,Greene County,Charlottesville area,America/New_York
+51081,VA,Greensville County,Richmond area,America/New_York
+51083,VA,Halifax County,Danville area,America/New_York
+51085,VA,Hanover County,Richmond area,America/New_York
+51087,VA,Henrico County,Richmond area,America/New_York
+51089,VA,Henry County,Martinsville area,America/New_York
+51091,VA,Highland County,Harrisonburg area,America/New_York
+51093,VA,Isle of Wight County,Virginia Beach area,America/New_York
+51095,VA,James City County,Virginia Beach area,America/New_York
+51097,VA,King and Queen County,Richmond area,America/New_York
+51099,VA,King George County,Washington area,America/New_York
+51101,VA,King William County,Richmond area,America/New_York
+51103,VA,Lancaster County,Virginia Beach area,America/New_York
+51105,VA,Lee County,Johnson City area,America/New_York
+51107,VA,Loudoun County,Washington area,America/New_York
+51109,VA,Louisa County,Richmond area,America/New_York
+51111,VA,Lunenburg County,Richmond area,America/New_York
+51113,VA,Madison County,Charlottesville area,America/New_York
+51115,VA,Mathews County,Virginia Beach area,America/New_York
+51117,VA,Mecklenburg County,Richmond area,America/New_York
+51119,VA,Middlesex County,Virginia Beach area,America/New_York
+51121,VA,Montgomery County,Blacksburg area,America/New_York
+51125,VA,Nelson County,Charlottesville area,America/New_York
+51127,VA,New Kent County,Richmond area,America/New_York
+51131,VA,Northampton County,Virginia Beach area,America/New_York
+51133,VA,Northumberland County,Richmond area,America/New_York
+51135,VA,Nottoway County,Richmond area,America/New_York
+51137,VA,Orange County,Washington area,America/New_York
+51139,VA,Page County,Washington area,America/New_York
+51141,VA,Patrick County,Martinsville area,America/New_York
+51143,VA,Pittsylvania County,Danville area,America/New_York
+51145,VA,Powhatan County,Richmond area,America/New_York
+51147,VA,Prince Edward County,Lynchburg area,America/New_York
+51149,VA,Prince George County,Richmond area,America/New_York
+51153,VA,Prince William County,Washington area,America/New_York
+51155,VA,Pulaski County,Blacksburg area,America/New_York
+51157,VA,Rappahannock County,Washington area,America/New_York
+51159,VA,Richmond County,Richmond area,America/New_York
+51161,VA,Roanoke County,Roanoke area,America/New_York
+51163,VA,Rockbridge County,Lynchburg area,America/New_York
+51165,VA,Rockingham County,Harrisonburg area,America/New_York
+51167,VA,Russell County,Johnson City area,America/New_York
+51169,VA,Scott County,Johnson City area,America/New_York
+51171,VA,Shenandoah County,Washington area,America/New_York
+51173,VA,Smyth County,Bluefield area,America/New_York
+51175,VA,Southampton County,Richmond area,America/New_York
+51177,VA,Spotsylvania County,Washington area,America/New_York
+51179,VA,Stafford County,Washington area,America/New_York
+51181,VA,Surry County,Virginia Beach area,America/New_York
+51183,VA,Sussex County,Richmond area,America/New_York
+51185,VA,Tazewell County,Bluefield area,America/New_York
+51187,VA,Warren County,Washington area,America/New_York
+51191,VA,Washington County,Johnson City area,America/New_York
+51193,VA,Westmoreland County,Richmond area,America/New_York
+51195,VA,Wise County,Johnson City area,America/New_York
+51197,VA,Wythe County,Blacksburg area,America/New_York
+51199,VA,York County,Virginia Beach area,America/New_York
+51510,VA,Alexandria city,Washington area,America/New_York
+51520,VA,Bristol city,Johnson City area,America/New_York
+51530,VA,Buena Vista city,Lynchburg area,America/New_York
+51540,VA,Charlottesville city,Charlottesville area,America/New_York
+51550,VA,Chesapeake city,Virginia Beach area,America/New_York
+51570,VA,Colonial Heights city,Richmond area,America/New_York
+51580,VA,Covington city,Roanoke area,America/New_York
+51590,VA,Danville city,Danville area,America/New_York
+51595,VA,Emporia city,Richmond area,America/New_York
+51600,VA,Fairfax city,Washington area,America/New_York
+51610,VA,Falls Church city,Washington area,America/New_York
+51620,VA,Franklin city,Virginia Beach area,America/New_York
+51630,VA,Fredericksburg city,Washington area,America/New_York
+51640,VA,Galax city,Blacksburg area,America/New_York
+51650,VA,Hampton city,Virginia Beach area,America/New_York
+51660,VA,Harrisonburg city,Harrisonburg area,America/New_York
+51670,VA,Hopewell city,Richmond area,America/New_York
+51678,VA,Lexington city,Lynchburg area,America/New_York
+51680,VA,Lynchburg city,Lynchburg area,America/New_York
+51683,VA,Manassas city,Washington area,America/New_York
+51685,VA,Manassas Park city,Washington area,America/New_York
+51690,VA,Martinsville city,Martinsville area,America/New_York
+51700,VA,Newport News city,Virginia Beach area,America/New_York
+51710,VA,Norfolk city,Virginia Beach area,America/New_York
+51720,VA,Norton city,Johnson City area,America/New_York
+51730,VA,Petersburg city,Richmond area,America/New_York
+51735,VA,Poquoson city,Virginia Beach area,America/New_York
+51740,VA,Portsmouth city,Virginia Beach area,America/New_York
+51750,VA,Radford city,Blacksburg area,America/New_York
+51760,VA,Richmond city,Richmond area,America/New_York
+51770,VA,Roanoke city,Roanoke area,America/New_York
+51775,VA,Salem city,Roanoke area,America/New_York
+51790,VA,Staunton city,Harrisonburg area,America/New_York
+51800,VA,Suffolk city,Virginia Beach area,America/New_York
+51810,VA,Virginia Beach city,Virginia Beach area,America/New_York
+51820,VA,Waynesboro city,Harrisonburg area,America/New_York
+51830,VA,Williamsburg city,Virginia Beach area,America/New_York
+51840,VA,Winchester city,Washington area,America/New_York
+53001,WA,Adams County,Moses Lake area,America/Los_Angeles
+53003,WA,Asotin County,Lewiston area,America/Los_Angeles
+53005,WA,Benton County,Kennewick area,America/Los_Angeles
+53007,WA,Chelan County,Wenatchee area,America/Los_Angeles
+53009,WA,Clallam County,Port Angeles area,America/Los_Angeles
+53011,WA,Clark County,Portland area,America/Los_Angeles
+53013,WA,Columbia County,Kennewick area,America/Los_Angeles
+53015,WA,Cowlitz County,Portland area,America/Los_Angeles
+53017,WA,Douglas County,Wenatchee area,America/Los_Angeles
+53019,WA,Ferry County,Spokane area,America/Los_Angeles
+53021,WA,Franklin County,Kennewick area,America/Los_Angeles
+53023,WA,Garfield County,Lewiston area,America/Los_Angeles
+53025,WA,Grant County,Moses Lake area,America/Los_Angeles
+53027,WA,Grays Harbor County,Aberdeen area,America/Los_Angeles
+53029,WA,Island County,Seattle area,America/Los_Angeles
+53031,WA,Jefferson County,Port Townsend area,America/Los_Angeles
+53033,WA,King County,Seattle area,America/Los_Angeles
+53035,WA,Kitsap County,Seattle area,America/Los_Angeles
+53037,WA,Kittitas County,Ellensburg area,America/Los_Angeles
+53039,WA,Klickitat County,Yakima area,America/Los_Angeles
+53041,WA,Lewis County,Seattle area,America/Los_Angeles
+53043,WA,Lincoln County,Moses Lake area,America/Los_Angeles
+53045,WA,Mason County,Seattle area,America/Los_Angeles
+53047,WA,Okanogan County,Wenatchee area,America/Los_Angeles
+53049,WA,Pacific County,Aberdeen area,America/Los_Angeles
+53051,WA,Pend Oreille County,Spokane area,America/Los_Angeles
+53053,WA,Pierce County,Seattle area,America/Los_Angeles
+53055,WA,San Juan County,Seattle area,America/Los_Angeles
+53057,WA,Skagit County,Seattle area,America/Los_Angeles
+53059,WA,Skamania County,Portland area,America/Los_Angeles
+53061,WA,Snohomish County,Seattle area,America/Los_Angeles
+53063,WA,Spokane County,Spokane area,America/Los_Angeles
+53065,WA,Stevens County,Spokane area,America/Los_Angeles
+53067,WA,Thurston County,Seattle area,America/Los_Angeles
+53069,WA,Wahkiakum County,Portland area,America/Los_Angeles
+53071,WA,Walla Walla County,Kennewick area,America/Los_Angeles
+53073,WA,Whatcom County,Bellingham area,America/Los_Angeles
+53075,WA,Whitman County,Pullman area,America/Los_Angeles
+53077,WA,Yakima County,Yakima area,America/Los_Angeles
+54001,WV,Barbour County,Fairmont area,America/New_York
+54003,WV,Berkeley County,Washington area,America/New_York
+54005,WV,Boone County,Charleston area,America/New_York
+54007,WV,Braxton County,Charleston area,America/New_York
+54009,WV,Brooke County,Pittsburgh area,America/New_York
+54011,WV,Cabell County,Charleston area,America/New_York
+54013,WV,Calhoun County,Parkersburg area,America/New_York
+54015,WV,Clay County,Charleston area,America/New_York
+54017,WV,Doddridge County,Fairmont area,America/New_York
+54019,WV,Fayette County,Beckley area,America/New_York
+54021,WV,Gilmer County,Fairmont area,America/New_York
+54023,WV,Grant County,Cumberland area,America/New_York
+54025,WV,Greenbrier County,Beckley area,America/New_York
+54027,WV,Hampshire County,Washington area,America/New_York
+54029,WV,Hancock County,Pittsburgh area,America/New_York
+54031,WV,Hardy County,Washington area,America/New_York
+54033,WV,Harrison County,Fairmont area,America/New_York
+54035,WV,Jackson County,Parkersburg area,America/New_York
+54037,WV,Jefferson County,Washington area,America/New_York
+54039,WV,Kanawha County,Charleston area,America/New_York
+54041,WV,Lewis County,Fairmont area,America/New_York
+54043,WV,Lincoln County,Charleston area,America/New_York
+54045,WV,Logan County,Charleston area,America/New_York
+54047,WV,McDowell County,Bluefield area,America/New_York
+54049,WV,Marion County,Fairmont area,America/New_York
+54051,WV,Marshall County,Wheeling area,America/New_York
+54053,WV,Mason County,Charleston area,America/New_York
+54055,WV,Mercer County,Bluefield area,America/New_York
+54057,WV,Mineral County,Cumberland area,America/New_York
+54059,WV,Mingo County,Charleston area,America/New_York
+54061,WV,Monongalia County,Morgantown area,America/New_York
+54063,WV,Monroe County,Bluefield area,America/New_York
+54065,WV,Morgan County,Washington area,America/New_York
+54067,WV,Nicholas County,Charleston area,America/New_York
+54069,WV,Ohio County,Wheeling area,America/New_York
+54071,WV,Pendleton County,Elkins area,America/New_York
+54073,WV,Pleasants County,Parkersburg area,America/New_York
+54075,WV,Pocahontas County,Elkins area,America/New_York
+54077,WV,Preston County,Morgantown area,America/New_York
+54079,WV,Putnam County,Charleston area,America/New_York
+54081,WV,Raleigh County,Beckley area,America/New_York
+54083,WV,Randolph County,Elkins area,America/New_York
+54085,WV,Ritchie County,Fairmont area,America/New_York
+54087,WV,Roane County,Parkersburg area,America/New_York
+54089,WV,Summers County,Bluefield area,America/New_York
+54091,WV,Taylor County,Fairmont area,America/New_York
+54093,WV,Tucker County,Morgantown area,America/New_York
+54095,WV,Tyler County,Fairmont area,America/New_York
+54097,WV,Upshur County,Elkins area,America/New_York
+54099,WV,Wayne County,Charleston area,America/New_York
+54101,WV,Webster County,Charleston area,America/New_York
+54103,WV,Wetzel County,Wheeling area,America/New_York
+54105,WV,Wirt County,Parkersburg area,America/New_York
+54107,WV,Wood County,Parkersburg area,America/New_York
+54109,WV,Wyoming County,Beckley area,America/New_York
+55001,WI,Adams County,Wausau area,America/Chicago
+55003,WI,Ashland County,Duluth area,America/Chicago
+55005,WI,Barron County,Rice Lake area,America/Chicago
+55007,WI,Bayfield County,Duluth area,America/Chicago
+55009,WI,Brown County,Green Bay area,America/Chicago
+55011,WI,Buffalo County,Eau Claire area,America/Chicago
+55013,WI,Burnett County,Rice Lake area,America/Chicago
+55015,WI,Calumet County,Appleton area,America/Chicago
+55017,WI,Chippewa County,Eau Claire area,America/Chicago
+55019,WI,Clark County,Eau Claire area,America/Chicago
+55021,WI,Columbia County,Madison area,America/Chicago
+55023,WI,Crawford County,La Crosse area,America/Chicago
+55025,WI,Dane County,Madison area,America/Chicago
+55027,WI,Dodge County,Milwaukee area,America/Chicago
+55029,WI,Door County,Green Bay area,America/Chicago
+55031,WI,Douglas County,Duluth area,America/Chicago
+55033,WI,Dunn County,Eau Claire area,America/Chicago
+55035,WI,Eau Claire County,Eau Claire area,America/Chicago
+55037,WI,Florence County,Marinette area,America/Chicago
+55039,WI,Fond du Lac County,Fond du Lac area,America/Chicago
+55041,WI,Forest County,Marinette area,America/Chicago
+55043,WI,Grant County,Platteville area,America/Chicago
+55045,WI,Green County,Madison area,America/Chicago
+55047,WI,Green Lake County,Fond du Lac area,America/Chicago
+55049,WI,Iowa County,Madison area,America/Chicago
+55051,WI,Iron County,Duluth area,America/Chicago
+55053,WI,Jackson County,La Crosse area,America/Chicago
+55055,WI,Jefferson County,Milwaukee area,America/Chicago
+55057,WI,Juneau County,La Crosse area,America/Chicago
+55059,WI,Kenosha County,Chicago area,America/Chicago
+55061,WI,Kewaunee County,Green Bay area,America/Chicago
+55063,WI,La Crosse County,La Crosse area,America/Chicago
+55065,WI,Lafayette County,Madison area,America/Chicago
+55067,WI,Langlade County,Green Bay area,America/Chicago
+55069,WI,Lincoln County,Wausau area,America/Chicago
+55071,WI,Manitowoc County,Manitowoc area,America/Chicago
+55073,WI,Marathon County,Wausau area,America/Chicago
+55075,WI,Marinette County,Marinette area,America/Chicago
+55077,WI,Marquette County,Madison area,America/Chicago
+55078,WI,Menominee County,Green Bay area,America/Chicago
+55079,WI,Milwaukee County,Milwaukee area,America/Chicago
+55081,WI,Monroe County,La Crosse area,America/Chicago
+55083,WI,Oconto County,Green Bay area,America/Chicago
+55085,WI,Oneida County,Marinette area,America/Chicago
+55087,WI,Outagamie County,Appleton area,America/Chicago
+55089,WI,Ozaukee County,Milwaukee area,America/Chicago
+55091,WI,Pepin County,Eau Claire area,America/Chicago
+55093,WI,Pierce County,Minneapolis area,America/Chicago
+55095,WI,Polk County,Rice Lake area,America/Chicago
+55097,WI,Portage County,Wausau area,America/Chicago
+55099,WI,Price County,Wausau area,America/Chicago
+55101,WI,Racine County,Milwaukee area,America/Chicago
+55103,WI,Richland County,La Crosse area,America/Chicago
+55105,WI,Rock County,Madison area,America/Chicago
+55107,WI,Rusk County,Eau Claire area,America/Chicago
+55109,WI,St. Croix County,Minneapolis area,America/Chicago
+55111,WI,Sauk County,Madison area,America/Chicago
+55113,WI,Sawyer County,Rice Lake area,America/Chicago
+55115,WI,Shawano County,Green Bay area,America/Chicago
+55117,WI,Sheboygan County,Sheboygan area,America/Chicago
+55119,WI,Taylor County,Eau Claire area,America/Chicago
+55121,WI,Trempealeau County,Eau Claire area,America/Chicago
+55123,WI,Vernon County,La Crosse area,America/Chicago
+55125,WI,Vilas County,Marinette area,America/Chicago
+55127,WI,Walworth County,Milwaukee area,America/Chicago
+55129,WI,Washburn County,Rice Lake area,America/Chicago
+55131,WI,Washington County,Milwaukee area,America/Chicago
+55133,WI,Waukesha County,Milwaukee area,America/Chicago
+55135,WI,Waupaca County,Green Bay area,America/Chicago
+55137,WI,Waushara County,Wausau area,America/Chicago
+55139,WI,Winnebago County,Appleton area,America/Chicago
+55141,WI,Wood County,Wausau area,America/Chicago
+56001,WY,Albany County,Laramie area,America/Denver
+56003,WY,Big Horn County,Sheridan area,America/Denver
+56005,WY,Campbell County,Gillette area,America/Denver
+56007,WY,Carbon County,Laramie area,America/Denver
+56009,WY,Converse County,Casper area,America/Denver
+56011,WY,Crook County,Gillette area,America/Denver
+56013,WY,Fremont County,Riverton area,America/Denver
+56015,WY,Goshen County,Cheyenne area,America/Denver
+56017,WY,Hot Springs County,Riverton area,America/Denver
+56019,WY,Johnson County,Sheridan area,America/Denver
+56021,WY,Laramie County,Cheyenne area,America/Denver
+56023,WY,Lincoln County,Evanston area,America/Denver
+56025,WY,Natrona County,Casper area,America/Denver
+56027,WY,Niobrara County,Gillette area,America/Denver
+56029,WY,Park County,Cody area,America/Denver
+56031,WY,Platte County,Laramie area,America/Denver
+56033,WY,Sheridan County,Sheridan area,America/Denver
+56035,WY,Sublette County,Riverton area,America/Denver
+56037,WY,Sweetwater County,Rock Springs area,America/Denver
+56039,WY,Teton County,Jackson area,America/Denver
+56041,WY,Uinta County,Evanston area,America/Denver
+56043,WY,Washakie County,Sheridan area,America/Denver
+56045,WY,Weston County,Gillette area,America/Denver
