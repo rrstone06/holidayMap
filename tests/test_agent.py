@@ -9,8 +9,9 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 
 from api import auth, deps
+from jobs import scrape
 from tests.test_api import ADDRESS, boss, client, scrape_house  # noqa: F401  (fixtures)
-from tests.test_jobs import one
+from tests.test_jobs import PAGE, add_source, one, reply, show
 
 CALLBACK = "https://claude.ai/api/mcp/auth_callback"
 VERIFIER = "v" * 64
@@ -34,7 +35,12 @@ def get_code(client, client_id, challenge=CHALLENGE):
                       follow_redirects=False)
     assert resp.status_code == 303 and resp.headers["location"].startswith("https://accounts.google.com/")
     state = re.search("state=([^&]+)", resp.headers["location"]).group(1)
-    return client.get(f"/auth/callback?code=g&state={state}", follow_redirects=False)
+    page = client.get(f"/auth/callback?code=g&state={state}", follow_redirects=False)
+    token = re.search('name="csrf_token" value="([^"]+)"', page.text)
+    if not token:
+        return page
+    assert page.status_code == 200 and "location" not in page.headers  # no code before the admin agrees
+    return client.post("/oauth/consent", data={"csrf_token": token[1]}, follow_redirects=False)
 
 
 def connect(client, conn, monkeypatch) -> dict:
@@ -181,3 +187,25 @@ def test_agent_log_page_is_admin_only(client, conn, monkeypatch, boss):
     assert client.get("/admin/agent").status_code == 200
     client.cookies.clear()
     assert client.get("/admin/agent", follow_redirects=False).status_code == 303
+
+
+def test_agent_never_publishes_a_possible_home_or_sees_who_opted_out(agent, client, conn, claude, web, fetcher):
+    add_source(conn)
+    web.html(PAGE, "Christmas lights at 240 Oak Ridge Dr")
+    claude.reply = reply(show(conn, street_address="240 Oak Ridge Dr", city="Cary", someone_lives_there="unsure"))
+    scrape.run(conn, fetcher)
+    listing = one(conn, "SELECT id FROM listings")
+    result, err = agent("decide", queue="listings", item_id=listing, action="publish", reason="Looks right.")
+    assert err and "home" in result["error"] and one(conn, "SELECT count(*) FROM public_shows") == 0
+    place = one(conn, "SELECT id FROM places")
+    conn.execute("INSERT INTO claims (place_id, email, google_sub) VALUES (%s, 'c@example.com', 'c')", (place,))
+    conn.execute("""INSERT INTO opt_outs (address_norm, email, google_sub, confirmed_at)
+                    SELECT address_norm, 'private@example.com', 'g', now() FROM places""")
+    claims, _ = agent("list_queue", queue="claims")
+    assert claims["items"][0]["opted_out"] is True and "@" not in json.dumps(claims)
+
+
+def test_consent_is_needed_and_cannot_be_forged(client, conn, monkeypatch):
+    conn.execute("INSERT INTO admin_users (email) VALUES ('boss@example.com')")
+    assert client.post("/oauth/consent", data={"csrf_token": "x"}).status_code == 400
+    assert one(conn, "SELECT count(*) FROM oauth_codes") == 0

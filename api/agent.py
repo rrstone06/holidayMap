@@ -37,7 +37,7 @@ FIELDS = {
                  "address_raw", "venue_name", "has_point", "known_address", "local_start", "rain_date", "url", "excerpt",
                  "private_doubt", "opted_out"],
     "nominations": ["id", "season", "year", "address_raw", "notes", "created_at"],
-    "claims": ["id", "address_raw", "opted_out_by", "created_at"],
+    "claims": ["id", "address_raw", "opted_out", "created_at"],
     "reports": ["listing_id", "status", "title", "address_raw", "venue_name", "season", "year", "n", "reasons", "privacy",
                 "notes"],
 }
@@ -50,6 +50,7 @@ Rules:
   this season and a display or public show.
 - Publish a house only for a decorated home; a July 4th listing only for a permitted public show,
   never private or backyard fireworks.
+- A listing with private_doubt may be someone's home: you can only recommend on it.
 - Claims and reports touch opt-outs: you can only recommend on them. Brant decides on the admin page.
 - Give every call a short reason and the URL you checked. When unsure, recommend instead of deciding."""
 
@@ -149,6 +150,8 @@ def list_queue(email: str, args: dict) -> dict:
                WHERE queue = %s AND kind = 'recommendation' ORDER BY item_id, at DESC""", (queue,))}
     items = []
     for row in rows:
+        if queue == "claims":  # that it's opted out, not whose email did it
+            row["opted_out"] = bool(row["opted_out_by"])
         item = {k: _plain(row.get(k)) for k in FIELDS[queue] if row.get(k) is not None}
         if (note := notes.get(row[ID_FIELD[queue]])):
             item["your_last_recommendation"] = {"action": note["action"], "reason": note["reason"]}
@@ -163,6 +166,9 @@ def decide(email: str, args: dict) -> dict:
             raise ToolError("Today's decision cap is used up. Recommend instead, or stop for today.")
         if not _pending(conn, queue, item_id):
             raise ToolError("That item isn't waiting in this queue any more.")
+        # Publishing a show publishes its address, so a show that may be at a home is a person's call.
+        if action == "publish" and conn.execute("SELECT 1 FROM listings WHERE id = %s AND private_doubt", (item_id,)).fetchone():
+            raise ToolError("This may be someone's home. Only a person can publish it: recommend instead.")
     handler = {"sources": admin.review_source, "listings": admin.review_listing, "nominations": admin.review_nomination}[queue]
     outcome = getattr(handler(item_id, action), "outcome", {"message": "Done.", "done": True})
     with db.connection() as conn:

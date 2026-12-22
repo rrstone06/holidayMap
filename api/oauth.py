@@ -1,24 +1,27 @@
 """OAuth 2.1 for the admin agent's MCP connector (/mcp).
 
 Claude registers itself as a client, the admin signs in with Google through the usual /auth/callback, and only
-accounts in admin_users get a code. Codes need PKCE (S256). Tokens are random strings; only their hashes are stored.
+accounts in admin_users get a code, after they agree on a page that says what Claude
+may do. Codes need PKCE (S256). Tokens are random strings; only their hashes are stored.
 """
 import base64
 import hashlib
 import secrets
+import time
 from typing import Annotated
 from urllib.parse import urlencode, urlparse
 
-from fastapi import APIRouter, Body, Form, HTTPException, Request
+from fastapi import APIRouter, Body, Form, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from api.auth import on_login, start_login
 from api.deps import GoogleUser, write_limit
-from api.templating import message
+from api.templating import message, templates
 from shared import config, db
 
 router = APIRouter()
 ACCESS_TTL, REFRESH_TTL, CODE_TTL = 3600, 30 * 86400, 300
+CONSENT_TTL = 600
 SCOPE = "admin"
 
 
@@ -114,6 +117,8 @@ def authorize(request: Request, client_id: str = "", redirect_uri: str = "", res
 
     def back(**params) -> RedirectResponse:
         return RedirectResponse(_with_query(redirect_uri, {**params, "state": state}), 303)
+    if len(state) > 1000:  # it travels in the session cookie
+        return message(request, "Can't connect", "The request is too long.", 400)
     if response_type != "code":
         return back(error="unsupported_response_type")
     if code_challenge_method != "S256" or not 43 <= len(code_challenge) <= 128:
@@ -129,13 +134,37 @@ def _finish_login(request: Request, user: GoogleUser, data: dict):
                              (user.sub, user.email, user.sub)).fetchone()
         if not admin:
             return message(request, "Not an admin account", f"{user.email} can't connect the admin agent.", 403)
-        code = secrets.token_urlsafe(32)
+    client = _client_name(data["client_id"])
+    # Being signed in to Google isn't consent: a stranger's link must not connect their Claude with one click.
+    grant = {**data, "email": admin["email"], "sub": user.sub, "csrf": secrets.token_urlsafe(24), "at": int(time.time())}
+    request.session["mcp_grant"] = grant
+    return templates.TemplateResponse(request, "consent.html", {"client": client, "email": admin["email"], "csrf": grant["csrf"]},
+                                      headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+
+def _client_name(client_id: str) -> str:
+    with db.connection() as conn:
+        row = conn.execute("SELECT client_name FROM oauth_clients WHERE client_id = %s", (client_id,)).fetchone()
+    return (row and row["client_name"]) or "An app"
+
+
+@router.post("/oauth/consent", dependencies=[write_limit])
+def consent(request: Request, csrf_token: Annotated[str, Form()] = ""):
+    grant = request.session.pop("mcp_grant", None)
+    if (not grant or not secrets.compare_digest(grant["csrf"].encode(), csrf_token.encode())
+            or time.time() - grant["at"] > CONSENT_TTL):
+        return message(request, "Can't connect", "This page expired. Start again from Claude.", 400)
+    code = secrets.token_urlsafe(32)
+    with db.connection() as conn:
+        if not _still_admin(conn, grant["email"], grant["sub"]):
+            return message(request, "Not an admin account", "This account can't connect the admin agent.", 403)
+        conn.execute("DELETE FROM oauth_codes WHERE expires_at < now() - interval '1 day'")
         conn.execute("""INSERT INTO oauth_codes
                             (code_hash, client_id, redirect_uri, code_challenge, email, google_sub, expires_at)
                         VALUES (%s, %s, %s, %s, %s, %s, now() + make_interval(secs => %s))""",
-                     (_hash(code), data["client_id"], data["redirect_uri"], data["challenge"], admin["email"], user.sub,
+                     (_hash(code), grant["client_id"], grant["redirect_uri"], grant["challenge"], grant["email"], grant["sub"],
                       CODE_TTL))
-    return RedirectResponse(_with_query(data["redirect_uri"], {"code": code, "state": data["state"]}), 303)
+    return RedirectResponse(_with_query(grant["redirect_uri"], {"code": code, "state": grant["state"]}), 303)
 
 
 # ---------- Tokens ----------
@@ -217,10 +246,3 @@ def unauthorized_response() -> JSONResponse:
     return JSONResponse({"error": "invalid_token", "error_description": "Connect the admin agent again."}, 401,
                         headers={"WWW-Authenticate": f'Bearer resource_metadata="{resource_metadata_url()}"'})
 
-
-def require_admin(request: Request) -> str:
-    try:
-        return bearer_admin(request)
-    except Unauthorized:
-        raise HTTPException(401, "Connect the admin agent again.",
-                            headers={"WWW-Authenticate": f'Bearer resource_metadata="{resource_metadata_url()}"'}) from None

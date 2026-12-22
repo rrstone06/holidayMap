@@ -177,6 +177,8 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
                      "show_status": f.show_status if show else None,
                      "viewing_notes": f.viewing_notes, "parking_notes": f.parking_notes},
                     status="unverified" if conf >= threshold else "review")
+                if created and show and f.someone_lives_there == "unsure":
+                    conn.execute("UPDATE listings SET private_doubt = TRUE WHERE id = %s", (listing,))
                 listings.add_source(conn, listing, source["source"], url, f.excerpt, conf, source["id"])
             if created:
                 run.add(items_new=1)

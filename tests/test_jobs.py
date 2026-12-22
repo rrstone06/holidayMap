@@ -269,7 +269,7 @@ def test_a_home_never_shows_its_address_as_a_public_show(conn, claude, census, w
         claude.reply = reply(item)
         scrape.run(conn, fetcher)
         assert one(conn, "SELECT count(*) FROM public_shows") == 0
-    conn.execute("UPDATE listings SET status = 'unverified' WHERE private_doubt")
+    conn.execute("UPDATE listings SET status = 'unverified' WHERE place_id = (SELECT id FROM places WHERE address_raw LIKE '240%')")
     conn.execute("DELETE FROM fetched_docs")
     claude.reply = reply(home)
     scrape.run(conn, fetcher)
