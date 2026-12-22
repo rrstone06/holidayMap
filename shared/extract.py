@@ -62,6 +62,8 @@ class Found(BaseModel):
     parking_notes: str | None
     permitted_public_event: bool = Field(description="True if a town, business, church, school, park or other "
                                          "organization runs it and the public may attend. False for anything at a private home.")
+    someone_lives_there: Literal["yes", "no", "unsure"] = Field(
+        description="Whether the address is a home. A light show with a name at a house is still 'yes'.")
     excerpt: str
     confidence: float
 
@@ -113,6 +115,8 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
     todo, dropped = [], Counter()
     today = conn.execute("SELECT local_today(%s) AS d", (region["tz"],)).fetchone()["d"]
     for f in found:
+        if f.someone_lives_there == "yes":
+            f.kind = "house_display"  # a home gets a block pin, never a public address
         show = f.kind == "public_show"
         starts = _start(f.starts_at, region["tz"])
         if event["season"] == "july4" and not show:
@@ -135,6 +139,8 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
         conf = min(max(f.confidence, 0.0), 1.0)
         if parsed and not re.search(rf"\b{re.escape(parsed.number)}\b", text, re.I):
             conf = min(conf, 0.3)  # the house number isn't on the page
+        if show and f.someone_lives_there == "unsure":
+            conf = min(conf, review_only)
         todo.append((f, parsed, starts, conf))
 
     # Counts only: addresses stay out of the logs.
@@ -172,6 +178,8 @@ def store(conn, run: Run, found: list[Found], text: str, event: dict, region: di
             run.add(items_blocked=1)
         except listings.NotListable as e:
             log.info("skipped a %s: %s", f.kind, e)
+            if not show:
+                listings.doubt_venue(conn, r.key)
 
 
 def _venue_only(f: Found, region: dict) -> listings.Resolved:

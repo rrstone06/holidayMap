@@ -281,7 +281,7 @@ def test_every_queue_can_be_cleared_from_the_page(client, boss, conn, claude, we
     boss(f"/nominations/{ids[1]}", action="reject")
     boss(f"/claims/{claim}", action="reject")
     client.post("/reports", json={"address": ADDRESS, "reason": "privacy"})
-    assert "Reports (1)" in client.get("/admin").text
+    assert '<span data-count="reports">1</span>' in client.get("/admin").text
     boss(f"/reports/{listing}", action="keep")
     assert one(conn, "SELECT status FROM listings WHERE id = %s", listing) == "unverified"
     html = client.get("/admin").text
@@ -435,8 +435,18 @@ def test_photos_and_reports_expire_as_the_privacy_page_says(client, conn, bucket
 
 def test_map_page_files_are_served_and_cached_by_version(client):
     urls = re.findall(r'(?:src|href)="(/static/[^"]+)"', client.get("/").text)
-    assert len(urls) == 4
+    assert len(urls) == 6
     for url in urls:
         r = client.get(url)
         assert r.status_code == 200 and "immutable" in r.headers["cache-control"], url
     assert "immutable" not in client.get("/static/map.js").headers.get("cache-control", "")
+
+
+def test_admin_decisions_can_be_saved_without_a_reload(client, conn, boss):
+    source = add_source(conn)
+    conn.execute("UPDATE source_registry SET status = 'candidate'")
+    token = re.search('name="csrf_token" value="([^"]+)"', client.get("/admin").text).group(1)
+    r = client.post(f"/admin/sources/{source}", data={"csrf_token": token, "action": "approve"}, headers={"X-Inline": "1"})
+    assert r.json() == {"message": "Source activated.", "done": True}
+    assert one(conn, "SELECT status FROM source_registry") == "active"
+    assert client.post(f"/admin/sources/{source}", data={"csrf_token": "x", "action": "block"}, headers={"X-Inline": "1"}).status_code == 403

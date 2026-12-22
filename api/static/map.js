@@ -28,12 +28,13 @@ async function api(path) {
 // ---------- Words ----------
 const day = (iso, tz) => new Intl.DateTimeFormat("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: tz}).format(new Date(iso));
 const dateOnly = text => day(`${text}T12:00:00Z`, "UTC");
-const clock = s => new Intl.DateTimeFormat("en-US", {hour: "numeric", minute: "2-digit", timeZone: s.tz}).format(new Date(s.starts_at));
+// Midnight means the source gave a date but no time.
+const clock = s => { const t = new Intl.DateTimeFormat("en-US", {hour: "numeric", minute: "2-digit", timeZone: s.tz}).format(new Date(s.starts_at)); return t === "12:00 AM" ? "" : t; };
 
 function when(s) {
-  if (!s.runs_until) return `${day(s.starts_at, s.tz)}, ${clock(s)}`;
+  if (!s.runs_until) return [day(s.starts_at, s.tz), clock(s)].filter(Boolean).join(", ");
   const start = new Date(s.starts_at) > new Date() ? `${day(s.starts_at, s.tz)} to ` : "Until ";
-  return `${start}${dateOnly(s.runs_until)}, ${s.nightly_hours || `from ${clock(s)}`}`;
+  return [start + dateOnly(s.runs_until), s.nightly_hours || (clock(s) && `from ${clock(s)}`)].filter(Boolean).join(", ");
 }
 function trouble(s) {
   if (s.show_status === "canceled") return "Canceled";

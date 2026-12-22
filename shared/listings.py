@@ -73,7 +73,8 @@ def upsert_listing(conn, place_id: int, event_id: int, kind: str, confidence: fl
                             {", ".join(f"%({f})s" for f in FIELDS)})
                     ON CONFLICT {CONFLICT[kind]} DO UPDATE SET {fill}, last_checked_at = now(),
                         confidence = GREATEST(listings.confidence, EXCLUDED.confidence),
-                        status = CASE WHEN listings.status = 'review' THEN EXCLUDED.status ELSE listings.status END
+                        status = CASE WHEN listings.status = 'review' AND NOT listings.private_doubt
+                                      THEN EXCLUDED.status ELSE listings.status END
                     RETURNING id, xmax = 0 AS created""",
                 {"place": place_id, "event": event_id, "kind": kind, "status": status, "conf": confidence, **values},
             ).fetchone()
@@ -82,6 +83,14 @@ def upsert_listing(conn, place_id: int, event_id: int, kind: str, confidence: fl
     except psycopg.errors.CheckViolation as e:  # kind guard, starts_at check
         raise NotListable(str(e).splitlines()[0]) from e
     return row["id"], row["created"]
+
+
+def doubt_venue(conn, key: str) -> None:
+    """A page calls this venue a home. Its address leaves the map until an admin decides, and their decision then holds."""
+    conn.execute("""UPDATE listings SET private_doubt = TRUE,
+                           status = CASE WHEN status = 'unverified' THEN 'review' ELSE status END
+                    WHERE kind = 'public_show' AND NOT private_doubt
+                      AND place_id = (SELECT id FROM places WHERE address_norm = %s AND kind = 'venue')""", (key,))
 
 
 def add_source(conn, listing_id: int, source: str, url: str | None, excerpt: str | None,

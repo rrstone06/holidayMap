@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Holiday Map admin</title>
+<script src="{{ static('admin.js') }}" defer></script>
 <style>
 :root{color-scheme:light dark;--line:color-mix(in srgb,currentColor 18%,transparent);--soft:color-mix(in srgb,currentColor 6%,transparent)}
 *{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:76rem;padding:1rem}
 header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}h1{font-size:1.3rem;margin:0}
 h2{font-size:1.1rem;margin:2.2rem 0 .5rem}nav{display:flex;gap:.4rem 1.1rem;flex-wrap:wrap;padding:.7rem 0;border-bottom:1px solid var(--line)}
-.msg{background:var(--soft);padding:.7rem 1rem;margin:1rem 0;border-radius:6px}.item{border-top:1px solid var(--line);padding:.75rem 0;display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+html{scroll-padding-top:4rem}[hidden]{display:none!important}.msg{position:sticky;top:0;background:Canvas!important;border:1px solid var(--line);background:var(--soft);padding:.7rem 1rem;margin:1rem 0;border-radius:6px}.item{border-top:1px solid var(--line);padding:.75rem 0;display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
 .item>div:first-child{flex:1 1 24rem;min-width:0;overflow-wrap:anywhere}.meta{opacity:.72;font-size:.9em}form.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:start}
 button,input{font:inherit;padding:.4rem .7rem}button{cursor:pointer}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-top:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -19,35 +20,36 @@ label{display:block;font-size:.9em}img{max-width:10rem;border-radius:4px;display
 <body>
 {% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
 {% macro actions(url, buttons) %}<form class="row" method="post" action="{{ url }}">{{ token() }}{% for value, label in buttons %}<button name="action" value="{{ value }}">{{ label }}</button>{% endfor %}</form>{% endmacro %}
-{% macro heading(id, title) %}<h2 id="{{ id }}">{{ title }} ({{ counts[id] }})</h2>{% if counts[id] > queues[id]|length %}<p class="meta">Showing the first {{ queues[id]|length }}.</p>{% endif %}{% if not queues[id] %}<p class="meta">Nothing waiting.</p>{% endif %}{% endmacro %}
+{% macro heading(id, title) %}<h2 id="{{ id }}">{{ title }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</h2>{% if counts[id] > queues[id]|length %}<p class="meta">Showing the first {{ queues[id]|length }}.</p>{% endif %}{% if not queues[id] %}<p class="meta">Nothing waiting.</p>{% endif %}{% endmacro %}
 <header><h1>Holiday Map admin</h1><form class="row" method="post" action="/admin/logout">{{ token() }}<span class="meta">{{ email }}</span><button>Sign out</button></form></header>
-<nav>{% for id in ["reports", "claims", "listings", "nominations", "sources"] %}<a href="#{{ id }}">{{ id|capitalize }} ({{ counts[id] }})</a>{% endfor %}<a href="#regions">Regions</a><a href="#budget">Budget</a><a href="#runs">Job runs</a></nav>
-{% if msg %}<p class="msg" role="status">{{ msg }}</p>{% endif %}
+<nav>{% for id in ["reports", "claims", "listings", "nominations", "sources"] %}<a href="#{{ id }}">{{ id|capitalize }} (<span data-count="{{ id }}">{{ counts[id] }}</span>)</a>{% endfor %}<a href="#regions">Regions</a><a href="#budget">Budget</a><a href="#runs">Job runs</a></nav>
+<p class="msg"><span id="saved" role="status">{{ msg or "Decisions save as you click." }}</span></p>
 
-<section>{{ heading("reports", "Reports") }}
+<section data-queue="reports">{{ heading("reports", "Reports") }}
 {% for r in queues.reports %}<div class="item"><div><strong>{{ r.title or r.venue_name or "House display" }}</strong>, {{ r.address_raw }}
 <div class="meta">{{ r.season }} {{ r.year }} · {{ r.n }} report{{ "s" if r.n != 1 }}: {{ r.reasons|join(", ")|replace("_", " ") }} · now {{ r.status }}</div>{% if r.notes %}<div>{{ r.notes }}</div>{% endif %}</div>
 {{ actions("/admin/reports/%d"|format(r.listing_id), ([("block", "Block address for good")] if r.privacy else []) + [("hide", "Hide this season"), ("keep", "Dismiss reports")]) }}</div>{% endfor %}</section>
 
-<section>{{ heading("claims", "Claims") }}
+<section data-queue="claims">{{ heading("claims", "Claims") }}
 {% for c in queues.claims %}<div class="item"><div><strong>{{ c.address_raw }}</strong><div class="meta">Claimed by {{ c.email }}</div>
 {% if c.opted_out_by %}<div class="bad">Opted out by {{ c.opted_out_by }}. Approving lifts that block.</div>{% endif %}
 {% if c.photo_url %}<a href="/admin/{{ c.photo_url }}"><img src="/admin/{{ c.photo_url }}" alt="Photo sent with the claim" loading="lazy"></a>{% endif %}</div>
 {{ actions("/admin/claims/%d"|format(c.id), [("approve", "Approve and list"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
 
-<section>{{ heading("listings", "Listings to review") }}
+<section data-queue="listings">{{ heading("listings", "Listings to review") }}
 {% for l in queues.listings %}<div class="item"><div><strong>{{ l.title or l.venue_name or "House display" }}</strong>, {{ l.address_raw }}
+<div class="meta">{{ "Home: the map shows only its block" if l.kind == "house_display" else "Public show: the map shows this address" }}</div>{% if l.private_doubt %}<div class="bad">Another page says this is a home. Publish it only if nobody lives there.</div>{% endif %}
 <div class="meta">{{ l.region }} · {{ l.season }} {{ l.year }} · confidence {{ "%.2f"|format(l.confidence) if l.confidence is not none else "unknown" }}{% if l.starts_at %} · {{ l.local_start.strftime("%b %-d, %-I:%M %p") }}{% endif %}{% if l.runs_until %} until {{ l.runs_until.strftime("%b %-d") }}{% endif %}{% if l.opted_out %} · <span class="bad">opted out</span>{% endif %}</div>
 {% if l.excerpt %}<div>“{{ l.excerpt }}”</div>{% endif %}{% if l.url %}<a href="{{ l.url|safe_link }}" rel="noopener noreferrer" target="_blank">Source</a>{% endif %}
 {% if l.place_kind == "venue" and not l.has_point %}<form class="row" method="post" action="/admin/listings/{{ l.id }}">{{ token() }}<input name="address" required maxlength="200" aria-label="Street address" placeholder="Street address, city"><button name="action" value="locate">Set address</button></form><div class="meta">Not on the map until it has an address.</div>{% endif %}</div>
 {{ actions("/admin/listings/%d"|format(l.id), [("publish", "Publish"), ("verify", "Publish as verified"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
 
-<section>{{ heading("nominations", "Nominations") }}
+<section data-queue="nominations">{{ heading("nominations", "Nominations") }}
 {% for n in queues.nominations %}<div class="item"><div><strong>{{ n.address_raw }}</strong><div class="meta">{{ n.season }} {{ n.year }} · from {{ n.submitter_email }}</div>{% if n.notes %}<div>{{ n.notes }}</div>{% endif %}
 {% if n.photo_url %}<a href="/admin/{{ n.photo_url }}"><img src="/admin/{{ n.photo_url }}" alt="Photo sent with the nomination" loading="lazy"></a>{% endif %}</div>
 {{ actions("/admin/nominations/%d"|format(n.id), [("approve", "Approve"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
 
-<section>{{ heading("sources", "Sources") }}
+<section data-queue="sources">{{ heading("sources", "Sources") }}
 {% for s in queues.sources %}<div class="item"><div><a href="{{ s.url|safe_link }}" rel="noopener noreferrer" target="_blank">{{ s.title or s.url }}</a>
 <div class="meta">{{ s.region }} · {{ s.source|replace("_", " ") }} · {{ s.season_list }} · {{ s.status }}{% if s.label_confidence is not none %} · confidence {{ "%.2f"|format(s.label_confidence) }}{% endif %}{% if s.fail_count %} · {{ s.fail_count }} failed fetches{% endif %}</div></div>
 {{ actions("/admin/sources/%d"|format(s.id), [("approve", "Activate"), ("block", "Block")]) }}</div>{% endfor %}</section>

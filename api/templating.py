@@ -19,6 +19,7 @@ def static(name: str) -> str:
 
 
 templates.env.globals["static"] = static
+templates.env.globals["public_url"] = config.public_url
 # Scraped URLs reach the admin page; only real web links may be clickable.
 templates.env.filters["safe_link"] = lambda u: u if (u or "").startswith(("http://", "https://")) else "#"
 templates.env.globals["contact_email"] = lambda: config.get("CONTACT_EMAIL")

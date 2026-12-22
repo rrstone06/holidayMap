@@ -14,7 +14,7 @@ PAGE = "https://news.example/lights"
 def found(**over):
     base = dict(kind="house_display", street_address="1412 Glenwood Ave", city="Raleigh", state="NC", venue_name=None, title=None,
                 description="Lights", nightly_hours=None, has_music_show=False, gives_candy=False, starts_at=None, rain_date=None, runs_until=None,
-                show_status="scheduled", viewing_notes=None, parking_notes=None, permitted_public_event=False,
+                show_status="scheduled", viewing_notes=None, parking_notes=None, permitted_public_event=False, someone_lives_there="no",
                 excerpt="big lights", confidence=0.9)
     return base | over
 
@@ -225,6 +225,28 @@ def test_shows_need_a_permitted_event_a_date_in_season_and_a_venue(conn, claude,
                          show(conn, venue_name=None))
     scrape.run(conn, fetcher)
     assert one(conn, "SELECT count(*) FROM listings") == 0
+
+
+def test_a_home_never_shows_its_address_as_a_public_show(conn, claude, census, web, fetcher):
+    add_source(conn)
+    web.html(PAGE, "Christmas 1412 Glenwood Ave 1420 Glenwood Ave 240 Oak Ridge Dr")
+    claude.reply = reply(show(conn, someone_lives_there="yes"), show(conn, street_address="1420 Glenwood Ave", someone_lives_there="unsure"),
+                         show(conn, street_address="240 Oak Ridge Dr", city="Cary"))
+    scrape.run(conn, fetcher)
+    assert [r["address"][:3] for r in conn.execute("SELECT address FROM public_shows")] == ["240"]
+    assert one(conn, "SELECT count(*) FROM listings WHERE kind = 'house_display'") == 1
+    # Another page calls the published venue a home: it waits for an admin, even if the first page is read again.
+    home, again = found(street_address="240 Oak Ridge Dr", city="Cary"), show(conn, street_address="240 Oak Ridge Dr", city="Cary")
+    for item in (home, again):
+        conn.execute("DELETE FROM fetched_docs")
+        claude.reply = reply(item)
+        scrape.run(conn, fetcher)
+        assert one(conn, "SELECT count(*) FROM public_shows") == 0
+    conn.execute("UPDATE listings SET status = 'unverified' WHERE private_doubt")
+    conn.execute("DELETE FROM fetched_docs")
+    claude.reply = reply(home)
+    scrape.run(conn, fetcher)
+    assert one(conn, "SELECT count(*) FROM public_shows") == 1  # the admin's decision holds
 
 
 def test_a_nightly_show_is_one_listing_until_its_last_night(conn, claude, census, web, fetcher):

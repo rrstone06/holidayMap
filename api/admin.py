@@ -8,7 +8,8 @@ from uuid import UUID
 from zoneinfo import available_timezones
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.routing import APIRoute
 
 from api.auth import on_login, start_login
 from api.deps import GoogleUser, write_limit
@@ -18,7 +19,22 @@ from shared import db, listings, storage
 from shared.geocode import GeocoderDown
 
 log = logging.getLogger("admin")
-router = APIRouter(prefix="/admin")
+
+
+class InlineRoute(APIRoute):
+    """admin.js asks for the outcome alone, so a decision doesn't rebuild the whole page."""
+
+    def get_route_handler(self):
+        handle = super().get_route_handler()
+
+        async def inline(request: Request) -> Response:
+            response = await handle(request)
+            outcome = getattr(response, "outcome", None)
+            return JSONResponse(outcome) if outcome and "x-inline" in request.headers else response
+        return inline
+
+
+router = APIRouter(prefix="/admin", route_class=InlineRoute)
 PAGE = 100
 
 
@@ -133,8 +149,11 @@ def page(request: Request, email: Admin, msg: str = ""):
         headers={"Cache-Control": "no-store"})
 
 
-def _back(message: str, anchor: str) -> RedirectResponse:
-    return RedirectResponse(f"/admin?{urlencode({'msg': message})}#{anchor}", 303)
+def _back(message: str, anchor: str, done: bool = True) -> RedirectResponse:
+    """done=False: the item is still waiting in its queue."""
+    response = RedirectResponse(f"/admin?{urlencode({'msg': message})}#{anchor}", 303)
+    response.outcome = {"message": message, "done": done}
+    return response
 
 
 @router.get("/photos/{photo_id}.jpg", dependencies=[Depends(admin)])
@@ -168,7 +187,7 @@ def review_listing(listing_id: int, action: Annotated[Literal["publish", "verify
             conn.execute("DELETE FROM listings WHERE id = %s", (listing_id,))
             return _back("That address is opted out. The listing was removed.", "listings")
         conn.execute("UPDATE listings SET status = %s::listing_status WHERE id = %s", (status, listing_id))
-    return _back(f"Listing {status}.", "listings")
+    return _back({"publish": "Published.", "verify": "Published as verified.", "reject": "Rejected."}[action], "listings")
 
 
 def _opted_out(conn, place_id: int) -> bool:
@@ -182,29 +201,29 @@ def _locate(listing_id: int, address: str) -> RedirectResponse:
         try:
             r = listings.resolve_typed(conn, address)
         except (ValueError, GeocoderDown) as e:
-            return _back(str(e), "listings")
+            return _back(str(e), "listings", done=False)
         if not r.match:
-            return _back("The geocoder doesn't know that address.", "listings")
+            return _back("The geocoder doesn't know that address.", "listings", done=False)
         with conn.transaction():
             row = conn.execute("""SELECT p.id, p.venue_name, l.event_id, l.starts_at
                                   FROM listings l JOIN places p ON p.id = l.place_id
                                   WHERE l.id = %s AND p.kind = 'venue'""", (listing_id,)).fetchone()
             if not row:
-                return _back("Only a public show can be given a new address.", "listings")
+                return _back("Only a public show can be given a new address.", "listings", done=False)
             if listings.is_opted_out(conn, r.keys):
-                return _back("That address is opted out.", "listings")
+                return _back("That address is opted out.", "listings", done=False)
             raw = f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}"
             try:
                 place = listings.upsert_place(conn, "venue", raw, r, row["venue_name"])
             except listings.NotListable as e:
-                return _back(str(e), "listings")
+                return _back(str(e), "listings", done=False)
             taken = conn.execute("SELECT 1 FROM listings WHERE place_id = %s AND event_id = %s AND starts_at = %s AND id <> %s",
                                  (place, row["event_id"], row["starts_at"], listing_id)).fetchone()
             if taken:
                 conn.execute("UPDATE listings SET status = 'hidden' WHERE id = %s", (listing_id,))
                 return _back("That venue already has a show at this time, so this duplicate was hidden.", "listings")
             conn.execute("UPDATE listings SET place_id = %s WHERE id = %s", (place, listing_id))
-    return _back("Address set. You can publish it now.", "listings")
+    return _back("Address set. You can publish it now.", "listings", done=False)
 
 
 @router.post("/nominations/{nomination_id}", dependencies=post_checks)
@@ -229,12 +248,12 @@ def review_nomination(nomination_id: int, action: Annotated[Literal["approve", "
                              (listing, nomination_id))
                 status = conn.execute("SELECT status FROM listings WHERE id = %s", (listing,)).fetchone()["status"]
         except (ValueError, GeocoderDown) as e:
-            return _back(str(e), "nominations")
+            return _back(str(e), "nominations", done=False)
         except listings.OptedOut:
             conn.execute("UPDATE nominations SET review = 'rejected' WHERE id = %s", (nomination_id,))
             return _back("That address is opted out, so the nomination was rejected.", "nominations")
         except listings.NotListable as e:
-            return _back(f"Can't list this one: {e}. Reject it to clear it.", "nominations")
+            return _back(f"Can't list this one: {e}. Reject it to clear it.", "nominations", done=False)
     if status == "hidden":
         return _back("Approved, but the listing stays hidden: it was reported or rejected earlier.", "nominations")
     return _back("Nomination approved and listed.", "nominations")
