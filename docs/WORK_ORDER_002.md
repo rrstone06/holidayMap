@@ -54,7 +54,7 @@ The hard dates are the season windows; July 4th discovery starts 45 days before 
 
 ## Tasks
 
-Twenty-five tasks in four groups. Owner is Code unless marked Brant.
+Thirty-six tasks in six groups. Owner is Code unless marked Brant.
 
 ### A. Finish the backend
 
@@ -93,9 +93,30 @@ Twenty-five tasks in four groups. Owner is Code unless marked Brant.
 - [ ] **D7. Retro and fixes** before Halloween: what discovery found, false listings, opt-outs, costs. Raise spend caps only if the numbers justify it.
 - [ ] **D8. Halloween and Christmas launch.** House displays go live Oct 1 and Nov 20. Done when both seasons run without manual setup.
 
+### E. Revenue
+
+Three paid products: featured pins for paid attractions, a regional season sponsor, and verified town listings. Build E1 to E4 before Halloween; sell with July 4th and Halloween traffic numbers in hand.
+
+- [ ] **E1. Paid attraction listings.** New listing kind `attraction` (drive-through lights, festival lights, pumpkin patches, haunted houses) on venue places with exact pins, ticket URL, hours and price range. A `sponsorships` table (business, contact, region, season, product, start, end, amount, status). Featured attractions get a larger pin, sort first in lists, and carry a visible **Sponsored** label. Attractions reach the API through a new `public_attractions` view, added to the privacy rule’s allowed list (venues only, never houses). Done when a featured attraction shows labelled and first in its region, and drops back to normal the day its sponsorship ends.
+- [ ] **E2. Regional season sponsor.** One “presented by” slot per region per season: sponsor name, small logo, one link, shown on the map header and season switcher. Done when each region can show a different sponsor and an empty slot shows nothing.
+- [ ] **E3. Verified town listings.** A town claims its public shows by signing in with Google on a town email domain (admin approves the domain once). Verified towns get an **Official** badge and can edit their own show times, rain dates and status; a paid tier adds featured placement. Done when a verified town edits its show and the change appears on the map with the badge.
+- [ ] **E4. Privacy-friendly stats.** Count pin views, ticket and website clicks, and directions taps per listing and per region per day, with no cookies, user IDs or IP storage. Admin page shows a per-sponsor report. Done when a sponsor report can be exported as a one-page PDF or CSV.
+- [ ] **E5. Ad rules in code and in the terms page.** Sponsored items are always labelled; no ads or sponsorship on house pins; no political or adult advertisers; payment never buys removal or ranking of anyone else, and never affects opt-outs or reports. Done when the rules are in `/terms` and a test fails if an unlabelled featured item renders.
+- [ ] **E6. Sales kit and payments (Brant).** One-page media kit per region with season traffic, prices for each product, and Stripe Payment Links or invoices. Done when the first sponsor has paid and is live.
+
+### F. Admin agent
+
+A Claude scheduled task on Brant’s plan reviews the admin queues through an MCP connector; setup is in `docs/ADMIN_AGENT.md`.
+
+- [x] **F1. Connector built.** Branch `claude/admin-agent`: `/mcp` with OAuth sign-in (PKCE, admin\_users only), tools `queue_summary`, `list_queue`, `decide`, `recommend`, `recent_actions`, the `agent_actions` log, `/admin/agent` page and a daily decision cap of 200. 12 new tests; full suite passes.
+- [ ] **F2. Merge and deploy.** Merge `claude/admin-agent` into the working branch and deploy; migration `020_admin_agent.sql` runs on deploy. Done when `https://map.odaycontracting.com/.well-known/oauth-authorization-server` answers.
+- [ ] **F3. Connect (Brant).** Claude → Plugins → Add custom connector, URL `https://map.odaycontracting.com/mcp`, sign in with the admin Google account. Done when the connector lists 5 tools.
+- [ ] **F4. Scheduled task (Brant).** Daily during active seasons with the prompt in `docs/ADMIN_AGENT.md`, Manual permissions at first. Done when one run’s decisions on `/admin/agent` all look right.
+- [ ] **F5. Tune.** After two weeks of runs, adjust the daily cap and switch the task to automatic approval if its calls hold up.
+
 ## Owners and open questions
 
-Code builds A, B, C1–C3, C6, D2 and D3; Brant owns C4, C5, D1, D4, D5 and the launch calls.
+Code builds A, B, C1–C3, C6, D2, D3 and E1–E5; Brant owns C4, C5, D1, D4, D5, E6, pricing and the launch calls.
 
 - [ ] Does the frontend live in the same repo and Railway service as the API (one domain, simplest), or a separate static service? Recommended: same repo, served by the API at `/`.
 - [ ] Is a July 4th shows-only soft launch the right first season, or wait for Halloween?
