@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from api import admin, auth, pages, public, submit
+from api import admin, agent, auth, oauth, pages, public, submit
 from api.templating import STATIC
 from shared import config, db
 
@@ -37,6 +37,8 @@ app.include_router(pages.router)
 app.include_router(auth.router, include_in_schema=False)
 app.include_router(public.router)
 app.include_router(submit.router)
+app.include_router(oauth.router, include_in_schema=False)
+app.include_router(agent.router, include_in_schema=False)
 app.include_router(admin.router, include_in_schema=False)
 
 
