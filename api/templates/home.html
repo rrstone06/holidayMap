@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holiday Map</title>
+<meta name="description" content="A map of decorated streets at Christmas and Halloween, and public July 4th fireworks shows.">
+<meta property="og:title" content="Holiday Map">
+<meta property="og:description" content="Find decorated streets and public light shows near you.">
+<meta property="og:image" content="{{ public_url() }}{{ static('share.png') }}">
+<meta property="og:url" content="{{ public_url() }}/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ static('icon.png') }}">
+<link rel="apple-touch-icon" href="{{ static('icon.png') }}">
+<meta name="theme-color" content="#0f1a30">
+<link rel="stylesheet" href="{{ static('vendor/maplibre-gl.css') }}">
+<link rel="stylesheet" href="{{ static('map.css') }}">
+<script src="{{ static('vendor/maplibre-gl.js') }}" defer></script>
+<script src="{{ static('map.js') }}" defer></script>
+</head>
+<body>
+<div id="map"></div>
+<main id="panel">
+  <header>
+    <h1>Holiday Map</h1>
+    <button id="toggle" type="button" aria-expanded="true" aria-controls="body">Hide list</button>
+  </header>
+  <div id="seasons" role="group" aria-label="Season">
+    <button type="button" data-season="christmas">Christmas</button>
+    <button type="button" data-season="halloween">Halloween</button>
+    <button type="button" data-season="july4">July 4th</button>
+  </div>
+  <p id="sponsor" hidden></p>
+  <div id="body">
+    <div id="places"><div id="regions" role="group" aria-label="Area"></div><button id="near" type="button">Near me</button></div>
+    <p id="status" role="status">Loading the map…</p>
+    <section id="detail" hidden tabindex="-1" aria-label="Selected place"></section>
+    <div id="lists"></div>
+    <details>
+      <summary>About Holiday Map</summary>
+      <p>Decorated streets at Christmas and Halloween, and public fireworks shows for July 4th, starting in North Carolina.</p>
+      <p><strong>Homes stay private.</strong> A decorated home appears only as a pin for its block, with the street name and a count. House numbers are never shown. Anyone can have an address removed, and it stays off in every season.</p>
+    </details>
+    <noscript><p>The map needs JavaScript.</p></noscript>
+  </div>
+  <footer><a href="/nominate">Nominate a home</a><a href="/town">For towns</a><a href="/opt-out">Remove an address</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+</main>
+</body>
+</html>

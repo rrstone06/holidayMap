@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Remove an address · Holiday Map{% endblock %}
+{% block head %}{% if state != "form" %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block main %}
+{% if state == "form" %}
+<h1>Remove an address</h1>
+<p>We take the address off the map right away and never list it again, in any season. Confirm with Google, or with a link we email you.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/opt-out/google">
+<label for="address">Street address</label><input id="address" name="address" required minlength="5" maxlength="200" autocomplete="street-address" placeholder="123 Main St, Raleigh, NC" value="{{ address }}">
+<button class="btn">Continue with Google</button>
+<label for="email">No Google account? Your email</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" value="{{ email }}">
+<button class="btn" formaction="/opt-out/email">Email me a link</button>
+</form>
+{% elif state == "ask" %}
+<h1>Remove this address?</h1>
+<p><strong>{{ address }}</strong> will be taken off Holiday Map and never listed again, in any season.</p>
+<form method="post" action="/opt-out/confirm"><input type="hidden" name="token" value="{{ token }}"><button class="btn">Remove my address</button></form>
+{% elif state == "sent" %}
+<h1>Check your email</h1>
+<p>We sent a link to <strong>{{ email }}</strong>. Open it within 48 hours to remove the address. Nothing changes until you do.</p>
+{% elif state == "done" %}
+<h1>Address removed</h1>
+<p><strong>{{ address }}</strong> is off Holiday Map and won't be listed again. The map can take a minute to update.</p>
+{% else %}
+<h1>This link no longer works</h1>
+<p>It was already used, or it expired. <a href="/opt-out">Request a new one</a>.</p>
+{% endif %}
+{% endblock %}

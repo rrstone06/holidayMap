@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}For towns · Holiday Map{% endblock %}
+{% block head %}<style>select{font:inherit;width:100%;padding:.65rem .75rem;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:inherit;margin-top:.3rem}
+.show{border-top:1px solid var(--line);padding:1rem 0}.show h3{font-size:1.05rem;margin:0}.show p{margin:.2rem 0}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0 1rem}.plain{background:none;border:0;color:var(--link);font:inherit;padding:0;text-decoration:underline;cursor:pointer}</style>{% endblock %}
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ person.csrf }}">{% endmacro %}
+{% block main %}
+<h1>For towns</h1>
+{% if msg %}<p class="error" role="status">{{ msg }}</p>{% endif %}
+{% if not person %}
+<p>Claim your town's public shows, mark them <strong>Official</strong>, and update times, rain dates and cancellations yourself. It's free.</p>
+<p>Sign in with an email address on your town's own domain. We check each town once.</p>
+<a class="btn" href="/town/login">Sign in with Google</a>
+{% else %}
+<form method="post" action="/town/logout"><p class="soft">Signed in as {{ person.email }}. {{ token() }}<button class="plain">Sign out</button></p></form>
+{% if not town %}
+<h2>Which town is this?</h2>
+<form method="post" action="/town/request">{{ token() }}
+<label>Town or city<input name="name" required minlength="2" maxlength="80"></label>
+<label>State<input name="state" required pattern="[A-Za-z]{2}" maxlength="2" placeholder="NC"></label>
+<button class="btn">Ask for access</button></form>
+{% elif town.status == "pending" %}<p>We're checking that {{ person.domain }} belongs to {{ town.name }}, {{ town.state }}. Come back soon.</p>
+{% elif town.status == "blocked" %}<p>We couldn't confirm that {{ person.domain }} belongs to a town.</p>
+{% else %}
+<h2>Shows in {{ town.name }}</h2>
+{% for s in shows %}<div class="show"><h3>{{ s.title or s.venue_name }}</h3><p class="soft">{{ s.venue_name }}, {{ s.address }}</p>
+{% if s.town_id %}<form method="post" action="/town/shows/{{ s.id }}">{{ token() }}<div class="pair">
+<label>Starts<input type="datetime-local" name="starts_at" required value="{{ s.local_start.strftime('%Y-%m-%dT%H:%M') }}"></label>
+<label>Last night, if it runs for several<input type="date" name="runs_until" value="{{ s.runs_until or '' }}"></label>
+<label>Nightly hours<input name="nightly_hours" maxlength="80" value="{{ s.nightly_hours or '' }}"></label>
+<label>Rain date<input type="date" name="rain_date" value="{{ s.rain_date or '' }}"></label>
+<label>Status<select name="show_status">{% for v, t in [("scheduled", "As planned"), ("delayed", "Delayed"), ("rain_date", "Moved to the rain date"), ("canceled", "Canceled")] %}<option value="{{ v }}"{% if s.show_status == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label></div>
+<button class="btn">Save</button></form>
+{% else %}<p>{{ s.local_start.strftime("%a, %b %-d") }}{% if s.runs_until %} to {{ s.runs_until.strftime("%a, %b %-d") }}{% endif %}</p>
+<form method="post" action="/town/shows/{{ s.id }}/claim">{{ token() }}<button class="btn">Claim this show</button></form>{% endif %}</div>
+{% else %}<p>No public shows are listed in {{ town.name }} right now.</p>{% endfor %}
+{% endif %}{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Nominate a home · Holiday Map{% endblock %}
+{% block head %}<style>select,textarea{font:inherit;width:100%;padding:.65rem .75rem;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:inherit;margin-top:.3rem}.plain{background:none;border:0;color:var(--link);font:inherit;padding:0;text-decoration:underline;cursor:pointer}</style>{% endblock %}
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ person.csrf }}">{% endmacro %}
+{% block main %}
+{% if sent %}
+<h1>Thanks, we got it</h1>
+<p>We check each nomination before it goes on the map. The map shows only the block, never the address.</p>
+<p><a href="/nominate">Nominate another home</a> or <a href="/">go to the map</a>.</p>
+{% else %}
+<h1>Nominate a decorated home</h1>
+<p>Know a home worth the drive? Send us the address. We check it first, and the map shows only its block, never the house number.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if not person %}
+<p>Sign in with Google so we know nominations come from real people.</p>
+<a class="btn" href="/nominate/login">Sign in with Google</a>
+{% else %}
+<form method="post" action="/nominate/logout"><p class="soft">Signed in as {{ person.email }}. {{ token() }}<button class="plain">Sign out</button></p></form>
+{% if not seasons %}<p>Nominations aren't open right now.</p>{% else %}
+<form method="post" action="/nominate" enctype="multipart/form-data">{{ token() }}
+<label>Street address<input name="address" required minlength="5" maxlength="200" placeholder="123 Main St, Raleigh, NC" value="{{ address }}"></label>
+<label>Season<select name="season">{% for value in seasons %}<option value="{{ value }}"{% if value == season %} selected{% endif %}>{{ value|capitalize }}</option>{% endfor %}</select></label>
+<label>What should people know? (optional)<textarea name="notes" maxlength="1000" rows="3" placeholder="Synchronized music, best after 6 PM">{{ notes }}</textarea></label>
+<label>Photo (optional, never published)<input type="file" name="photo" accept="image/*"></label>
+<button class="btn">Send nomination</button></form>
+{% endif %}{% endif %}{% endif %}
+{% endblock %}

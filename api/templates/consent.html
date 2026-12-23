@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Connect the admin agent · Holiday Map{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<h1>Let Claude review the admin queues?</h1>
+<p>{{ client }} wants to connect to Holiday Map as <strong>{{ email }}</strong>. It could:</p>
+<ul>
+<li>see everything waiting in the admin queues, home addresses included</li>
+<li>approve or reject sources, listings and nominations</li>
+<li>leave recommendations on claims and reports</li>
+</ul>
+<p><strong>Continue only if you just added this connector in Claude yourself.</strong> If a link brought you here, close this page.</p>
+<form method="post" action="/oauth/consent"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn">Connect Claude</button></form>
+{% endblock %}

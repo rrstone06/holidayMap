@@ -1,0 +1,1 @@
+{% macro link() %}{% set email = contact_email() %}{% if email %}<a href="mailto:{{ email }}">{{ email }}</a>{% else %}the contact address on Google's sign-in screen for Holiday Map{% endif %}{% endmacro %}

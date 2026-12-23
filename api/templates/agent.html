@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Holiday Map admin agent</title>
+<style>
+:root{color-scheme:light dark;--line:color-mix(in srgb,currentColor 18%,transparent)}
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:76rem;padding:1rem}h1{font-size:1.3rem}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-top:1px solid var(--line);vertical-align:top}
+.meta{opacity:.72;font-size:.9em}td{overflow-wrap:anywhere}.open{font-weight:600}
+</style>
+</head>
+<body>
+<h1>Admin agent</h1>
+<p class="meta">Signed in as {{ email }} · <a href="/admin">Back to the queues</a> · {{ left }} decisions left today.
+Open recommendations wait for you on the admin page; the agent can't act on claims or reports.</p>
+{% if not rows %}<p>The agent hasn't done anything yet.</p>{% else %}
+<div class="scroll"><table>
+<tr><th>When</th><th>Queue</th><th>Item</th><th>Type</th><th>Action</th><th>Reason</th><th>Checked</th><th>Result</th></tr>
+{% for r in rows %}<tr{% if r.open %} class="open"{% endif %}>
+<td>{{ r.at.strftime("%b %-d, %-I:%M %p") }}</td><td>{{ r.queue }}</td><td>{{ r.item_id }}</td>
+<td>{{ r.kind }}{% if r.open %} (open){% endif %}</td><td>{{ r.action }}</td><td>{{ r.reason }}</td>
+<td>{% if r.evidence_url %}<a href="{{ r.evidence_url|safe_link }}" rel="noopener noreferrer nofollow" target="_blank">link</a>{% endif %}</td>
+<td>{{ r.outcome }}</td></tr>{% endfor %}
+</table></div>{% endif %}
+</body>
+</html>
