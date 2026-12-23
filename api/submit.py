@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from api.auth import on_login, start_login
@@ -53,6 +53,58 @@ def nominate(user: User, season: Annotated[Literal["christmas", "halloween"], Fo
                               VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
                            (event["id"], address, notes or None, key, user.email, user.sub)).fetchone()
     return {"id": row["id"], "status": "pending"}
+
+
+def _nominate_page(request: Request, status: int = 200, **context) -> HTMLResponse:
+    with db.connection() as conn:
+        open_now = [e for s in ("christmas", "halloween") if (e := listings.current_event(conn, s))]
+    seasons = [e["season"] for e in sorted(open_now, key=lambda e: e["starts_on"])]
+    context |= {"person": request.session.get("visitor"), "seasons": seasons}
+    return templates.TemplateResponse(request, "nominate.html", context, status_code=status,
+                                      headers={"Referrer-Policy": "same-origin", "Cache-Control": "no-store"})
+
+
+def _visitor(request: Request, csrf_token: Annotated[str, Form()] = "") -> GoogleUser:
+    person = request.session.get("visitor")
+    if not person:
+        raise HTTPException(401, "Sign in first.")
+    if not secrets.compare_digest(person["csrf"].encode(), csrf_token.encode()):
+        raise HTTPException(403, "This page is out of date. Reload it and try again.")
+    return GoogleUser(person["sub"], person["email"])
+
+
+@router.get("/nominate", response_class=HTMLResponse, dependencies=[read_limit])
+def nominate_form(request: Request):
+    return _nominate_page(request)
+
+
+@router.get("/nominate/login", dependencies=[write_limit])
+def nominate_login(request: Request):
+    return start_login(request, "nominate")
+
+
+@on_login("nominate")
+def _nominator(request: Request, user: GoogleUser, _: dict) -> RedirectResponse:
+    request.session["visitor"] = {"email": user.email, "sub": user.sub, "csrf": secrets.token_urlsafe(24)}
+    return RedirectResponse("/nominate", 303)
+
+
+@router.post("/nominate/logout", dependencies=[write_limit])
+def nominate_logout(request: Request, _: Annotated[GoogleUser, Depends(_visitor)]):
+    request.session.pop("visitor")
+    return RedirectResponse("/nominate", 303)
+
+
+@router.post("/nominate", response_class=HTMLResponse, dependencies=[write_limit])
+def nominate_send(request: Request, user: Annotated[GoogleUser, Depends(_visitor)],
+                  season: Annotated[Literal["christmas", "halloween"], Form()],
+                  address: Annotated[str, Form(max_length=200)] = "",
+                  notes: Annotated[str, Form(max_length=1000)] = "", photo: Annotated[UploadFile | None, File()] = None):
+    try:
+        nominate(user, season, address, notes, photo)
+    except HTTPException as e:
+        return _nominate_page(request, e.status_code, error=e.detail, address=address, season=season, notes=notes)
+    return _nominate_page(request, sent=True)
 
 
 # ---------- Opt-out ----------

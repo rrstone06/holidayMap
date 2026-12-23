@@ -69,7 +69,7 @@ Thirty-six tasks in six groups. Owner is Code unless marked Brant.
 - [ ] **B2. Pin detail.** Tap a block: street name, display count, music or candy flags, last checked. Tap a show: time, rain date, status, viewing and parking notes. Done when no house address or house coordinate appears anywhere in the page or its network calls.
 - [ ] **B3. Near me and directions.** Browser location (asked, never required) to center the map; a Directions button opens the phone’s maps app to the block midpoint or venue. Done on iPhone Safari and Android Chrome.
 - [ ] **B4. Route builder.** Pick up to 10 pins, get them ordered into a driving loop, open in Google or Apple Maps. Done when a 10-stop route opens with stops in order.
-- [ ] **B5. Nominate, report, opt out, claim.** Mobile forms for each flow, Google sign-in where the backend needs it. Done when each flow works end to end on a phone.
+- [ ] **B5. Nominate, report, opt out, claim.** (Nominate and opt out are live; report and claim forms are next.) Mobile forms for each flow, Google sign-in where the backend needs it. Done when each flow works end to end on a phone.
 - [ ] **B6. Install and offline.** Web app manifest, icons, service worker that caches the shell and last-loaded pins. Done when it installs to the home screen and shows cached pins with no signal.
 - [ ] **B7. Accessibility.** Pins reachable by keyboard, a list view of nearby pins for screen readers, 4.5:1 contrast. Done when an automated accessibility check reports no serious issues.
 

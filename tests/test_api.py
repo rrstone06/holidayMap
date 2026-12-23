@@ -76,7 +76,7 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
     web.html(PAGE + "2", "Christmas show 240 Oak Ridge Dr")
     claude.reply = reply(show(conn, street_address="240 Oak Ridge Dr", city="Cary"))
     scrape.run(conn, fetcher)
-    bodies = [client.get(u) for u in ("/regions", "/pins?season=christmas&bbox=-80,35,-78,36", "/shows?season=christmas", "/health", "/attractions?season=christmas", "/town",
+    bodies = [client.get(u) for u in ("/regions", "/pins?season=christmas&bbox=-80,35,-78,36", "/shows?season=christmas", "/health", "/attractions?season=christmas", "/town", "/nominate",
                                        "/", "/privacy", "/terms", "/opt-out")]
     assert all(b.status_code == 200 for b in bodies)
     pin = bodies[1].json()["pins"][0]
@@ -90,7 +90,7 @@ def test_no_endpoint_returns_a_house_address_or_point(client, conn, claude, web,
             assert not re.search(pattern, b.text, re.I), f"{secret} in {b.url}"
     gets = {r.path for r in app.routes if "GET" in getattr(r, "methods", ()) and not r.path.startswith("/admin")}
     if gets:  # a new public GET must be added to `bodies` above
-        assert gets <= {"/regions", "/pins", "/shows", "/attractions", "/town", "/town/login", "/sponsors/{sponsor_id}/logo.png", "/health", "/", "/privacy", "/terms", "/opt-out", "/opt-out/confirm",
+        assert gets <= {"/regions", "/pins", "/shows", "/attractions", "/town", "/town/login", "/nominate", "/nominate/login", "/sponsors/{sponsor_id}/logo.png", "/health", "/", "/privacy", "/terms", "/opt-out", "/opt-out/confirm",
                         "/auth/callback", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc",
                         # admin agent sign-in and MCP: metadata, a sign-in redirect and a 405; no listing data (tests/test_agent.py)
                         "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp",
@@ -279,7 +279,7 @@ def test_every_queue_can_be_cleared_from_the_page(client, boss, conn, claude, we
     boss(f"/listings/{listing}", action="publish")
     boss(f"/sources/{source}", action="approve")
     boss(f"/nominations/{ids[0]}", action="approve")
-    assert "list this one: no street block" in boss(f"/nominations/{ids[1]}", action="approve")
+    assert "If the street is new" in boss(f"/nominations/{ids[1]}", action="approve")
     boss(f"/nominations/{ids[1]}", action="reject")
     boss(f"/claims/{claim}", action="reject")
     client.post("/reports", json={"address": ADDRESS, "reason": "privacy"})
@@ -341,6 +341,33 @@ def test_states_areas_and_counties_switch_on_and_off(client, boss, conn, claude,
     boss("/areas", level="state", key="NC", action="on")
     assert one(conn, "SELECT count(*) FROM counties WHERE is_on AND state = 'NC'") == 100
     assert client.post("/admin/areas", data={"level": "state", "key": "NC", "action": "off"}).status_code == 403
+
+
+def test_nominating_from_a_phone_on_a_street_the_census_does_not_have(client, boss, conn, monkeypatch):
+    monkeypatch.setattr(auth, "verify_google", lambda t: deps.GoogleUser("v", "visitor@example.com"))
+    assert "Sign in with Google" in client.get("/nominate").text
+    assert client.post("/nominate", data={"season": "christmas", "address": ADDRESS}).status_code == 401
+    where = client.get("/nominate/login", follow_redirects=False).headers["location"]
+    page = client.get("/auth/callback", params={"code": "c", "state": re.search("state=([^&]+)", where).group(1)}).text
+    form = {"csrf_token": re.search('name="csrf_token" value="([^"]+)"', page).group(1), "season": "christmas"}
+    assert client.post("/nominate", data={**form, "csrf_token": "x", "address": ADDRESS}).status_code == 403
+    assert "full street address" in client.post("/nominate", data={**form, "address": "somewhere"}).text
+    for number in (1108, 1112):
+        r = client.post("/nominate", data={**form, "address": f"{number} Brandnew St, Raleigh, NC", "notes": "music"},
+                        files={"photo": ("", b"", "application/octet-stream")})
+        assert "we got it" in r.text
+    first, second = (r["id"] for r in conn.execute("SELECT id FROM nominations WHERE submitter_email = 'visitor@example.com' ORDER BY id"))
+    lng, lat = conn.execute("""SELECT ST_X(geom_pin::geometry) AS x, ST_Y(geom_pin::geometry) AS y FROM street_blocks
+                               WHERE name_norm = 'GLENWOOD AVE' LIMIT 1""").fetchone().values()
+    ends = {"end_a": f"{lat:.5f}, {lng:.5f}", "end_b": f"{lat + 0.002:.5f}, {lng:.5f}"}
+    assert "If the street is new" in boss(f"/nominations/{first}", action="approve")
+    assert "two ends" in boss(f"/nominations/{first}", action="approve", **{**ends, "end_b": ends["end_a"]})
+    assert "both ends" in boss(f"/nominations/{first}", action="approve", end_a=ends["end_a"])
+    assert "switched on" in boss(f"/nominations/{first}", action="approve", end_a="40.1000, -100.1000", end_b="40.1020, -100.1000")
+    assert boss(f"/nominations/{first}", action="approve", **ends) == "Nomination approved and listed."
+    assert boss(f"/nominations/{second}", action="approve") == "Nomination approved and listed."  # the block is known now
+    (pin,) = pins(client)
+    assert (pin["street"], pin["display_count"]) == ("Brandnew St", 2) and abs(pin["lat"] - lat - 0.001) < 1e-4
 
 
 # ---------- 001-R1: pages, sign-in, photos ----------

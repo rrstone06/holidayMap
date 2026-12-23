@@ -47,7 +47,9 @@ select{font:inherit;padding:.4rem}.area{border-top:1px solid var(--line);padding
 <section data-queue="nominations">{{ heading("nominations", "Nominations") }}
 {% for n in queues.nominations %}<div class="item"><div><strong>{{ n.address_raw }}</strong><div class="meta">{{ n.season }} {{ n.year }} · from {{ n.submitter_email }}</div>{% if n.notes %}<div>{{ n.notes }}</div>{% endif %}
 {% if n.photo_url %}<a href="/admin/{{ n.photo_url }}"><img src="/admin/{{ n.photo_url }}" alt="Photo sent with the nomination" loading="lazy"></a>{% endif %}</div>
-{{ actions("/admin/nominations/%d"|format(n.id), [("approve", "Approve"), ("reject", "Reject")]) }}</div>{% endfor %}</section>
+<form class="row" method="post" action="/admin/nominations/{{ n.id }}">{{ token() }}<button name="action" value="approve">Approve</button><button name="action" value="reject">Reject</button>
+<details><summary>New street</summary><p class="meta">For a street the map doesn't know. In Google Maps, press and hold on each corner of the block and paste the two points. Don't use the house itself: the pin goes halfway between them.</p>
+<label>One end<input name="end_a" maxlength="60" placeholder="36.0957, -79.4378"></label> <label>Other end<input name="end_b" maxlength="60" placeholder="36.0971, -79.4380"></label></details></form></div>{% endfor %}</section>
 
 <section data-queue="sources">{{ heading("sources", "Sources") }}
 {% if queues.sources %}<form class="row" method="post" action="/admin/sources">{{ token() }}<button>Activate every readable source</button></form>{% endif %}

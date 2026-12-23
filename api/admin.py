@@ -17,7 +17,7 @@ from api.auth import on_login, start_login
 from api.deps import GoogleUser, write_limit
 from api.templating import message, templates
 from shared import areas, db, listings, storage
-from shared.geocode import GeocoderDown
+from shared.geocode import GeocoderDown, find_block
 
 log = logging.getLogger("admin")
 
@@ -246,7 +246,9 @@ def _locate(listing_id: int, address: str) -> RedirectResponse:
 
 
 @router.post("/nominations/{nomination_id}", dependencies=post_checks)
-def review_nomination(nomination_id: int, action: Annotated[Literal["approve", "reject"], Form()]):
+def review_nomination(nomination_id: int, action: Annotated[Literal["approve", "reject"], Form()],
+                      end_a: Annotated[str, Form(max_length=60)] = "", end_b: Annotated[str, Form(max_length=60)] = ""):
+    """end_a and end_b: the two ends of the block, for a street the Census doesn't have yet."""
     with db.connection() as conn:
         n = conn.execute("SELECT * FROM nominations WHERE id = %s AND review = 'pending'", (nomination_id,)).fetchone()
         if not n:
@@ -259,6 +261,11 @@ def review_nomination(nomination_id: int, action: Annotated[Literal["approve", "
             with conn.transaction():
                 if listings.is_opted_out(conn, r.keys):
                     raise listings.OptedOut
+                if (end_a or end_b) and not find_block(conn, r):
+                    points = [POINT.fullmatch(end.strip()) for end in (end_a, end_b)]
+                    if not all(points):
+                        raise ValueError("Paste both ends of the block as Google Maps points, such as 36.0957, -79.4378.")
+                    listings.add_block(conn, r.best, [tuple(map(float, p.groups())) for p in points])
                 raw = f"{r.best.line.title()}, {r.best.city.title()}, {r.best.state}"
                 place = listings.upsert_place(conn, "house", raw, r)
                 listing, _ = listings.upsert_listing(conn, place, n["event_id"], "house_display", None, {}, "unverified")
@@ -272,7 +279,9 @@ def review_nomination(nomination_id: int, action: Annotated[Literal["approve", "
             conn.execute("UPDATE nominations SET review = 'rejected' WHERE id = %s", (nomination_id,))
             return _back("That address is opted out, so the nomination was rejected.", "nominations")
         except listings.NotListable as e:
-            return _back(f"Can't list this one: {e}. Reject it to clear it.", "nominations", done=False)
+            hint = ("If the street is new, open New street and give the ends of its block" if "no street block" in str(e)
+                    else "Reject it to clear it")
+            return _back(f"Can't list this one: {e}. {hint}.", "nominations", done=False)
     if status == "hidden":
         return _back("Approved, but the listing stays hidden: it was reported or rejected earlier.", "nominations")
     return _back("Nomination approved and listed.", "nominations")

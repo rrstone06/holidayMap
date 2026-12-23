@@ -68,6 +68,31 @@ def set_point(conn, place_id: int, region_id: int, lat: float, lng: float) -> bo
                         {"lat": lat, "lng": lng, "place": place_id, "region": region_id}).rowcount == 1
 
 
+def add_block(conn, a: address.Address, ends: list[tuple[float, float]]) -> None:
+    """A street too new for the Census, from the two ends of its block. Its pin is the middle, like any other block, so
+    ends as close together as one lot are refused: the pin would mark a house. Its numbers are the address's hundred,
+    so the next home on the block needs nothing."""
+    (lat1, lng1), (lat2, lng2) = ends
+    line = {"lat1": lat1, "lng1": lng1, "lat2": lat2, "lng2": lng2}
+    near = conn.execute("""WITH l AS (SELECT ST_SetSRID(ST_MakeLine(
+                               ST_MakePoint(%(lng1)s, %(lat1)s), ST_MakePoint(%(lng2)s, %(lat2)s)), 4326)::geography AS g)
+                           SELECT b.county_fips, ST_Length(l.g) AS meters FROM l, street_blocks b
+                           JOIN regions r ON r.is_active AND r.state = %(state)s AND b.county_fips = ANY(r.county_fips)
+                           WHERE ST_DWithin(b.geom_line, l.g, 3000) ORDER BY b.geom_line <-> l.g LIMIT 1""",
+                        {**line, "state": a.state}).fetchone()
+    if not near:
+        raise ValueError("Those points aren't in a county that is switched on.")
+    if not 60 <= near["meters"] <= 1500:
+        raise ValueError("Give the two ends of the block, from one corner to the next.")
+    low = a.number_int // 100 * 100
+    conn.execute("""INSERT INTO street_blocks (county_fips, name_norm, display_name, city, addr_from, addr_to, geom_line)
+                    VALUES (%(county)s, %(name)s, %(show)s, %(city)s, %(low)s, %(high)s,
+                            ST_SetSRID(ST_MakeLine(ST_MakePoint(%(lng1)s, %(lat1)s),
+                                                   ST_MakePoint(%(lng2)s, %(lat2)s)), 4326)::geography)""",
+                 {**line, "county": near["county_fips"], "name": a.street, "show": a.street.title(), "city": a.city.title(),
+                  "low": low, "high": low + 99})
+
+
 def move_show(conn, listing_id: int, r: Resolved) -> bool:
     """Moves a show to the address found for its venue. A copy of a show already there is hidden instead: True."""
     show = conn.execute("""SELECT l.place_id, l.event_id, l.starts_at, p.venue_name FROM listings l

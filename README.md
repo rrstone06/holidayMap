@@ -45,6 +45,7 @@ and `jobs/scrape.py` work county by county.
 | `GET /`, `/privacy`, `/terms`, `/opt-out` | | Web pages; `/opt-out` works with Google or an emailed link |
 | `GET /attractions?season=` | | Ticketed venues; featured ones first and labelled |
 | `POST /stats` | | Adds one to a daily total; keeps nothing about the visitor |
+| `GET /nominate` | Google | The nomination form for visitors |
 | `GET /town` | Google, a town's own email domain | A town claims and edits its public shows |
 | `GET /admin/sponsors` | Google, `admin_users` | Attractions, sponsorships, towns, sponsor reports |
 | `GET /admin` | Google, `admin_users` | Every review queue, regions and spend |
